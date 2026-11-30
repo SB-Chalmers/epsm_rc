@@ -1,5 +1,5 @@
 # File: ashrae140.py
-# Purpose: Run the ASHRAE Standard 140 Section 5.2 BESTEST case family on both RC models.
+# Purpose: Run the ASHRAE Standard 140 thermal fabric (BESTEST) cases on both RC models.
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Sanjay Somanath
 # License: MIT; see the project-root LICENSE for the full permission and warranty terms.
@@ -10,18 +10,22 @@
 # Chalmers University of Technology, Gothenburg
 # Date created: 2026-11-24
 
-"""Run the ASHRAE Standard 140 Section 5.2 BESTEST case family on both RC models.
+"""Run the ASHRAE Standard 140 thermal fabric (BESTEST) cases on both RC models.
 
 Each case is a variation of Case 600 (``case600.py``) described by a
-:class:`Case`: lightweight or heavyweight fabric, south or east/west glazing,
-a south overhang, the thermostat schedule, night ventilation and free-float.
-Every case runs through ``iso13790_5r1c`` and ``iso52016_1`` and, with an
-executable, EnergyPlus 24.2 on the same Core Building.
+:class:`Case`: lightweight or heavyweight fabric, increased insulation, the
+glazing, south or east/west windows, a south overhang, an overhang with side
+fins, the thermostat schedule, night ventilation and free-float. These are the
+Standard 140-2020 Section 5.2 cases (Section 7.2 in 140-2023). Every case runs
+through ``iso13790_5r1c`` and ``iso52016_1`` and, with an executable,
+EnergyPlus 24.2 on the same Core Building.
 
 Notes
 -----
-Cases 630 and 930 (side fins) and 960 (sunspace) are not run: RC rejects fins
-and has no second conditioned-by-adjacency zone of that kind. Case 650 night
+Case 960 (sunspace) is not run: it needs an unconditioned, heavyweight
+sunspace part beside the lightweight conditioned zone, which Core cannot
+describe (one construction set per building) and RC cannot model (an
+unconditioned above-grade zone other than a cold attic). Case 650 night
 ventilation is a mechanical supply of 1703.16 m³/h; RC applies the site air
 heat capacity to it, while EnergyPlus ideal-loads outdoor air uses standard
 density.
@@ -57,13 +61,46 @@ HEAVY_FLOOR = (
     ("floor insulation", 0.04, 1.0, 100.0, 1.007),
     ("concrete slab", 1.13, 1400.0, 1000.0, 0.080),
 )
+# Cases 680 and 980: 0.25 m wall foam (0.2452 m in the heavyweight wall) and a
+# 0.4 m roof quilt; other layers as Cases 600 and 900.
+INSULATED_WALL = (
+    ("wood siding", 0.14, 530.0, 900.0, 0.009),
+    ("foam insulation", 0.04, 10.0, 1400.0, 0.25),
+    ("plasterboard", 0.16, 950.0, 840.0, 0.012),
+)
+INSULATED_HEAVY_WALL = (
+    ("wood siding", 0.14, 530.0, 900.0, 0.009),
+    ("foam insulation", 0.04, 10.0, 1400.0, 0.2452),
+    ("concrete block", 0.51, 1400.0, 1000.0, 0.100),
+)
+INSULATED_ROOF = (
+    ("roof deck", 0.14, 530.0, 900.0, 0.019),
+    ("fiberglass quilt", 0.04, 12.0, 840.0, 0.4),
+    ("plasterboard", 0.16, 950.0, 840.0, 0.010),
+)
 NIGHT_VENT_M3_H = 1703.16
 HOURS = range(24)
+EAST_WEST_FACADES = ("main.r0.e1", "main.r0.e3")
+# Cases 685, 695, 985 and 995: heat below and cool above one 20 °C setpoint.
+# Core needs the heating setpoint strictly below cooling, so the two sit
+# 0.02 K apart (the Modelica Buildings cases use 19.9/20.1 for their PI control).
+SINGLE_SETPOINT_C = (19.99, 20.01)
+# Simple-glazing (U W/(m² K), normal-incidence SHGC) per Standard 140 window.
+# Case 600: see case600.py. Cases 660 and 670: the NFRC rating EnergyPlus 24.2
+# computes for the specified layers (660: outer 3.18 mm low-e pane, 12 mm argon,
+# inner 3.048 mm clear pane; 670: one 3.048 mm clear pane). As simple glazing
+# they give EnergyPlus annual heating within 1.4 % and cooling within 2.6 % of
+# the layered panes in the same EnergyPlus run (Denver TMY3).
+GLAZING = {
+    "double_clear": (base.WINDOW_U, base.WINDOW_SHGC),
+    "low_e_argon": (1.38, 0.438),
+    "single_clear": (5.904, 0.859),
+}
 
 
 @dataclass(frozen=True)
 class Case:
-    """One Section 5.2 case as a variation of Case 600.
+    """One thermal fabric case as a variation of Case 600.
 
     Attributes
     ----------
@@ -77,9 +114,19 @@ class Case:
         Depth of a continuous south overhang at roof level.
     thermostat : str
         ``"constant"`` 20/27 °C, ``"setback"`` 10 °C heating 23-07 h,
-        ``"night_vent"`` cooling only 07-18 h, or ``"free"``.
+        ``"night_vent"`` cooling only 07-18 h, ``"single"`` heating below and
+        cooling above 20 °C, or ``"free"``.
     night_vent : bool
         1703.16 m³/h outdoor air 18-07 h.
+    glazing : str
+        ``"double_clear"`` (Case 600), ``"low_e_argon"`` (Case 660) or
+        ``"single_clear"`` (Case 670); see :data:`GLAZING`.
+    insulation : str
+        ``"standard"`` or ``"increased"`` (Cases 680 and 980: thicker wall and
+        roof insulation).
+    shading_box : bool
+        East and west windows each get a 1 m overhang at roof level and two
+        1 m side fins from the ground to the roof (Cases 630 and 930).
     """
 
     name: str
@@ -88,6 +135,9 @@ class Case:
     overhang_m: float = 0.0
     thermostat: str = "constant"
     night_vent: bool = False
+    glazing: str = "double_clear"
+    insulation: str = "standard"
+    shading_box: bool = False
 
     @property
     def free_float(self):
@@ -102,20 +152,39 @@ def _cases():
             Case(f"{series}00", heavy),
             Case(f"{series}10", heavy, overhang_m=1.0),
             Case(f"{series}20", heavy, windows="east_west"),
+            Case(f"{series}30", heavy, windows="east_west", shading_box=True),
             Case(f"{series}40", heavy, thermostat="setback"),
             Case(f"{series}50", heavy, thermostat="night_vent", night_vent=True),
             Case(f"{series}00FF", heavy, thermostat="free"),
             Case(f"{series}50FF", heavy, thermostat="free", night_vent=True),
         ]
+    # Later additions: 660 and 670 change the glazing of the low-mass
+    # building only; 680/980 add insulation; 685/985 use one 20 °C setpoint.
+    rows += [
+        Case("660", glazing="low_e_argon"),
+        Case("670", glazing="single_clear"),
+        Case("680", insulation="increased"),
+        Case("680FF", insulation="increased", thermostat="free"),
+        Case("685", thermostat="single"),
+        Case("695", insulation="increased", thermostat="single"),
+        Case("980", heavy=True, insulation="increased"),
+        Case("980FF", heavy=True, insulation="increased", thermostat="free"),
+        Case("985", heavy=True, thermostat="single"),
+        Case("995", heavy=True, insulation="increased", thermostat="single"),
+    ]
     return {case.name: case for case in rows}
 
 
 CASES = _cases()
 
-# ASHRAE 140-2020 example-result ranges (min, max) on Denver TMY3 725650 and the
-# Addendum b test acceptance criteria for annual heating and cooling, as published
-# in the Modelica Buildings Library BESTEST package (Buildings 11,
-# ThermalZones.Detailed.Validation.BESTEST). Loads in MWh and kW, temperatures in °C.
+# Standard 140 example-result ranges (min, max) on Denver TMY3 725650 and the
+# Addendum b (140-2023 Annex A3) test acceptance criteria for annual heating and
+# cooling, as published in the Modelica Buildings Library BESTEST package
+# (ThermalZones.Detailed.Validation.BESTEST, Buildings master bdc6ba4 for the
+# cases added after 600-650 and 900-950). The Modelica package applies the
+# criteria to absolute annual loads; Annex A3 states those of the variation
+# cases as differences from their parent case. Loads in MWh and kW,
+# temperatures in °C.
 REFERENCE = {
     "600": dict(
         heat=(3.993, 4.504),
@@ -197,10 +266,94 @@ REFERENCE = {
         heat_criteria=(0.0, 0.0),
         cool_criteria=(0.43, 1.52),
     ),
+    "630": dict(
+        heat=(4.356, 5.139),
+        cool=(2.573, 3.074),
+        peak_heat=(3.039, 3.388),
+        peak_cool=(3.526, 4.212),
+        heat_criteria=(3.69, 6.12),
+        cool_criteria=(1.08, 4.42),
+    ),
+    "660": dict(
+        heat=(3.574, 3.821),
+        cool=(2.966, 3.340),
+        peak_heat=(2.620, 2.955),
+        peak_cool=(3.343, 3.933),
+        # The Modelica Case660 record says 4.68; its own results table and
+        # every example result (3.57-3.82) put the lower limit at 2.68.
+        heat_criteria=(2.68, 4.82),
+        cool_criteria=(1.91, 4.33),
+    ),
+    "670": dict(
+        heat=(5.300, 6.140),
+        cool=(5.954, 6.623),
+        peak_heat=(3.655, 4.221),
+        peak_cool=(5.839, 6.925),
+        heat_criteria=(4.00, 7.96),
+        cool_criteria=(5.05, 7.67),
+    ),
+    "680": dict(
+        heat=(1.732, 2.286),
+        cool=(5.932, 6.529),
+        peak_heat=(1.778, 2.126),
+        peak_cool=(5.761, 7.051),
+        heat_criteria=(1.21, 3.08),
+        cool_criteria=(5.13, 7.70),
+    ),
+    "685": dict(
+        heat=(4.532, 5.042),
+        cool=(8.238, 9.130),
+        peak_heat=(3.032, 3.374),
+        peak_cool=(6.071, 7.159),
+        heat_criteria=(4.08, 5.75),
+        cool_criteria=(7.70, 10.14),
+    ),
+    "695": dict(
+        heat=(2.385, 2.892),
+        cool=(8.386, 9.172),
+        peak_heat=(1.795, 2.138),
+        peak_cool=(6.232, 7.541),
+        heat_criteria=(1.70, 3.81),
+        cool_criteria=(7.49, 10.58),
+    ),
+    "930": dict(
+        heat=(3.524, 4.384),
+        cool=(1.654, 2.161),
+        peak_heat=(2.537, 2.968),
+        peak_cool=(2.335, 3.052),
+        heat_criteria=(2.75, 5.35),
+        cool_criteria=(1.24, 2.64),
+    ),
+    "980": dict(
+        heat=(0.246, 0.720),
+        cool=(3.501, 3.995),
+        peak_heat=(1.254, 1.693),
+        peak_cool=(2.930, 3.668),
+        heat_criteria=(-0.61, 1.28),
+        cool_criteria=(3.52, 4.49),
+    ),
+    "985": dict(
+        heat=(2.120, 2.801),
+        cool=(5.880, 7.273),
+        peak_heat=(2.452, 2.785),
+        peak_cool=(3.208, 4.225),
+        heat_criteria=(1.68, 3.09),
+        cool_criteria=(5.95, 7.26),
+    ),
+    "995": dict(
+        heat=(0.755, 1.330),
+        cool=(6.771, 7.482),
+        peak_heat=(1.370, 1.711),
+        peak_cool=(3.315, 4.224),
+        heat_criteria=(-0.15, 2.02),
+        cool_criteria=(6.58, 8.41),
+    ),
     "600FF": dict(min_t=(-13.8, -9.9), max_t=(62.4, 68.4), mean_t=(24.3, 26.1)),
     "650FF": dict(min_t=(-17.8, -16.7), max_t=(61.1, 66.8), mean_t=(17.6, 18.9)),
     "900FF": dict(min_t=(0.6, 2.2), max_t=(43.3, 46.0), mean_t=(24.5, 25.7)),
     "950FF": dict(min_t=(-13.4, -12.5), max_t=(36.1, 37.1), mean_t=(14.4, 15.0)),
+    "680FF": dict(min_t=(-8.1, -5.7), max_t=(69.8, 78.5), mean_t=(30.2, 33.3)),
+    "980FF": dict(min_t=(7.3, 12.5), max_t=(48.5, 52.8), mean_t=(30.5, 33.3)),
 }
 METRIC_KEYS = {
     "annual_heating_mwh": "heat",
@@ -216,7 +369,7 @@ TOLERANCE = 1e-3
 
 
 def assess(name, metrics):
-    """Compare one engine's case result with the Standard 140-2020 tables.
+    """Compare one engine's case result with the Standard 140 tables.
 
     Parameters
     ----------
@@ -250,7 +403,7 @@ def _hourly(on):
 
 
 def make_building(case):
-    """Build one Section 5.2 case as an EPSM Core Building.
+    """Build one thermal fabric case as an EPSM Core Building.
 
     Parameters
     ----------
@@ -261,26 +414,51 @@ def make_building(case):
     -------
     epsm_core.Building
         The Case 600 Building with the case's fabric, glazing and controls.
+
+    Notes
+    -----
+    Core has no side-fin input, so the Case 630/930 fins are a facade balcony
+    with no depth of its own above ground: a 3 m wide, 1 m deep slab at floor
+    level, flush with the window edges, whose two side screens rise 2.7 m to
+    the roof. The slab lies below the 0.2 m sill and only screens the window
+    from ground-reflected radiation, which neither RC nor EnergyPlus shades.
     """
     from epsm_core import HVACSystem, ScheduleSpec
-    from epsm_core.specs.facade import FacadeOverride, OverhangSpec, WindowLayoutSpec
+    from epsm_core.specs.facade import (
+        BalconySpec,
+        FacadeOverride,
+        OverhangSpec,
+        WindowLayoutSpec,
+    )
     from epsm_core.specs.physics import AirflowSpec
     from epsm_data import construction_set_from_dict, construction_set_to_dict
 
     building = base.make_building()
     building.identifier = f"bestest-{case.name.lower()}"
-    if case.heavy:
+    if case.heavy or case.insulation == "increased":
         data = construction_set_to_dict(building.construction_set)
         elements = data["elements"]
+        if case.insulation == "increased":
+            wall = INSULATED_HEAVY_WALL if case.heavy else INSULATED_WALL
+            for role in ("TOP_FLOOR", "ROOF"):
+                elements[role] = base._construction(
+                    elements[role],
+                    INSULATED_ROOF,
+                    outer_absorptance=base.EXTERIOR_SOLAR_ABSORPTANCE,
+                )
+        else:
+            wall = HEAVY_WALL
         elements["EXT_WALL"] = base._construction(
-            elements["EXT_WALL"], HEAVY_WALL, outer_absorptance=base.EXTERIOR_SOLAR_ABSORPTANCE
+            elements["EXT_WALL"], wall, outer_absorptance=base.EXTERIOR_SOLAR_ABSORPTANCE
         )
-        elements["GROUND_FLOOR"] = base._construction(
-            elements["GROUND_FLOOR"], HEAVY_FLOOR, outer_absorptance=0.0
-        )
+        if case.heavy:
+            elements["GROUND_FLOOR"] = base._construction(
+                elements["GROUND_FLOOR"], HEAVY_FLOOR, outer_absorptance=0.0
+            )
         building.construction_set = construction_set_from_dict(data)
 
     window = dict(mode="dimensions", window_width_m=3.0, window_height_m=2.0, sill_height_m=0.2)
+    balconies = ()
     if case.windows == "south":
         overhang = OverhangSpec(depth_m=case.overhang_m, continuous=True)
         overrides = (
@@ -293,17 +471,36 @@ def make_building(case):
         )
     else:
         wwr = 6.0 / (base.FLOOR_WIDTH_M * base.HEIGHT_M)
+        # Cases 630/930: a window-wide 1 m overhang at roof level, 0.5 m above
+        # the window head, and 1 m fins flush with the window edges.
+        box = OverhangSpec(depth_m=1.0, offset_above_m=0.5) if case.shading_box else None
         overrides = tuple(
             FacadeOverride(
-                facade_id=facade, wwr=wwr, layout=WindowLayoutSpec(**window, center_spacing_m=6.0)
+                facade_id=facade,
+                wwr=wwr,
+                layout=WindowLayoutSpec(**window, center_spacing_m=6.0),
+                overhang=box,
             )
-            for facade in ("main.r0.e1", "main.r0.e3")
+            for facade in EAST_WEST_FACADES
         )
-    building.facade = building.facade.updated(overrides=overrides)
+        if case.shading_box:
+            start = (base.FLOOR_WIDTH_M - window["window_width_m"]) / 2
+            balconies = tuple(
+                BalconySpec(
+                    facade_id=facade,
+                    start_m=start,
+                    width_m=window["window_width_m"],
+                    depth_m=1.0,
+                    side_screen_height_m=base.HEIGHT_M,
+                )
+                for facade in EAST_WEST_FACADES
+            )
+    building.facade = building.facade.updated(overrides=overrides, balconies=balconies)
     # Rebuilding the construction set or window layout resets the window
-    # construction, so the Case 600 glazing is assigned again.
+    # construction, so the case glazing is assigned again.
+    u_value, shgc = GLAZING[case.glazing]
     glazing = building.facade.glazing.model_copy(
-        update={"u_value_w_m2k": base.WINDOW_U, "solar_heat_gain_coefficient": base.WINDOW_SHGC}
+        update={"u_value_w_m2k": u_value, "solar_heat_gain_coefficient": shgc}
     )
     building.assign_inputs(facade_properties={"glazing": glazing})
 
@@ -321,6 +518,9 @@ def make_building(case):
         operation["heating_setpoint"] = ScheduleSpec(
             values=tuple(10.0 if (h >= 23 or h < 7) else 20.0 for h in HOURS)
         )
+    elif case.thermostat == "single":
+        operation["heating_setpoint"] = ScheduleSpec.constant(SINGLE_SETPOINT_C[0])
+        operation["cooling_setpoint"] = ScheduleSpec.constant(SINGLE_SETPOINT_C[1])
     elif case.thermostat == "night_vent":
         changes["heating_availability"] = ScheduleSpec.constant(0.0)
         changes["cooling_availability"] = ScheduleSpec(values=_hourly(lambda h: 7 <= h < 18))
@@ -458,7 +658,7 @@ def criteria_failures(report, engine):
 
 
 def markdown(report):
-    """Format results against the Standard 140-2020 ranges and criteria.
+    """Format results against the Standard 140 ranges and criteria.
 
     Parameters
     ----------
@@ -473,7 +673,7 @@ def markdown(report):
         range, which is informative.
     """
     engines = [e for e in TITLES if any(e in rows for rows in report.values())]
-    lines = ["# ASHRAE 140-2020 Section 5.2 cases", ""]
+    lines = ["# ASHRAE 140 thermal fabric cases", ""]
     for engine in engines:
         checks = sum(len(r[engine]["assessment"]["meets_criteria"]) for r in report.values())
         failed = criteria_failures(report, engine)
@@ -486,7 +686,7 @@ def markdown(report):
         "",
         "✓/✗: Addendum b acceptance criteria (annual loads). ¹: outside the example-result range.",
         "",
-        "| Case | Metric | 140-2020 range | Criteria | "
+        "| Case | Metric | Example range | Criteria | "
         + " | ".join(TITLES[e] for e in engines)
         + " |",
         "|---|---|---|---|" + "---|" * len(engines),

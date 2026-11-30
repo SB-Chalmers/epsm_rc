@@ -170,6 +170,63 @@
       }
     }
   },
+  "630": {
+    "energyplus": {
+      "annual_heating_mwh": 4.666143888625374,
+      "annual_cooling_mwh": 3.0693593628673232,
+      "peak_heating_kw": 3.193426012310244,
+      "peak_cooling_kw": 4.251927142113043,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": false
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 5.308257797512275,
+      "annual_cooling_mwh": 2.8718462783057324,
+      "peak_heating_kw": 3.397185478981398,
+      "peak_cooling_kw": 4.085362140848601,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 5.227631015054545,
+      "annual_cooling_mwh": 2.7105253701984537,
+      "peak_heating_kw": 3.3858630152644147,
+      "peak_cooling_kw": 3.733408814575291,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    }
+  },
   "640": {
     "energyplus": {
       "annual_heating_mwh": 2.7875688658107594,
@@ -539,6 +596,63 @@
       }
     }
   },
+  "930": {
+    "energyplus": {
+      "annual_heating_mwh": 3.810152854228185,
+      "annual_cooling_mwh": 2.077840662611623,
+      "peak_heating_kw": 2.760442260514542,
+      "peak_cooling_kw": 2.8080255279273665,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 4.496531071280888,
+      "annual_cooling_mwh": 1.9467939867753716,
+      "peak_heating_kw": 2.997642225596651,
+      "peak_cooling_kw": 2.835452460850229,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 4.517794579451622,
+      "annual_cooling_mwh": 1.9051039724691297,
+      "peak_heating_kw": 2.9162786806817054,
+      "peak_cooling_kw": 2.619666057104671,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    }
+  },
   "940": {
     "energyplus": {
       "annual_heating_mwh": 1.0800304474506683,
@@ -734,6 +848,546 @@
           "mean_temperature_c": true
         },
         "meets_criteria": {}
+      }
+    }
+  },
+  "660": {
+    "energyplus": {
+      "annual_heating_mwh": 3.74948716602501,
+      "annual_cooling_mwh": 3.6115313230157846,
+      "peak_heating_kw": 2.8260281915395433,
+      "peak_cooling_kw": 3.941574439466872,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": false
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 3.9860935839168543,
+      "annual_cooling_mwh": 3.3353880644154015,
+      "peak_heating_kw": 2.8406800593463215,
+      "peak_cooling_kw": 3.7343103676768905,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 3.750758425315359,
+      "annual_cooling_mwh": 3.0540134235091116,
+      "peak_heating_kw": 2.8090387220608264,
+      "peak_cooling_kw": 3.428329689963092,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    }
+  },
+  "670": {
+    "energyplus": {
+      "annual_heating_mwh": 5.438443385367882,
+      "annual_cooling_mwh": 7.174015534447703,
+      "peak_heating_kw": 3.7729565330144537,
+      "peak_cooling_kw": 7.25516601985341,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": false
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 6.852385424951619,
+      "annual_cooling_mwh": 6.434806683803848,
+      "peak_heating_kw": 4.5049235076694005,
+      "peak_cooling_kw": 6.626693296002074,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 6.21994833969841,
+      "annual_cooling_mwh": 5.923231710567608,
+      "peak_heating_kw": 4.281337332895767,
+      "peak_cooling_kw": 6.040450204776351,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    }
+  },
+  "680": {
+    "energyplus": {
+      "annual_heating_mwh": 2.1085073754705883,
+      "annual_cooling_mwh": 6.624497824441811,
+      "peak_heating_kw": 2.013897333138032,
+      "peak_cooling_kw": 6.660578094911227,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 2.6456597232137833,
+      "annual_cooling_mwh": 6.9530706690374044,
+      "peak_heating_kw": 2.2786502974477263,
+      "peak_cooling_kw": 6.938291311547997,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 2.2317854219286866,
+      "annual_cooling_mwh": 6.148637698362003,
+      "peak_heating_kw": 2.1481250885254615,
+      "peak_cooling_kw": 6.069530131610459,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    }
+  },
+  "680FF": {
+    "energyplus": {
+      "max_temperature_c": 73.57491460609656,
+      "min_temperature_c": -6.799157416111226,
+      "mean_temperature_c": 32.044259132041475,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "min_temperature_c": true,
+          "max_temperature_c": true,
+          "mean_temperature_c": true
+        },
+        "meets_criteria": {}
+      }
+    },
+    "iso13790_5r1c": {
+      "max_temperature_c": 75.98352072577221,
+      "min_temperature_c": -8.054895929811892,
+      "mean_temperature_c": 31.247122653543645,
+      "assessment": {
+        "in_range": {
+          "min_temperature_c": true,
+          "max_temperature_c": true,
+          "mean_temperature_c": true
+        },
+        "meets_criteria": {}
+      }
+    },
+    "iso52016_1": {
+      "max_temperature_c": 67.29615251884614,
+      "min_temperature_c": -6.7537280197964975,
+      "mean_temperature_c": 30.875597067916573,
+      "assessment": {
+        "in_range": {
+          "min_temperature_c": true,
+          "max_temperature_c": false,
+          "mean_temperature_c": true
+        },
+        "meets_criteria": {}
+      }
+    }
+  },
+  "685": {
+    "energyplus": {
+      "annual_heating_mwh": 4.845202965173957,
+      "annual_cooling_mwh": 9.443690950651467,
+      "peak_heating_kw": 3.213200162122907,
+      "peak_cooling_kw": 7.2451823213112965,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": false
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 5.384610113436947,
+      "annual_cooling_mwh": 9.290069934217124,
+      "peak_heating_kw": 3.3936000788477125,
+      "peak_cooling_kw": 7.026980237198166,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 5.1024477019408465,
+      "annual_cooling_mwh": 8.88232694198849,
+      "peak_heating_kw": 3.3377614206026496,
+      "peak_cooling_kw": 6.455538501893796,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    }
+  },
+  "695": {
+    "energyplus": {
+      "annual_heating_mwh": 2.7352100751619193,
+      "annual_cooling_mwh": 9.279991917255874,
+      "peak_heating_kw": 2.0481423233048512,
+      "peak_cooling_kw": 7.195460653193362,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 3.2679699261356765,
+      "annual_cooling_mwh": 9.641964955882324,
+      "peak_heating_kw": 2.288664744257725,
+      "peak_cooling_kw": 7.433450910720867,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 2.984834949661603,
+      "annual_cooling_mwh": 9.084949244653693,
+      "peak_heating_kw": 2.2102448579652627,
+      "peak_cooling_kw": 6.660958100354837,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    }
+  },
+  "980": {
+    "energyplus": {
+      "annual_heating_mwh": 0.3770846970746692,
+      "annual_cooling_mwh": 3.941225899533676,
+      "peak_heating_kw": 1.494884321205019,
+      "peak_cooling_kw": 3.5932488452418183,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 0.5198856472618429,
+      "annual_cooling_mwh": 3.8740955351393502,
+      "peak_heating_kw": 1.8837637853578613,
+      "peak_cooling_kw": 3.4456177719980663,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 0.46200991115486756,
+      "annual_cooling_mwh": 3.5682377923090756,
+      "peak_heating_kw": 1.7299051833489587,
+      "peak_cooling_kw": 2.862604161972769,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": false
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    }
+  },
+  "980FF": {
+    "energyplus": {
+      "max_temperature_c": 50.60506405606802,
+      "min_temperature_c": 10.523760992648556,
+      "mean_temperature_c": 32.07258108217478,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "min_temperature_c": true,
+          "max_temperature_c": true,
+          "mean_temperature_c": true
+        },
+        "meets_criteria": {}
+      }
+    },
+    "iso13790_5r1c": {
+      "max_temperature_c": 49.03130897600776,
+      "min_temperature_c": 9.542903916512072,
+      "mean_temperature_c": 31.259129725971,
+      "assessment": {
+        "in_range": {
+          "min_temperature_c": true,
+          "max_temperature_c": true,
+          "mean_temperature_c": true
+        },
+        "meets_criteria": {}
+      }
+    },
+    "iso52016_1": {
+      "max_temperature_c": 48.80146181484624,
+      "min_temperature_c": 10.007643133949191,
+      "mean_temperature_c": 30.87585615161651,
+      "assessment": {
+        "in_range": {
+          "min_temperature_c": true,
+          "max_temperature_c": true,
+          "mean_temperature_c": true
+        },
+        "meets_criteria": {}
+      }
+    }
+  },
+  "985": {
+    "energyplus": {
+      "annual_heating_mwh": 2.287579762907022,
+      "annual_cooling_mwh": 6.6267051359874,
+      "peak_heating_kw": 2.666380521643092,
+      "peak_cooling_kw": 4.044374222266294,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 3.020584227580533,
+      "annual_cooling_mwh": 6.940876724335812,
+      "peak_heating_kw": 2.918323438704817,
+      "peak_cooling_kw": 3.927771450596975,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 2.568141757317647,
+      "annual_cooling_mwh": 6.355561838444201,
+      "peak_heating_kw": 2.7854194990424874,
+      "peak_cooling_kw": 3.3930489284764547,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    }
+  },
+  "995": {
+    "energyplus": {
+      "annual_heating_mwh": 0.961374034098935,
+      "annual_cooling_mwh": 7.333428694900981,
+      "peak_heating_kw": 1.588618455461011,
+      "peak_cooling_kw": 4.101328406140658,
+      "acceptance": "rejected by Core warning review (psychrometric warnings); read from SQL",
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": true,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso13790_5r1c": {
+      "annual_heating_mwh": 1.359720071707611,
+      "annual_cooling_mwh": 7.732528538861671,
+      "peak_heating_kw": 1.8921353972431427,
+      "peak_cooling_kw": 4.0516163204684545,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": false,
+          "annual_cooling_mwh": false,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
+      }
+    },
+    "iso52016_1": {
+      "annual_heating_mwh": 1.0383442276988597,
+      "annual_cooling_mwh": 7.136152099528848,
+      "peak_heating_kw": 1.7875474086862972,
+      "peak_cooling_kw": 3.3213609141152447,
+      "assessment": {
+        "in_range": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true,
+          "peak_heating_kw": false,
+          "peak_cooling_kw": true
+        },
+        "meets_criteria": {
+          "annual_heating_mwh": true,
+          "annual_cooling_mwh": true
+        }
       }
     }
   }

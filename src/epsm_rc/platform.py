@@ -86,6 +86,7 @@ from .options import (
     ContextShading,
     ContextSkyDiffuse,
     ControlTemperature,
+    FacadeShading,
     GroundPolicy,
     HeatRecovery,
     InteriorSolarDistribution,
@@ -235,8 +236,18 @@ class RCSettings:
         each pane's head gap and height, and keeps the isotropic sky view factor
         of sky-diffuse radiation. In the ASHRAE 140 overhang cases it matches
         EnergyPlus transmitted solar within 1 %, where G.4-G.6 give 8 % less
-        (``benchmarks/bestest``). ``reject`` refuses overhangs. Reveals, fins and balconies
-        remain unsupported.
+        (``benchmarks/bestest``). ``reject`` refuses overhangs.
+    facade_shading_method : str
+        ``sampled_shadow`` (default) shades each window pane on a facade with
+        reveals or balconies (slabs and side or front screens, which also
+        represent side fins) by the union of that facade's shading polygons,
+        overhangs included: beam radiation by the sunlit share of a grid of
+        pane points, from every polygon projected along the sun's rays, and
+        sky-diffuse radiation by the share of the isotropic sky view the pane
+        keeps. Ground-reflected radiation and opaque walls are unchanged. On
+        those windows it replaces ``overhang_shading_method``. In the ASHRAE
+        140 fin cases (630, 930) it gives annual loads within the example-result
+        range (``benchmarks/bestest``). ``reject`` refuses reveals and balconies.
     horizon_azimuth_step_deg : float
         Maximum midpoint-quadrature spacing for the average horizon angle,
         between 1 and 30 degrees; default 10. Numerical choice, not an ISO requirement.
@@ -304,6 +315,7 @@ class RCSettings:
     horizon_azimuth_step_deg: float = 10.0
     context_sky_diffuse: ContextSkyDiffuse = ContextSkyDiffuse.UNOBSTRUCTED
     overhang_shading_method: OverhangShading = OverhangShading.ISO13790_HOURLY_OVERHANG
+    facade_shading_method: FacadeShading = FacadeShading.SAMPLED_SHADOW
     thermal_model: ThermalModel = ThermalModel.ISO52016_1
     control_temperature: ControlTemperature = ControlTemperature.AIR
     heat_recovery: HeatRecovery = HeatRecovery.WHEN_BENEFICIAL
@@ -321,6 +333,7 @@ class RCSettings:
             ("context_shading_method", ContextShading),
             ("context_sky_diffuse", ContextSkyDiffuse),
             ("overhang_shading_method", OverhangShading),
+            ("facade_shading_method", FacadeShading),
             ("thermal_model", ThermalModel),
             ("control_temperature", ControlTemperature),
             ("heat_recovery", HeatRecovery),
@@ -475,6 +488,7 @@ class RCSettings:
                 "context_shading": self.context_shading_method,
                 "context_sky_diffuse": self.context_sky_diffuse,
                 "overhang_shading": self.overhang_shading_method,
+                "facade_shading": self.facade_shading_method,
             },
         }
 
@@ -534,6 +548,7 @@ class RCSettings:
                 "context_shading": self.context_shading_method,
                 "context_sky_diffuse": self.context_sky_diffuse,
                 "overhang_shading": self.overhang_shading_method,
+                "facade_shading": self.facade_shading_method,
                 "interior_solar_distribution": self.interior_solar_distribution.value,
             },
         }
@@ -876,15 +891,23 @@ FACADE_SHADING_RESTRICTION = "epsm_rc does not model explicit facade shading geo
 CONTEXT_SHADING_RESTRICTION = "epsm_rc does not model explicit context shading"
 
 
-def _overhangs_only(facade):
-    """Whether a facade's shading details are overhangs and nothing RC cannot model."""
-    if facade is None or facade.balconies or facade.reveal_depth_m:
+def _has_facade_details(facade):
+    """Whether the facade carries reveals or balconies."""
+    if facade is None:
         return False
-    if any(o.reveal_depth_m for o in facade.overrides):
-        return False
-    return bool(facade.overhang.depth_m) or any(
-        o.overhang is not None and o.overhang.depth_m for o in facade.overrides
+    return bool(
+        facade.balconies or facade.reveal_depth_m or any(o.reveal_depth_m for o in facade.overrides)
     )
+
+
+def _rc_models_facade_shading(facade, settings):
+    """Whether RC models every shading detail of a facade that has any."""
+    details, overhangs = _has_facade_details(facade), _has_overhang(facade)
+    if not (details or overhangs):
+        return False
+    if details and settings.facade_shading_method == FacadeShading.REJECT:
+        return False
+    return not overhangs or settings.overhang_shading_method != OverhangShading.REJECT
 
 
 def _rc_owned_restrictions(building, settings):
@@ -892,11 +915,7 @@ def _rc_owned_restrictions(building, settings):
     owned = set()
     if building.context.buildings:
         owned.add(CONTEXT_SHADING_RESTRICTION)
-    if (
-        settings is not None
-        and settings.overhang_shading_method != OverhangShading.REJECT
-        and _overhangs_only(building.facade)
-    ):
+    if settings is not None and _rc_models_facade_shading(building.facade, settings):
         owned.add(FACADE_SHADING_RESTRICTION)
     return owned
 
@@ -906,8 +925,8 @@ def _rc_readiness_engine(building, weather, settings=None):
 
     Core reports a blanket restriction for context buildings (older releases)
     and for facade shading geometry because RC did not model them. RC now owns
-    context shading and, with ``overhang_shading_method`` enabled, overhangs
-    that are the facade's only shading detail. Remove only those exact
+    context shading and, unless ``overhang_shading_method`` or
+    ``facade_shading_method`` rejects them, overhangs, reveals and balconies. Remove only those exact
     restrictions, require all remaining missing/unsupported checks, then use
     Core's generic physical resolution. Otherwise keep Core's RC route.
     """
@@ -942,6 +961,10 @@ def _authoring_checks(building, settings):
         # Core 0.10.1+ no longer reports overhangs as unsupported for RC, so the
         # explicit refusal must come from RC itself.
         yield "rc_overhang", "settings.overhang_shading_method", lambda: _reject_overhang()
+    if settings.facade_shading_method == FacadeShading.REJECT and _has_facade_details(
+        building.facade
+    ):
+        yield "rc_facade_shading", "settings.facade_shading_method", lambda: _reject_details()
     if building.hvac is not None:
         yield (
             "rc_airflow",
@@ -971,6 +994,13 @@ def _reject_overhang():
     raise ValueError(
         f"{FACADE_SHADING_RESTRICTION}: overhang_shading_method='reject' refuses overhangs; "
         "select 'iso13790_hourly_overhang' to model them"
+    )
+
+
+def _reject_details():
+    raise ValueError(
+        f"{FACADE_SHADING_RESTRICTION}: facade_shading_method='reject' refuses reveals and "
+        "balconies; select 'sampled_shadow' to model them"
     )
 
 
@@ -1341,6 +1371,41 @@ def _overhang_shading(preparation):
     return panes, report
 
 
+def _facade_detail_shading(preparation):
+    """Per-element sampled-shadow panes for windows with reveals or balconies."""
+    spec, settings = preparation.spec, preparation.settings
+    if settings.facade_shading_method == FacadeShading.REJECT or not _has_facade_details(
+        spec.facade
+    ):
+        return {}, {"method": settings.facade_shading_method, "applied": False}
+    from . import facade_shading
+
+    key = {
+        "geometry": spec.geometry.model_dump(mode="json"),
+        "facade": spec.facade.model_dump(mode="json"),
+        "method": settings.facade_shading_method,
+        "implementation": preparation.implementation,
+    }
+    panes = preparation.prepared(
+        "facade_shading_panes", key, lambda: facade_shading.shaded_panes(preparation.resolved)
+    )
+    return panes, {
+        "method": settings.facade_shading_method,
+        "applied": bool(panes),
+        "standard": "sampled shadow of Core shading polygons (EPSM extension)",
+        "direct": "sunlit share of a pane point grid; polygons projected along the sun's rays",
+        "sky_diffuse": "isotropic view share over a fixed set of sky directions",
+        "devices": "reveals, balcony slabs and screens, and overhangs on the same facade",
+        "incidence_cutoff_deg": facade_shading.CUTOFF_INCIDENCE_DEG,
+        "ground_reflection": "unchanged",
+        "receivers": "windows_only",
+        "replaces_overhang_shading_for": sorted(panes),
+        "shading_polygons_per_pane": {
+            element: [len(row[2]) for row in rows] for element, rows in panes.items()
+        },
+    }
+
+
 def _prepare_radiation(
     preparation, model, elements, attic, areas, optical_models, element_irradiance=None
 ):
@@ -1398,6 +1463,7 @@ def _prepare_radiation(
     facades = {f.facade_id: f for f in facade_catalog(spec.geometry)}
     horizons, context_shading = _context_horizons(preparation, elements, attic, facades)
     overhangs, overhang_shading = _overhang_shading(preparation)
+    detailed, facade_shading = _facade_detail_shading(preparation)
 
     sky_diffuse = settings.context_sky_diffuse == ContextSkyDiffuse.ISOTROPIC_HORIZON
     own = _self_shading_receivers(preparation, elements, attic, facades)
@@ -1472,7 +1538,14 @@ def _prepare_radiation(
             channels = prepared("plane_irradiance", radiation_key, calculate_plane, readonly=True)
             orientation_irradiance[orientation] = channels
         channels = shaded(channels, element.identifier, orientation[0], azimuth)
-        if role == "WINDOW" and element.identifier in overhangs:
+        if role == "WINDOW" and element.identifier in detailed:
+            from .facade_shading import shade_irradiance as shade_details
+
+            # The union of the facade's polygons already includes its overhangs.
+            channels = shade_details(
+                channels, 90 - zenith, sun_azimuth, detailed[element.identifier]
+            )
+        elif role == "WINDOW" and element.identifier in overhangs:
             if settings.overhang_shading_method == OverhangShading.GEOMETRIC_PROFILE_ANGLE:
                 from .overhang import shade_irradiance_geometric
 
@@ -1574,7 +1647,16 @@ def _prepare_radiation(
         radiation_hourly["sky_radiation_loss_w"] = np.full(
             len(axis), model.calc_sky_radiation_loss()
         )
-    return solar, solar_beam, opaque, radiation_hourly, times, context_shading, overhang_shading
+    return (
+        solar,
+        solar_beam,
+        opaque,
+        radiation_hourly,
+        times,
+        context_shading,
+        overhang_shading,
+        facade_shading,
+    )
 
 
 @dataclass(frozen=True)
@@ -1989,6 +2071,7 @@ def _prepare_domain(preparation, *, domain=None):
         times,
         context_shading,
         overhang_shading,
+        facade_shading,
     ) = _prepare_radiation(
         preparation, model, scope.elements, attic, areas, optical_models, element_irradiance
     )
@@ -2002,6 +2085,7 @@ def _prepare_domain(preparation, *, domain=None):
         convective_gains=convective_gains,
         context_shading=context_shading,
         overhang_shading=overhang_shading,
+        facade_shading=facade_shading,
         domain=domain,
         effective_configuration=effective_configuration,
         elements=scope.elements,

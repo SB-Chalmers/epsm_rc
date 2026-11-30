@@ -11,8 +11,8 @@ These development checks do not certify the entire EPSM ecosystem.
 The same pull requests run the ASHRAE 140 job
 ([.github/workflows/ashrae140.yml](../.github/workflows/ashrae140.yml), called
 from `ci.yml`). It installs Core and Data, downloads the Denver TMY3 weather and
-runs the 14 Standard 140-2020 Section 5.2 cases on both thermal models without
-EnergyPlus, failing when either misses an Addendum b acceptance criterion.
+runs the 26 Standard 140 thermal fabric cases on both thermal models without
+EnergyPlus, failing when either misses an acceptance criterion.
 After a push to `dev` or `main` that touches the solver or the benchmark, the
 same workflow runs on its own; its status on `dev` is the README badge.
 
