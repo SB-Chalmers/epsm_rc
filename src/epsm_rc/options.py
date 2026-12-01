@@ -195,6 +195,13 @@ class OverhangShading(_Choice):
     REJECT = "reject"
 
 
+class FacadeShading(_Choice):
+    """Shading from window reveals, side fins and balconies."""
+
+    SAMPLED_SHADOW = "sampled_shadow"
+    REJECT = "reject"
+
+
 class InteriorSolarDistribution(_Choice):
     """Where ISO 52016-1 places the solar radiation transmitted by windows."""
 
@@ -224,6 +231,7 @@ __all__ = [
     "ContextShading",
     "ContextSkyDiffuse",
     "ControlTemperature",
+    "FacadeShading",
     "GroundPolicy",
     "HeatRecovery",
     "OverhangShading",

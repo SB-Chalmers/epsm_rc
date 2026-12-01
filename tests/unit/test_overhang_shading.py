@@ -218,7 +218,7 @@ def test_no_overhang_keeps_existing_results(reference_building):
         np.testing.assert_array_equal(plain.hourly[name], rejected.hourly[name])
 
 
-def test_reject_and_other_facade_details_remain_unsupported(reference_building):
+def test_reject_refuses_overhangs_and_reveals_follow_facade_method(reference_building):
     reference_building.facade = reference_building.facade.updated(
         overhang=OverhangSpec(depth_m=0.6)
     )
@@ -228,13 +228,16 @@ def test_reject_and_other_facade_details_remain_unsupported(reference_building):
     assert not report["ready"]
     assert any("facade shading" in row["message"] for row in report["diagnostics"])
     assert preflight(reference_building, weather=weather(), settings=settings())["ready"]
-    # Reveals still have no RC method, with or without an overhang.
+    # Reveals are shaded by facade_shading_method (test_facade_shading.py),
+    # and refused with it, with or without an overhang.
     reference_building.facade = reference_building.facade.updated(reveal_depth_m=0.2)
-    report = preflight(reference_building, weather=weather(), settings=settings())
+    assert preflight(reference_building, weather=weather(), settings=settings())["ready"]
+    rejected = settings(facade_shading_method="reject")
+    report = preflight(reference_building, weather=weather(), settings=rejected)
     assert not report["ready"]
     assert any("facade shading" in row["message"] for row in report["diagnostics"])
     with pytest.raises(ValueError, match="facade shading"):
-        simulate_building(reference_building, weather=weather(), settings=settings())
+        simulate_building(reference_building, weather=weather(), settings=rejected)
 
 
 def test_unknown_overhang_method_rejected():

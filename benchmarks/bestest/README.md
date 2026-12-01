@@ -61,14 +61,46 @@ Core's warning review rejects some EnergyPlus runs for psychrometric warnings
 EnergyPlus completes with no severe errors, so the script reads the
 ideal-loads energies from `eplusout.sql` and records the rejection.
 
-## Section 5.2 case family
+## Thermal fabric case family
 
-`ashrae140.py` runs 14 variations of Case 600: 600, 610 (south overhang),
-620 (east/west glazing), 640 (heating setback), 650 (night ventilation,
-cooling by day), the heavyweight 900, 910, 920, 940 and 950, and the
-free-float cases 600FF, 650FF, 900FF and 950FF. Cases 630 and 930 (side fins)
-and 960 (sunspace) are not run: RC does not model fins or a sunspace. Results
-are in `results/ashrae140.md`.
+`ashrae140.py` runs 26 variations of Case 600, the Standard 140-2020
+Section 5.2 cases (Section 7.2 in 140-2023):
+
+- Lightweight: 600, 610 (south overhang), 620 (east/west glazing), 630
+  (east/west glazing with an overhang and side fins), 640 (heating setback),
+  650 (night ventilation, cooling by day), 660 (low-e argon glazing), 670
+  (single pane), 680 (more wall and roof insulation), 685 (one 20 °C setpoint
+  for heating and cooling) and 695 (680 with the 685 thermostat).
+- Heavyweight: 900, 910, 920, 930, 940, 950, 980, 985 and 995.
+- Free-float: 600FF, 650FF, 680FF, 900FF, 950FF and 980FF.
+
+Choices for the added cases:
+
+- Glazing (660, 670): Core simple glazing with the NFRC rating EnergyPlus 24.2
+  computes for the specified layers (660: U 1.38, SHGC 0.438; 670: U 5.904,
+  SHGC 0.859). In EnergyPlus these give annual heating within 1.4 % and
+  cooling within 2.6 % of the layered panes.
+- Side fins (630, 930): Core has no fin input, so each window gets a 3 m
+  wide balcony at floor level whose two side screens rise 2.7 m to the roof,
+  flush with the window edges, plus a window-wide 1 m overhang 0.5 m above
+  the head. The slab lies below the sill. Both RC models shade these windows
+  with `facade_shading_method="sampled_shadow"` (the default): over the year
+  their transmitted solar is within 1.6 % of EnergyPlus, and the 630/620
+  ratio within 0.01 in every month.
+- Single setpoint (685, 695, 985, 995): Core needs the heating setpoint below
+  the cooling setpoint, so they are 19.99 and 20.01 °C.
+- The Modelica Case660 record gives a heating lower limit of 4.68 MWh, above
+  every example result; its results table and the Standard give 2.68.
+
+The Modelica package, and so this script, applies the acceptance criteria to
+absolute annual loads. Annex A3 of Standard 140-2023 states the criteria of
+the variation cases as differences from their parent case, so this is a
+check against the published limits, not the Annex A3 group count.
+
+Case 960 (sunspace) is not run. It needs a heavyweight, unconditioned sunspace
+beside the lightweight conditioned zone: Core has one construction set per
+building, and RC models no unconditioned above-grade zone other than a cold
+attic. Results are in `results/ashrae140.md`.
 
 ```sh
 python benchmarks/bestest/ashrae140.py --epw USA_CO_Denver.Intl.AP.725650_TMY3.epw \

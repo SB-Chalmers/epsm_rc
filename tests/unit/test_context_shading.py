@@ -394,10 +394,13 @@ def test_older_core_context_gate_is_adapted_without_bypassing_other_checks(
         reference_building, weather=Weather.from_epw(synthetic_weather), settings=settings()
     )
     assert result.diagnostics["context_shading"]["applied"]
+    # Reveals RC is told to refuse keep Core's facade restriction.
     reference_building.facade = reference_building.facade.updated(reveal_depth_m=0.2)
     with pytest.raises(ValueError, match="facade shading"):
         simulate_building(
-            reference_building, weather=Weather.from_epw(synthetic_weather), settings=settings()
+            reference_building,
+            weather=Weather.from_epw(synthetic_weather),
+            settings=settings(facade_shading_method="reject"),
         )
     reference_building.hvac = None
     with pytest.raises(ValueError, match="hvac"):
