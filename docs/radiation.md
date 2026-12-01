@@ -212,11 +212,43 @@ Diagnostics report each element's overhang angles under
 bit-identical results. `overhang_shading_method="reject"` refuses overhangs,
 as before.
 
-Core reports facade shading geometry as unsupported for RC. With the method
-enabled and overhangs as the facade's only shading detail, the RC adapter removes
-only that restriction, in the same way as for context buildings; reveals, fins
-and balconies keep it. Like the horizon method, this implements one shading
-clause, not whole-standard or national certification.
+Core reports facade shading geometry as unsupported for RC. When RC models
+every shading detail of the facade (overhangs with this method, reveals and
+balconies with `facade_shading_method`), the RC adapter removes only that
+restriction, in the same way as for context buildings. Like the horizon method,
+this implements one shading clause, not whole-standard or national
+certification.
+
+## Fins, reveals and balconies
+
+`facade_shading_method="sampled_shadow"` (default; enum
+`epsm_rc.options.FacadeShading`) shades windows on a facade that has reveals or
+balconies. Core resolves reveals, balcony slabs and balcony side and front
+screens as flat convex polygons; side fins are balcony side screens. Every
+polygon on the facade, overhangs included, takes part, so a window under an
+overhang between two fins is shaded by the union of their shadows rather than
+the product of separate factors, which would count the shared corner twice.
+
+- Direct radiation: each pane is sampled with a cell-centre grid (0.1 m spacing,
+  8 to 32 cells per axis). In each hour with the sun in front of the facade,
+  every polygon is projected along the sun's rays onto the window plane and a
+  point is shaded when it lies inside any projection. The pane keeps its sunlit
+  share of points.
+- Sky-diffuse radiation: the same test runs once for 18 × 36 sky directions in
+  front of the pane, weighted by their cosine to the pane and their solid angle.
+  The pane keeps that share of its isotropic sky view factor.
+- Ground-reflected radiation and opaque walls are unchanged, as for overhangs.
+
+A polygon that could only shade the pane at incidence angles beyond 85° (its
+vertical gap above the head or lateral gap beyond the side exceeds its depth
+divided by cos 85°) is left out. Panes with the same device arrangement share
+one result, and pane geometry is cached with the prepared building. On these
+windows the method replaces `overhang_shading_method`. In the ASHRAE 140 fin
+cases 630 and 930 (a window-wide 1 m overhang and two 1 m fins from the ground
+to the roof) the transmitted solar is within 1.6 % of EnergyPlus over the year
+and within 0.01 of its 630/620 ratio in every month. Diagnostics are reported
+under `result.diagnostics["facade_shading"]`. `facade_shading_method="reject"`
+refuses reveals and balconies, as RC 0.12 did.
 
 ## Self-shading
 

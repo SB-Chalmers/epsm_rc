@@ -1,3 +1,25 @@
+# Release 0.13.0 — more ASHRAE 140 cases and shading by fins, reveals and balconies (1 December 2026)
+
+**Buildings with window reveals or balconies now run.** RC 0.12 refused them.
+The new setting `facade_shading_method` (enum `FacadeShading`) defaults to
+`"sampled_shadow"`: each window on a facade with reveals or balconies (slabs and
+side or front screens, which also represent side fins) is shaded by the union of
+that facade's Core shading polygons, overhangs included. Beam radiation is
+scaled by the sunlit share of a pane sample grid and sky-diffuse radiation by
+the share of the isotropic sky view the pane keeps; ground-reflected radiation
+and opaque walls are unchanged, as for overhangs. `"reject"` keeps the 0.12
+refusal. Buildings without reveals or balconies give unchanged results.
+Diagnostics are under `result.diagnostics["facade_shading"]`.
+
+The ASHRAE 140 benchmark now runs 26 thermal fabric cases with 40 acceptance
+criteria (was 14 and 20): 630 and 930 (overhang and side fins), 660 (low-e
+argon glazing), 670 (single pane), 680, 680FF, 980 and 980FF (more insulation),
+and 685, 695, 985 and 995 (one 20 °C setpoint). Both thermal models meet all
+40 criteria with their defaults; EnergyPlus 24.2 on the same Core Buildings
+meets 39. In Cases 630 and 930 the transmitted solar is within 1.6 % of
+EnergyPlus. Case 960 (sunspace) is still not run. These are tests against the
+Standard's reference programs, not an ASHRAE certification.
+
 # Release 0.12.3 — ASHRAE 140 tests, beam-to-floor solar and multi-part ground (25 November 2026)
 
 **Default ISO 52016-1 results change slightly.** `interior_solar_distribution`

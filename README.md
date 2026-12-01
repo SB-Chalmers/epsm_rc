@@ -52,13 +52,13 @@ reduction settings. Private dependencies need an accessible index or local check
 
 ## ASHRAE 140 tests
 
-The [ASHRAE 140 badge](benchmarks/bestest/README.md) reruns the Standard
-140-2020 Section 5.2 cases (600–650, 900–950 and the free-float cases) on every
-solver change. It passes while both thermal models meet all 20 Addendum b
-acceptance criteria with their defaults, apart from the exact overhang shadow
-(`overhang_shading_method="geometric_profile_angle"`) in Cases 610 and 910.
-Cases 630, 930 (side fins) and 960 (sunspace) are not run. These are tests
-against the Standard's reference programs, not an ASHRAE certification.
+The [ASHRAE 140 badge](benchmarks/bestest/README.md) reruns the Standard 140
+building thermal envelope and fabric cases (600–695, 900–995 and the free-float
+cases, 26 in all) on every solver change. It passes while both thermal models
+meet all 40 acceptance criteria with their defaults, apart from the exact
+overhang shadow (`overhang_shading_method="geometric_profile_angle"`) in Cases
+610 and 910. Case 960 (sunspace) is not run. These are tests against the
+Standard's reference programs, not an ASHRAE certification.
 
 ## Documentation
 

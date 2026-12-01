@@ -76,6 +76,7 @@ def finish_domain(
     convective_gains,
     context_shading,
     overhang_shading,
+    facade_shading,
     domain,
     effective_configuration,
     elements,
@@ -185,6 +186,7 @@ def finish_domain(
         "self_shadowing": self_shadowing,
         "context_shading": context_shading,
         "overhang_shading": overhang_shading,
+        "facade_shading": facade_shading,
         "attic_reduction": attic.diagnostics,
         "approximations": [
             "One aggregated conditioned thermal domain",
@@ -247,6 +249,7 @@ class DomainReduction:
     convective_gains: object
     context_shading: object
     overhang_shading: object
+    facade_shading: object
     domain: object
     effective_configuration: object
     elements: object
