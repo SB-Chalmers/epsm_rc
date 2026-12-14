@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use EPSM RC in your research, please cite it as below, with the version you used."
+title: "EPSM RC: reduced-order building thermal models"
+type: software
+authors:
+  - family-names: Somanath
+    given-names: Sanjay
+    affiliation: Chalmers University of Technology
+  - family-names: Hollberg
+    given-names: Alexander
+    affiliation: Chalmers University of Technology
+  - family-names: Wästberg
+    given-names: Dag
+repository-code: "https://github.com/SB-Chalmers/epsm_rc"
+license: MIT
+abstract: "Hourly heating and cooling estimates from reduced-order building thermal models (ISO 52016-1 by default, ISO 13790 5R1C available), with explicit reduction assumptions."
+keywords:
+  - building energy simulation
+  - reduced-order model
+  - ISO 52016-1
+  - ISO 13790
+  - thermal network
