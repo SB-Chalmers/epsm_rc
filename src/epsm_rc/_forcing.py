@@ -104,6 +104,7 @@ class PreparedDomain:
     volume_m3: float
     forcing: object = None
     iso52016: object = None
+    airflow: object = None
 
 
 @dataclass

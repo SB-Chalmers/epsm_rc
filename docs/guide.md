@@ -336,9 +336,17 @@ sampling and scope. Facade overhangs, reveals and balconies remain unsupported.
 See [roofs and basements](roofs-and-basements.md) for explicit cold-attic buffers and coupled conditioned-basement controls.
 
 Readiness explicitly rejects unsupported geometry, facade shading details, unconditioned
-parts, FVP/PV delivery and detailed zone controls. This is a reduced calculation,
-not an equivalence claim with EnergyPlus. The common delivered-energy boundary
-currently covers space heating and ventilation fans; DHW/cooling remain separate.
+parts and detailed zone controls. This is a reduced calculation,
+not an equivalence claim with EnergyPlus.
+
+Delivery and PV come from Core's shared step, `epsm_core.apply_delivery`, called
+once for the whole building after the thermal calculation. It adds space-heat
+carrier input, net distribution losses and ventilation fan electricity, the
+exhaust-air heat pump (FVP) fields and SAM PVWatts generation, with the same
+names and units as the EnergyPlus runner. RC holds no delivery or PV code of its
+own. The FVP exhaust-air temperature is the reference-area weighted domain air
+temperature. PV needs Core's `pv` extra (`pip install "epsm_core[pv]"`).
+DHW and cooling remain separate thermal demands.
 
 Both the standalone `Building5R1C` and shared Building adapter now apply sensible
 recovery once to mechanical conductance, leaving infiltration and window/natural

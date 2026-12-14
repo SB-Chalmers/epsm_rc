@@ -105,7 +105,9 @@ mass/surface/air temperatures equal that domain's first-hour heating setpoint;
 there is no additional warm-up year. Full hourly calendars, including leap days,
 are retained. Ideal-load availability is applied separately to each domain.
 A finite shared HVAC capacity is not supplied by the supported Core interface;
-FVP, PV and detailed HVAC remain unsupported.
+detailed HVAC remains unsupported. FVP, heating delivery and PV are added once
+for the whole building through Core's shared delivery step, so a heat pump's
+capacity and each PV system count once across both domains.
 
 The separating floor provides conductance
 `H12 = area / (sum(layer R) + surface R)`. The declared combined room-side
