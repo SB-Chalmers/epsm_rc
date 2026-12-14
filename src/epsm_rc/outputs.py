@@ -103,6 +103,18 @@ def output_capabilities(building=None, *, settings=None):
             available=basement,
             reason=None if basement else "Requires coupled conditioned-basement domains",
         )
+    unconditioned = (
+        geometry is not None
+        and bool(geometry.basement_depth_m)
+        and not geometry.basement_conditioned
+        and (settings is None or settings.thermal_model == "iso52016_1")
+    )
+    add(
+        "basement_air_temperature_c",
+        "C",
+        available=unconditioned,
+        reason=None if unconditioned else "Requires an unconditioned basement and ISO 52016-1",
+    )
     return dict(
         format="epsm-output-capabilities/1",
         engine="epsm_rc",

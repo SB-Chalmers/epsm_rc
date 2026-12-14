@@ -16,8 +16,10 @@ Notes
 -----
 Steady slab and heated-basement coefficients follow ISO 13370:2017, 7.1/7.3.
 Periodic coefficients use the all-over-insulation formulae in Annex H (Annex F,
-F.4/F.7 in the 2007 edition). No edge insulation, moving groundwater, unheated
-basement or partially heated basement model is implemented here.
+F.4/F.7 in the 2007 edition). No edge insulation, moving groundwater or
+partially heated basement model is implemented here. An unheated basement
+uses the heated-basement coefficients with its own monthly air temperature
+(:func:`unheated_basement_temperatures`).
 
 The monthly heat-flow equation omits phase differences, as permitted by the
 monthly method. Its equivalent boundary reproduces that equation *at the
@@ -321,3 +323,89 @@ def monthly_ground_temperatures(
         temperature - flow / coefficients.steady_conductance_w_k
         for temperature, flow in zip(indoor, flows)
     )
+
+
+def unheated_basement_temperatures(
+    coefficients: GroundCoefficients,
+    ceiling_w_k: float,
+    ventilation_monthly_w_k: Sequence[float],
+    outdoor_monthly_temperatures_c: Sequence[float],
+    indoor_monthly_temperatures_c: Sequence[float],
+    month_weights: Sequence[float] | None = None,
+) -> tuple[float, ...]:
+    """Return 12 monthly air temperatures (°C) of an unheated basement.
+
+    Parameters
+    ----------
+    coefficients : GroundCoefficients
+        Coefficients of the basement's slab and buried walls, calculated as for
+        a heated basement (ISO 13370:2017 7.3).
+    ceiling_w_k : float
+        Conductance (W/K) of the floor between the heated space and the
+        basement, air to air.
+    ventilation_monthly_w_k : sequence of float
+        Monthly mean conductance (W/K) of the basement's outdoor-air exchange.
+    outdoor_monthly_temperatures_c, indoor_monthly_temperatures_c : sequence of float
+        Monthly mean outdoor air and heated-space temperatures (°C).
+    month_weights : sequence of float, optional
+        Hours in each month; equal months when omitted.
+
+    Returns
+    -------
+    tuple of float
+        The temperatures at which, in every month, the heat entering through
+        the floor above equals the heat leaving to the ground and by air exchange.
+
+    Notes
+    -----
+    ISO 13370:2017 7.4 gives the steady balance of an unheated basement. This
+    is the same balance with the monthly ground heat flow of C.4, whose
+    periodic terms couple the months through the annual mean, so the twelve
+    temperatures come from one linear system.
+    """
+    outdoor = _months("outdoor_monthly_temperatures_c", outdoor_monthly_temperatures_c)
+    indoor = _months("indoor_monthly_temperatures_c", indoor_monthly_temperatures_c)
+    ventilation = _months("ventilation_monthly_w_k", ventilation_monthly_w_k)
+    weights = (1.0,) * 12 if month_weights is None else _months("month_weights", month_weights)
+    ceiling = _number("ceiling_w_k", ceiling_w_k, positive=True)
+    if any(weight <= 0 for weight in weights) or any(value < 0 for value in ventilation):
+        raise ValueError("Month weights must be positive and ventilation nonnegative")
+    total = fsum(weights)
+    share = [weight / total for weight in weights]
+    mean_outdoor = fsum(t * w for t, w in zip(outdoor, share))
+    steady = coefficients.steady_conductance_w_k
+    internal = coefficients.periodic_internal_w_k
+    external = coefficients.periodic_external_w_k
+    # Row m: (Hc + Hv + Hpi) Tb_m + (Hg - Hpi) mean(Tb) = Hc Ti_m + Hv Te_m
+    #        + Hg mean(Te) + Hpe (Te_m - mean(Te)).
+    matrix = [[(steady - internal) * share[n] for n in range(12)] for _ in range(12)]
+    right = []
+    for m in range(12):
+        matrix[m][m] += ceiling + ventilation[m] + internal
+        right.append(
+            ceiling * indoor[m]
+            + ventilation[m] * outdoor[m]
+            + steady * mean_outdoor
+            + external * (outdoor[m] - mean_outdoor)
+        )
+    return _solve(matrix, right)
+
+
+def _solve(matrix, right):
+    """Solve a small dense linear system by Gaussian elimination with pivoting."""
+    size = len(right)
+    rows = [list(row) + [value] for row, value in zip(matrix, right)]
+    for column in range(size):
+        pivot = max(range(column, size), key=lambda row: abs(rows[row][column]))
+        if abs(rows[pivot][column]) < 1e-12:
+            raise ValueError("Unheated basement heat balance is singular")
+        rows[column], rows[pivot] = rows[pivot], rows[column]
+        for row in range(column + 1, size):
+            factor = rows[row][column] / rows[column][column]
+            for k in range(column, size + 1):
+                rows[row][k] -= factor * rows[column][k]
+    result = [0.0] * size
+    for row in reversed(range(size)):
+        rest = fsum(rows[row][k] * result[k] for k in range(row + 1, size))
+        result[row] = (rows[row][size] - rest) / rows[row][row]
+    return tuple(result)

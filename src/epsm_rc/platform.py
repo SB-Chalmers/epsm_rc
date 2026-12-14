@@ -72,7 +72,13 @@ from shapely.geometry import Polygon
 from epsm_rc._logging import bind_context, context_logger
 from epsm_rc._logging import operation as logged_operation
 
-from ._forcing import HourlyInputs, PreparedDomain, _immutable_columns, _immutable_series
+from ._forcing import (
+    DomainSelection,
+    HourlyInputs,
+    PreparedDomain,
+    _immutable_columns,
+    _immutable_series,
+)
 from ._identity import implementation_identity
 from ._results import DomainReduction, add_delivery
 from ._validation import finite, fraction
@@ -273,9 +279,9 @@ class RCSettings:
     and ``iso52016_control_temperature``, ``from_policy`` and the ``policy_version``
     keyword of settings saved by RC 0.11 are deprecated aliases.
     These values describe reduction assumptions rather than material evidence.
-    Main and conditioned basement may have distinct resolved controls. Other
-    mixed uses, unconditioned basements, facade shading details, detailed HVAC and PV remain
-    unsupported.
+    Main and conditioned basement may have distinct resolved controls. With
+    ISO 52016-1 an unconditioned basement is a free-floating zone. Other mixed
+    uses and detailed HVAC remain unsupported.
 
     Examples
     --------
@@ -791,6 +797,12 @@ def _iso13370_reduction(
         raise ValueError("ISO 13370 forcing needs all twelve calendar months")
     outdoor_monthly = tuple(float(temperatures[months == m].mean()) for m in range(1, 13))
     indoor_monthly = tuple(float(indoor[months == m].mean()) for m in range(1, 13))
+    reference = getattr(domain, "monthly_reference_c", None)
+    if reference is not None:
+        # An unconditioned zone has no setpoint: its own monthly temperature,
+        # from its heat balance against the heated space above, is the reference.
+        indoor_monthly = reference(coefficients, outdoor_monthly, indoor_monthly, weights, months)
+        report["monthly_indoor_reference_basis"] = "unheated_basement_heat_balance"
     ground = tuple(
         monthly_ground_temperatures(
             coefficients,
@@ -880,12 +892,23 @@ def _validate_rc_spec(spec):
         spec.common_use
         or spec.common_airflow
         or (not spec.geometry.basement_conditioned and spec.zone_uses)
-        or any(exchange.zone_kind != "attic" for exchange in spec.unconditioned_exchange)
+        or any(
+            exchange.zone_kind != "attic" and not _unconditioned_basement(spec.geometry)
+            for exchange in spec.unconditioned_exchange
+        )
     ):
         raise ValueError("epsm_rc currently requires one common operating/airflow domain")
 
 
+def _unconditioned_basement(geometry):
+    """Whether the geometry has a basement outside the conditioned volume."""
+    return bool(
+        geometry is not None and geometry.basement_depth_m and not geometry.basement_conditioned
+    )
+
+
 FACADE_SHADING_RESTRICTION = "epsm_rc does not model explicit facade shading geometry"
+UNCONDITIONED_BASEMENT_RESTRICTION = "epsm_rc cannot aggregate an unconditioned basement"
 CONTEXT_SHADING_RESTRICTION = "epsm_rc does not model explicit context shading"
 
 
@@ -915,16 +938,24 @@ def _rc_owned_restrictions(building, settings):
         owned.add(CONTEXT_SHADING_RESTRICTION)
     if settings is not None and _rc_models_facade_shading(building.facade, settings):
         owned.add(FACADE_SHADING_RESTRICTION)
+    if (
+        settings is not None
+        and settings.thermal_model == ThermalModel.ISO52016_1
+        and _unconditioned_basement(building.geometry)
+    ):
+        # ISO 52016-1 keeps the basement as a free-floating zone of the network.
+        owned.add(UNCONDITIONED_BASEMENT_RESTRICTION)
     return owned
 
 
 def _rc_readiness_engine(building, weather, settings=None):
     """Hand Core only the readiness restrictions RC does not implement itself.
 
-    Core reports a blanket restriction for context buildings (older releases)
-    and for facade shading geometry because RC did not model them. RC now owns
-    context shading and, unless ``overhang_shading_method`` or
-    ``facade_shading_method`` rejects them, overhangs, reveals and balconies. Remove only those exact
+    Core reports a blanket restriction for context buildings (older releases),
+    facade shading geometry and unconditioned basements because RC did not
+    model them. RC now owns context shading and, unless ``overhang_shading_method`` or
+    ``facade_shading_method`` rejects them, overhangs, reveals and balconies; with
+    ISO 52016-1 it also owns unconditioned basements. Remove only those exact
     restrictions, require all remaining missing/unsupported checks, then use
     Core's generic physical resolution. Otherwise keep Core's RC route.
     """
@@ -1086,17 +1117,19 @@ def preflight(building, *, weather=None, settings=None):
         if inputs is not None:
             spec = inputs.spec
             check("rc_topology", "geometry", lambda: _validate_rc_spec(spec))
-            check(
-                "rc_ground",
-                "settings.ground_policy",
-                lambda: _ground_reduction(
-                    spec.envelope,
-                    settings,
-                    building=inputs.building,
-                    spec=spec,
-                    resolved=inputs.resolved,
-                ),
-            )
+            if not _unconditioned_basement(spec.geometry):
+                # An unconditioned basement owns all ground contact; rc_basement checks it.
+                check(
+                    "rc_ground",
+                    "settings.ground_policy",
+                    lambda: _ground_reduction(
+                        spec.envelope,
+                        settings,
+                        building=inputs.building,
+                        spec=spec,
+                        resolved=inputs.resolved,
+                    ),
+                )
             check(
                 "rc_gains",
                 "operation",
@@ -1114,6 +1147,15 @@ def preflight(building, *, weather=None, settings=None):
                 "settings.cold_attic_policy",
                 lambda: reduce_attics(
                     inputs.building, spec, weather, settings, resolved=inputs.resolved
+                ),
+            )
+            from .basement import reduce_basements
+
+            check(
+                "rc_basement",
+                "settings.thermal_model",
+                lambda: reduce_basements(
+                    inputs.building, spec, settings, inputs.resolved, _ground_reduction
                 ),
             )
             if spec.geometry.basement_conditioned:
@@ -2000,6 +2042,31 @@ def _prepare_domain(preparation, *, domain=None):
         preparation.weather,
         preparation.settings,
     )
+    basement = None
+    if domain is None:
+        from .basement import reduce_basements
+
+        basement = reduce_basements(
+            building,
+            spec,
+            settings,
+            preparation.resolved,
+            _ground_reduction,
+            outdoor_temperatures=preparation.data["temp_air"],
+            time_axis=preparation.axis,
+        )
+        if basement.zones:
+            # The basement's slab, walls and partitions leave the conditioned domain.
+            domain = DomainSelection(
+                "main",
+                spec.geometry.conditioned_floor_area_m2,
+                spec.geometry.conditioned_volume_m3,
+                spec.load_reference_area_m2 or spec.geometry.conditioned_floor_area_m2,
+                spec.use,
+                spec.airflow,
+                tuple(e for e in building.elements if e.identifier not in basement.element_ids),
+                {},
+            )
     scope = _domain_scope(building, spec, domain)
     gains, convective_gains, radiant_gains, gain_reduction = _gain_inputs(
         scope.use,
@@ -2130,6 +2197,7 @@ def _prepare_domain(preparation, *, domain=None):
             volume_m3=scope.volume,
             months=times.month.to_numpy(),
             monthly_ground=ground,
+            basements=basement.zones if basement is not None else (),
         )
     return PreparedDomain(
         domain.name if domain is not None else "aggregate",
@@ -2144,6 +2212,7 @@ def _prepare_domain(preparation, *, domain=None):
         forcing=forcing,
         iso52016=iso52016_inputs,
         airflow=scope.airflow,
+        basement=basement,
     )
 
 
@@ -2152,10 +2221,18 @@ def _run_domain(domain):
     from .iso13790 import _can_use_native
 
     if domain.iso52016 is not None:
-        from ._iso52016_platform import attach_attic_results, run_network
+        from ._iso52016_platform import attach_zone_results, run_network
 
         run = run_network([domain])
-        return attach_attic_results(domain.finish(run.power[:, 0], run.air[:, 0]), run)
+        result = attach_zone_results(domain.finish(run.power[:, 0], run.air[:, 0]), run)
+        if domain.basement is not None and domain.basement.zones:
+            result.diagnostics["basement_reduction"] = domain.basement.diagnostics
+            methods = result.diagnostics["effective_configuration"]["methods"]
+            methods["thermal_domain"] = "iso52016_1_main_and_unconditioned_basement"
+            result.diagnostics["approximations"].append(
+                "Unconditioned basement is a free-floating zone with the declared outdoor exchange"
+            )
+        return result
     if domain.forcing is None or not _can_use_native(
         domain.model, needs_demand=True, prepared=True
     ):
@@ -2235,7 +2312,9 @@ def simulate_building(building, *, weather, directory=None, settings=None, prepa
     the same network, joined through the separating floor's node chain; with
     5R1C a coupled 5R1C domain with conservative physical floor exchange. Cold
     attics need the attic outdoor exchange: ISO 52016-1 models each as an
-    unconditioned zone, 5R1C as a quasi-steady buffer without attic storage. All paths model sensible heat only. Heat recovery reduces
+    unconditioned zone, 5R1C as a quasi-steady buffer without attic storage.
+    An unconditioned basement is a free-floating zone of the ISO 52016-1
+    network; 5R1C refuses it. All paths model sensible heat only. Heat recovery reduces
     mechanical conductance once; infiltration is never recovered. No weather
     padding, stochastic window opening or legacy construction presets are used.
     Standalone correctness fixes and migration details are recorded in the release notes.

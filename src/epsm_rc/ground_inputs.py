@@ -229,14 +229,15 @@ def _multipart_slabs(part_floors, tolerance=SNAP_TOLERANCE_M, joined=MINIMUM_JOI
 
 
 def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
-    """Resolve one slab or fully heated basement, or None for a domain without soil.
+    """Resolve one slab or basement, or None for a domain without soil.
 
     Supported foundations have coplanar floors without holes and uniform
     floor/buried-wall material resistances. With several building parts, parts
     whose floors run side by side within ``SNAP_TOLERANCE_M`` form one slab whose
     exposed perimeter excludes the edges they share; parts that do not (apart,
     or meeting only at a corner) are separate slabs whose coefficients are summed.
-    A heated basement must belong to a single building part. Footing blocks,
+    A basement must belong to a single building part; an unconditioned one is
+    resolved for its own zone (``domain.unconditioned``) with the same geometry. Footing blocks,
     nonzero plinths, extra buried footing-wall depth, groundwater and party-wall
     assumptions are rejected rather than silently discarded. Required wall width
     and its source are independent of Core's footing-block width field.
@@ -267,8 +268,9 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         raise ValueError("ISO13370 requires an explicit iso13370_wall_thickness_source")
     if spec.geometry.party_walls:
         raise ValueError("ISO13370 party-wall foundation exposure is not yet supported")
-    if spec.geometry.basement_depth_m and not spec.geometry.basement_conditioned:
-        raise ValueError("ISO13370 unconditioned or partly heated basement is not supported")
+    unheated = bool(getattr(domain, "unconditioned", False))
+    if spec.geometry.basement_depth_m and not spec.geometry.basement_conditioned and not unheated:
+        raise ValueError("ISO13370 resolves an unconditioned basement only as its own zone")
     if foundation.footing_material is not None or foundation.footing_wall is not None:
         raise ValueError("ISO13370 explicit footing blocks/wall details are not yet supported")
     if foundation.wall_height_above_grade_m or foundation.wall_depth_below_slab_m:
@@ -341,7 +343,9 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         for slab_area, slab_perimeter, count in slabs
     ]
     depth = max(0.0, -next(iter(heights)))
-    expected_depth = spec.geometry.basement_depth_m if spec.geometry.basement_conditioned else 0.0
+    expected_depth = (
+        spec.geometry.basement_depth_m if spec.geometry.basement_conditioned or unheated else 0.0
+    )
     if not isclose(depth, expected_depth, abs_tol=1e-7):
         raise ValueError("ISO13370 resolved ground depth differs from declared basement depth")
 
@@ -352,7 +356,7 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
     wall_r, wall_reports = None, []
     if depth:
         if not walls or not isclose(foundation.exposed_perimeter_fraction, 1.0, abs_tol=1e-12):
-            raise ValueError("ISO13370 currently requires a fully exposed, fully heated basement")
+            raise ValueError("ISO13370 currently requires a fully exposed basement")
         wall_ids = {element.identifier for element in walls}
         wall_faces = [
             face
@@ -376,7 +380,13 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
 
     report = {
         "source": "Core resolved physical ground geometry and nominal material assemblies",
-        "kind": "heated_basement" if depth else "slab_on_ground",
+        "kind": (
+            "unheated_basement"
+            if depth and unheated
+            else "heated_basement"
+            if depth
+            else "slab_on_ground"
+        ),
         "building_parts": parts,
         "part_treatment": (
             "Parts side by side within the snap tolerance form one slab whose shared "

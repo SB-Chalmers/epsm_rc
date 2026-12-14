@@ -105,6 +105,7 @@ class PreparedDomain:
     forcing: object = None
     iso52016: object = None
     airflow: object = None
+    basement: object = None
 
 
 @dataclass
