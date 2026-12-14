@@ -128,6 +128,11 @@ in 0.14.0; EnergyPlus input comes from Core's `EnergyPlusCompiler`. Historical
 `ParametricBuilding` and `get_5r1c_params()` retain standalone RC conveniences and
 their documented assumptions.
 
+Measured window polygons (`FacadeSpec.measured_windows`) are read from Core: the
+glazed area of a facade storey is the area of its measured polygons, and
+overhang, reveal and context shading are evaluated on the measured panes. An
+arched or other non-rectangular window therefore counts with its true area.
+
 Use `prepare_engine_comparison()` to compile EnergyPlus inputs and calculate RC
 demand from one captured, fully authored Core Building:
 

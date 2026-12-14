@@ -1,5 +1,12 @@
 # Unreleased
 
+**Buildings with measured windows now run.** Core's measured window polygons
+(`FacadeSpec.measured_windows`) were refused. RC takes glazed areas from
+Core's element inventory and shading panes from Core's resolved openings, both
+of which carry measured windows, so the refusal is lifted. On a two-storey
+reference house the ratio to EnergyPlus is the same with measured windows
+(0.883) as with generated ones (0.885). (#142)
+
 **Buildings with separately operated zones or a detached unconditioned part
 now run.** RC refused `zone_uses` (other than a conditioned basement's),
 common-space operation and unconditioned above-grade parts. With ISO 52016-1,
