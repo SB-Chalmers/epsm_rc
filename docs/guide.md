@@ -131,12 +131,16 @@ demand from one captured, fully authored Core Building:
 
 ```python
 from epsm_rc import prepare_engine_comparison, RCSettings
+
 comparison = prepare_engine_comparison(
-    building, weather="weather.epw", directory="comparison",
+    building,
+    weather="weather.epw",
+    directory="comparison",
     energyplus="/path/to/EnergyPlus-24.2/energyplus",
     rc_settings=RCSettings(
         airflow_policy="sensible_only_unlimited_supply",
-        ground_policy="conductance_multiplier", self_shadowing_policy="ignore",
+        ground_policy="conductance_multiplier",
+        self_shadowing_policy="ignore",
     ),
 )
 ```

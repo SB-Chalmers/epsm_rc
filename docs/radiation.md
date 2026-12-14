@@ -20,10 +20,8 @@ legacy = RCSettings(
     airflow_policy="sensible_only_unlimited_supply",
     ground_policy="conductance_multiplier",
 )
-old_result = simulate_building(building, weather=weather, settings=legacy,
-                              preparation_cache=cache)
-new_result = simulate_building(building, weather=weather, settings=angular,
-                              preparation_cache=cache)
+old_result = simulate_building(building, weather=weather, settings=legacy, preparation_cache=cache)
+new_result = simulate_building(building, weather=weather, settings=angular, preparation_cache=cache)
 cache.clear()
 ```
 
@@ -157,8 +155,7 @@ settings = RCSettings(
     context_shading_method="iso13790_hourly_horizon",
     horizon_azimuth_step_deg=10,
 )
-result = simulate_building(building, weather=weather, settings=settings,
-                           preparation_cache=cache)
+result = simulate_building(building, weather=weather, settings=settings, preparation_cache=cache)
 print(result.diagnostics["context_shading"])
 ```
 
