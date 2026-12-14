@@ -66,7 +66,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from pvlib import atmosphere, irradiance, solarposition
-from pvlib.iotools import read_epw
 from shapely.geometry import Polygon
 
 from epsm_rc._logging import bind_context, context_logger
@@ -1179,10 +1178,17 @@ def _prepare_building(building, weather, settings, preparation_cache):
     )
 
     def weather_arrays():
-        frame, _ = read_epw(StringIO(weather_text), coerce_year=weather.calendar_year)
-        data = {
-            name: frame[name].to_numpy() for name in ("temp_air", "wind_speed", "dni", "ghi", "dhi")
+        from .weather import read_captured_epw
+
+        columns = {
+            "temp_air": "dry_bulb",
+            "wind_speed": "wind_speed",
+            "dni": "dni",
+            "ghi": "ghi",
+            "dhi": "dhi",
         }
+        frame = read_captured_epw(weather, require=tuple(columns.values()))
+        data = {name: frame[column].to_numpy(dtype=float) for name, column in columns.items()}
         for name, values in data.items():
             if not np.isfinite(values).all():
                 raise ValueError(f"EPW {name} must be finite")

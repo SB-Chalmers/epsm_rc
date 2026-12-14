@@ -379,6 +379,45 @@ def _detached(epw):
     return result
 
 
+def read_captured_epw(weather: Weather, *, require=()):
+    """Parse a captured Core Weather with the shared smhi2epw reader.
+
+    Parameters
+    ----------
+    weather : epsm_core.Weather
+        Captured weather whose file checksum and calendar year bind the parse.
+    require : sequence of str
+        smhi2epw field names that must have no missing values.
+
+    Returns
+    -------
+    pandas.DataFrame
+        smhi2epw ``read_epw`` frame indexed by the hour starts of
+        ``weather.calendar_year``, with missing sentinels as NaN and the parsed
+        header, location and file SHA-256 on ``attrs``.
+
+    Raises
+    ------
+    ImportError
+        If smhi2epw (part of ``epsm_rc[platform]``) is not installed.
+    ValueError
+        If the file changed since ``weather`` captured it, does not cover the
+        calendar year exactly, or a required field is missing.
+    """
+    try:
+        from smhi2epw import read_epw
+        from smhi2epw.errors import ValidationError
+    except ImportError as error:
+        raise ImportError("Reading EPW files requires epsm_rc[platform] (smhi2epw)") from error
+    try:
+        data = read_epw(weather.path, calendar_year=weather.calendar_year, require=tuple(require))
+    except ValidationError as error:
+        raise ValueError(f"Invalid EPW {weather.path}: {error}") from error
+    if data.attrs["sha256"] != weather.sha256:
+        raise ValueError("EPW contents changed after Weather was created")
+    return data
+
+
 def load_epw(
     path: Path | str | Weather | None = None,
     *,
@@ -418,29 +457,28 @@ def load_epw(
     key = (weather.path.resolve(), weather.sha256, weather.calendar_year)
     if key in _cache:
         return _detached(_cache[key])
-    from pvlib.iotools import read_epw
-
-    data, metadata = read_epw(weather.path, coerce_year=weather.calendar_year)
+    data = read_captured_epw(weather, require=("dry_bulb", "ghi", "dni", "dhi"))
+    location = data.attrs["location"]
     arrays = {}
     for column, name in (
-        ("temp_air", "temp_c"),
+        ("dry_bulb", "temp_c"),
         ("ghi", "ghi_wh_m2"),
         ("dni", "dni_wh_m2"),
         ("dhi", "dhi_wh_m2"),
     ):
         values = data[column].to_numpy(dtype=float)
         if not np.isfinite(values).all() or (
-            column != "temp_air" and ((values < 0) | (values >= 9999)).any()
+            column != "dry_bulb" and ((values < 0) | (values >= 9999)).any()
         ):
             raise ValueError(f"Missing or invalid EPW {column}: require finite physical values")
         arrays[name] = values
     weather.validate()  # Bind parsed values to the same captured bytes.
     epw = EPWData(
-        location=metadata["city"],
-        latitude=metadata["latitude"],
-        longitude=metadata["longitude"],
-        elevation=metadata["altitude"],
-        timezone=metadata["TZ"],
+        location=location["city"],
+        latitude=location["latitude"],
+        longitude=location["longitude"],
+        elevation=location["elevation"],
+        timezone=location["time_zone"],
         **arrays,
         path=weather.path.resolve(),
         sha256=weather.sha256,
@@ -557,7 +595,11 @@ def get_monthly_irradiance(
 
 
 def parse_ground_temperatures(epw_path: Path | str) -> dict[str, list[float]]:
-    """Parse ground temperatures from EPW file header.
+    """Parse ground temperatures from EPW file header (deprecated).
+
+    .. deprecated:: 0.14.0
+        Use ``smhi2epw.read_epw_header(path).ground_temperatures``; this wrapper
+        reads the header with it and needs ``epsm_rc[platform]``.
 
     EPW files contain monthly ground temperatures at multiple depths, calculated
     from the weather data. Format:
@@ -594,50 +636,28 @@ def parse_ground_temperatures(epw_path: Path | str) -> dict[str, list[float]]:
     >>> temps['annual_mean']
     8.04
     """
-    path = Path(epw_path)
+    import warnings
 
+    warnings.warn(
+        "parse_ground_temperatures is deprecated; use smhi2epw.read_epw_header(path)"
+        ".ground_temperatures",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+    path = Path(epw_path)
     if not path.exists():
         raise FileNotFoundError(f"EPW file not found: {path}")
-
-    with open(path) as f:
-        for line in f:
-            if line.startswith("GROUND TEMPERATURES"):
-                break
-        else:
-            raise ValueError(f"GROUND TEMPERATURES header not found in EPW file: {path}")
-
-    # Parse the ground temperature line
-    # Format: GROUND TEMPERATURES,<num_depths>,<depth>,<cond>,<density>,<cp>,<12 temps>,...
-    # Note: soil properties (cond, density, cp) may be empty
-    parts = line.strip().split(",")
-
-    num_depths = int(parts[1])
-    depths = []
-    monthly_temps_by_depth = {}
-
-    # Each depth block has 16 fields:
-    # depth, soil_conductivity, soil_density, soil_specific_heat, 12 monthly temps
-    idx = 2
-    for _ in range(num_depths):
-        # Parse depth (may be like ".5" for 0.5m)
-        depth_str = parts[idx].strip()
-        if depth_str.startswith("."):
-            depth_str = "0" + depth_str
-        depth = float(depth_str)
-        depths.append(depth)
-
-        # Skip 3 soil property fields (may be empty)
-        idx += 4
-
-        # Read 12 monthly temperatures
-        monthly_temps = []
-        for m in range(12):
-            temp_str = parts[idx + m].strip()
-            monthly_temps.append(float(temp_str))
-        monthly_temps_by_depth[depth] = monthly_temps
-        idx += 12
-
-    # Find the shallowest depth (typically 0.5m)
+    try:
+        from smhi2epw import read_epw_header
+    except ImportError as error:
+        raise ImportError(
+            "parse_ground_temperatures requires epsm_rc[platform] (smhi2epw)"
+        ) from error
+    ground = read_epw_header(path).ground_temperatures
+    if not ground:
+        raise ValueError(f"GROUND TEMPERATURES header not found in EPW file: {path}")
+    depths = [block.depth_m for block in ground]
+    monthly_temps_by_depth = {block.depth_m: list(block.monthly_c) for block in ground}
     shallowest_depth = min(depths)
     ground_temps_shallow = monthly_temps_by_depth[shallowest_depth]
     annual_mean = sum(ground_temps_shallow) / 12
