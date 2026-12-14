@@ -182,13 +182,13 @@ def reduce_basements(
                     continue
                 if (
                     adjacent is None
-                    or not resolved.zones[adjacent]["conditioned"]
+                    or resolved.zones[adjacent].get("physical_zone_kind") != "main"
                     or face["kind"] != "Ceiling"
                     or identifier not in elements
                 ):
                     raise ValueError(
-                        "An unconditioned basement may only meet conditioned space through "
-                        "the floor above it"
+                        "An unconditioned basement may only meet the storey above it, through "
+                        "the floor between them"
                     )
                 ceilings.append((identifier, face["net_area_m2"]))
                 continue
@@ -246,9 +246,8 @@ def reduce_basements(
                 "volume_m3": volume,
                 "floor_area_m2": floor_area,
                 "elements": own,
-                "ceilings": tuple(sorted(ceiling_ids)),
-                "ceiling_bridge_w_k": sum(
-                    uplift * area * elements[identifier].construction.u_value
+                "ceilings": tuple(
+                    (identifier, area, uplift * area * elements[identifier].construction.u_value)
                     for identifier, area in ceilings
                 ),
                 "ventilation_w_k": ventilation,

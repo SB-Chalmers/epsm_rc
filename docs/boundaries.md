@@ -27,7 +27,8 @@ effective configuration identifies Core element boundaries as the exposure
 method. Physical snapshots and implementation hashes identify the inputs to
 ordinary and prepared runs; preparation never retains a thermal state.
 
-The model still uses one conditioned temperature domain and the selected
+Unless the building has [several operating zones](operating-zones.md), the
+model uses one conditioned temperature domain and the selected
 internal-surface-area factor. Thermal storage keeps the existing single room-side
 effective-depth traversal per installed opaque element, including internal walls
 and intermediate floors. It does not infer an additional active depth from the

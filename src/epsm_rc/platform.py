@@ -81,7 +81,7 @@ from ._forcing import (
 from ._identity import implementation_identity
 from ._results import DomainReduction, add_delivery
 from ._validation import finite, fraction
-from .domains import select_domains, simulate_conditioned_domains
+from .domains import select_domains, simulate_conditioned_domains, simulate_operating_zones
 from .iso13790 import Building5R1C, Construction, ConstructionLayer
 from .optics import SimpleGlazingOptics
 from .options import (
@@ -103,6 +103,7 @@ from .options import (
 )
 from .preparation import PreparationCache
 from .radiation import plane_irradiance
+from .topology import select_topology
 
 logger = context_logger(__name__)
 
@@ -281,8 +282,9 @@ class RCSettings:
     These values describe reduction assumptions rather than material evidence.
     Main and conditioned basement may have distinct resolved controls. Reveals,
     balconies and side fins are shaded with ``facade_shading_method``. With
-    ISO 52016-1 an unconditioned basement is a free-floating zone. Other mixed
-    uses and detailed HVAC remain unsupported.
+    ISO 52016-1 an unconditioned basement or detached building part is a
+    free-floating zone, and zones with their own use or airflow (``zone_uses``)
+    are operating zones of one network. Detailed HVAC remains unsupported.
 
     Examples
     --------
@@ -800,6 +802,10 @@ def _iso13370_reduction(
     outdoor_monthly = tuple(float(temperatures[months == m].mean()) for m in range(1, 13))
     indoor_monthly = tuple(float(indoor[months == m].mean()) for m in range(1, 13))
     reference = getattr(domain, "monthly_reference_c", None)
+    if reference is None and getattr(domain, "conditioned", True) is False:
+        # A detached unconditioned part follows outdoor air on a monthly average.
+        indoor_monthly = outdoor_monthly
+        report["monthly_indoor_reference_basis"] = "outdoor_air_for_unconditioned_part"
     if reference is not None:
         # An unconditioned zone has no setpoint: its own monthly temperature,
         # from its heat balance against the heated space above, is the reference.
@@ -888,20 +894,6 @@ class _BuildingPreparation:
         return self.values[key]
 
 
-def _validate_rc_spec(spec):
-    """Reject unsupported topology and delivery before weather/numeric preparation."""
-    if (
-        spec.common_use
-        or spec.common_airflow
-        or (not spec.geometry.basement_conditioned and spec.zone_uses)
-        or any(
-            exchange.zone_kind != "attic" and not _unconditioned_basement(spec.geometry)
-            for exchange in spec.unconditioned_exchange
-        )
-    ):
-        raise ValueError("epsm_rc currently requires one common operating/airflow domain")
-
-
 def _unconditioned_basement(geometry):
     """Whether the geometry has a basement outside the conditioned volume."""
     return bool(
@@ -911,6 +903,7 @@ def _unconditioned_basement(geometry):
 
 FACADE_SHADING_RESTRICTION = "epsm_rc does not model explicit facade shading geometry"
 UNCONDITIONED_BASEMENT_RESTRICTION = "epsm_rc cannot aggregate an unconditioned basement"
+UNCONDITIONED_PART_RESTRICTION = "epsm_rc requires conditioned above-grade parts"
 CONTEXT_SHADING_RESTRICTION = "epsm_rc does not model explicit context shading"
 
 
@@ -947,6 +940,13 @@ def _rc_owned_restrictions(building, settings):
     ):
         # ISO 52016-1 keeps the basement as a free-floating zone of the network.
         owned.add(UNCONDITIONED_BASEMENT_RESTRICTION)
+    if (
+        settings is not None
+        and settings.thermal_model == ThermalModel.ISO52016_1
+        and building.geometry is not None
+        and any(not part.conditioned for part in building.geometry.parts)
+    ):
+        owned.add(UNCONDITIONED_PART_RESTRICTION)
     return owned
 
 
@@ -957,7 +957,7 @@ def _rc_readiness_engine(building, weather, settings=None):
     facade shading geometry and unconditioned basements because RC did not
     model them. RC now owns context shading and, unless ``overhang_shading_method`` or
     ``facade_shading_method`` rejects them, overhangs, reveals and balconies; with
-    ISO 52016-1 it also owns unconditioned basements. Remove only those exact
+    ISO 52016-1 it also owns unconditioned basements and building parts. Remove only those exact
     restrictions, require all remaining missing/unsupported checks, then use
     Core's generic physical resolution. Otherwise keep Core's RC route.
     """
@@ -1118,7 +1118,11 @@ def preflight(building, *, weather=None, settings=None):
         )
         if inputs is not None:
             spec = inputs.spec
-            check("rc_topology", "geometry", lambda: _validate_rc_spec(spec))
+            topology = check(
+                "rc_topology",
+                "zone_uses",
+                lambda: select_topology(inputs.building, spec, inputs.resolved, settings),
+            )
             if not _unconditioned_basement(spec.geometry):
                 # An unconditioned basement owns all ground contact; rc_basement checks it.
                 check(
@@ -1160,7 +1164,7 @@ def preflight(building, *, weather=None, settings=None):
                     inputs.building, spec, settings, inputs.resolved, _ground_reduction
                 ),
             )
-            if spec.geometry.basement_conditioned:
+            if spec.geometry.basement_conditioned and topology is None:
                 check(
                     "rc_domains",
                     "zone_uses",
@@ -1201,7 +1205,6 @@ def _prepare_building(building, weather, settings, preparation_cache):
     if hashlib.sha256(raw_weather).hexdigest() != weather.sha256:
         raise ValueError("EPW contents changed after Weather was created")
     weather_text = raw_weather.decode("utf-8-sig")
-    _validate_rc_spec(inputs.spec)
     preparation = _BuildingPreparation(
         inputs.building,
         inputs.spec,
@@ -2124,7 +2127,10 @@ def _prepare_domain(preparation, *, domain=None):
         weather,
         settings,
         resolved=preparation.resolved,
-        enabled=domain is None or domain.name == "main",
+        enabled=(
+            domain is None
+            or (domain.name == "main" if domain.hosts_attic is None else domain.hosts_attic)
+        ),
     )
     effective_configuration, run_id = _run_identity(
         preparation, settings, gain_reduction, domain, attic
@@ -2210,6 +2216,12 @@ def _prepare_domain(preparation, *, domain=None):
         annual,
         solar_beam=solar_beam,
     )
+    if domain is not None and not domain.conditioned:
+        # A free-floating zone: no occupants, equipment, air exchange or HVAC.
+        count = len(heating_limits_w)
+        for name in ("gains", "convective", "infiltration", "natural", "ventilation"):
+            setattr(forcing, name, _immutable_series(np.zeros(count)))
+        heating_limits_w = cooling_limits_w = _immutable_series(np.zeros(count))
     iso52016_inputs = None
     if iso52016_model:
         from epsm_core.bridges import thermal_bridge_uplifts
@@ -2229,6 +2241,7 @@ def _prepare_domain(preparation, *, domain=None):
             months=times.month.to_numpy(),
             monthly_ground=ground,
             basements=basement.zones if basement is not None else (),
+            conditioned=domain is None or domain.conditioned,
         )
     return PreparedDomain(
         domain.name if domain is not None else "aggregate",
@@ -2259,7 +2272,7 @@ def _run_domain(domain):
         if domain.basement is not None and domain.basement.zones:
             result.diagnostics["basement_reduction"] = domain.basement.diagnostics
             methods = result.diagnostics["effective_configuration"]["methods"]
-            methods["thermal_domain"] = "iso52016_1_main_and_unconditioned_basement"
+            methods["thermal_domain"] = run.zone_label()
             result.diagnostics["approximations"].append(
                 "Unconditioned basement is a free-floating zone with the declared outdoor exchange"
             )
@@ -2373,7 +2386,14 @@ def simulate_building(building, *, weather, directory=None, settings=None, prepa
 
     with hourly_schedule_scope():
         preparation = _prepare_building(building, weather, settings, preparation_cache)
-        if preparation.spec.geometry.basement_conditioned:
+        topology = select_topology(
+            preparation.building, preparation.spec, preparation.resolved, preparation.settings
+        )
+        if topology is not None:
+            result = simulate_operating_zones(
+                preparation, _prepare_domain, topology, _ground_reduction
+            )
+        elif preparation.spec.geometry.basement_conditioned:
             result = simulate_conditioned_domains(preparation, _prepare_domain)
         else:
             domain = _prepare_domain(preparation)

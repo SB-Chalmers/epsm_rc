@@ -90,7 +90,7 @@ def test_basement_is_a_free_floating_zone_between_house_and_ground(weather):
     assert building.geometry.conditioned_floor_area_m2 == pytest.approx(160)
     assert result.diagnostics["boundary_reduction"]["ground_area_m2"] == 0
     methods = result.diagnostics["effective_configuration"]["methods"]
-    assert methods["thermal_domain"] == "iso52016_1_main_and_unconditioned_basement"
+    assert methods["thermal_domain"] == "iso52016_1_zones:main+unconditioned_basement"
     assert heating(result) > 0
 
 

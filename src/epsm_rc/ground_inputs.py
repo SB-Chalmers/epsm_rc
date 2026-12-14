@@ -63,6 +63,7 @@ class ResolvedGroundInputs:
     basement_wall_resistance_m2k_w: float | None
     report: dict
     slabs: tuple = ()
+    share: float = 1.0
 
     def coefficients(self):
         """Return ISO 13370 coefficients, summed over separate slabs when there are several.
@@ -72,18 +73,36 @@ class ResolvedGroundInputs:
         GroundCoefficients
             One slab's coefficients, or the sum over ``slabs`` (area m², exposed
             perimeter m), each slab keeping its own characteristic dimension.
+            When ``share`` is below one, the conductances, area and perimeter
+            are scaled by it: the part of the slab inside one operating zone.
         """
+        from dataclasses import replace
+
         from .ground import combine_ground_coefficients, ground_coefficients
 
         inputs = self.coefficient_inputs()
         if len(self.slabs) <= 1:
-            return ground_coefficients(**inputs)
-        return combine_ground_coefficients(
-            [
-                ground_coefficients(**{**inputs, "area_m2": area, "exposed_perimeter_m": perimeter})
-                for area, perimeter in self.slabs
-            ]
+            whole = ground_coefficients(**inputs)
+        else:
+            whole = combine_ground_coefficients(
+                [
+                    ground_coefficients(
+                        **{**inputs, "area_m2": area, "exposed_perimeter_m": perimeter}
+                    )
+                    for area, perimeter in self.slabs
+                ]
+            )
+        if self.share == 1.0:
+            return whole
+        scaled = (
+            "steady_conductance_w_k",
+            "periodic_internal_w_k",
+            "periodic_external_w_k",
+            "area_m2",
+            "exposed_perimeter_m",
+            "junction_conductance_w_k",
         )
+        return replace(whole, **{name: getattr(whole, name) * self.share for name in scaled})
 
     def coefficient_inputs(self):
         """Return independent keyword inputs for ``ground.ground_coefficients``."""
@@ -252,6 +271,14 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
     )
     if not ground:
         return None
+    # An operating zone may hold only part of a slab. ISO 13370 characterises the
+    # whole slab, so resolve the whole elements and give the zone its floor-area share.
+    whole = {element.identifier: element for element in building.elements}
+    floor_roles = {"GROUND_FLOOR", "BASEMENT_FLOOR"}
+    own_floor_area = sum(e.area_m2 for e in ground if e.role.value in floor_roles)
+    ground = tuple(whole[element.identifier] for element in ground)
+    whole_floor_area = sum(e.area_m2 for e in ground if e.role.value in floor_roles)
+    share = own_floor_area / whole_floor_area if whole_floor_area else 1.0
 
     foundation = spec.envelope.foundation
     if foundation.method != "kiva" or spec.envelope.ground_temperature is not None:
@@ -387,6 +414,8 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
             if depth
             else "slab_on_ground"
         ),
+        "operating_zone_share": share,
+        "share_treatment": "Coefficients of the whole slab scaled by this zone's floor-area share",
         "building_parts": parts,
         "part_treatment": (
             "Parts side by side within the snap tolerance form one slab whose shared "
@@ -430,4 +459,5 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         wall_r,
         report,
         tuple((slab["area_m2"], slab["exposed_perimeter_m"]) for slab in slab_report),
+        share,
     )

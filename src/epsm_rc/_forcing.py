@@ -78,9 +78,14 @@ class DomainSelection:
     airflow: object
     elements: tuple
     capacity_weights: dict
+    # Operating zones selected by ``topology``: an unconditioned zone floats
+    # freely, one zone hosts the cold attics, and ``zones`` names Core's zones.
+    conditioned: bool = True
+    hosts_attic: bool | None = None
+    zones: tuple = ()
 
     def identity(self):
-        return {
+        identity = {
             "name": self.name,
             "area_m2": self.area_m2,
             "volume_m3": self.volume_m3,
@@ -89,6 +94,9 @@ class DomainSelection:
             "airflow": self.airflow.model_dump(mode="json"),
             "capacity_weights": self.capacity_weights,
         }
+        if self.zones:
+            identity.update(conditioned=self.conditioned, zones=list(self.zones))
+        return identity
 
 
 @dataclass
