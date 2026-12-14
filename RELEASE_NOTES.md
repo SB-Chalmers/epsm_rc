@@ -1,5 +1,10 @@
 # Unreleased
 
+**A cold attic without a declared outdoor air exchange now runs.** RC required
+`unconditioned_exchange` for every cold attic, while EnergyPlus runs such an
+attic with no outdoor air. RC now does the same and records in
+`attic_reduction` that no exchange was declared. (#156)
+
 **RC's tests check readiness parity with EnergyPlus.** A new test runs Core's
 `epsm_core.parity.readiness_gaps` against `RCEngine`, so a building EnergyPlus
 accepts and RC refuses fails RC CI unless Core documents the case. (#157)
