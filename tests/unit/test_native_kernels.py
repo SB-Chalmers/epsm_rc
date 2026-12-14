@@ -12,7 +12,6 @@
 
 """Native boundary, dispatch and numerical regressions against Python trial steps."""
 
-import random
 import sys
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -325,14 +324,9 @@ def test_native_simulation_matches_python_trials(prepared, windows, dt):
         max_cooling_power=-1000,
         include_sky_radiation=not prepared,
     )
-    state = random.getstate()
-    try:
-        random.seed(123)
-        expected = reference.simulate(**forcing)
-        random.seed(123)
-        actual = native.simulate(**forcing)
-    finally:
-        random.setstate(state)
+    # Both models reseed their own window-opening generator in simulate().
+    expected = reference.simulate(**forcing)
+    actual = native.simulate(**forcing)
     for key in expected:
         if expected[key].dtype == bool:
             np.testing.assert_array_equal(actual[key], expected[key])
@@ -522,3 +516,42 @@ def test_native_forcing_columns_are_hourly_input_fields():
     columns = list(_core_rs.NATIVE_FORCING_COLUMNS)
     assert hourly[1 : 1 + len(columns)] == columns
     assert {"month_hours", "coefficients", "aggregate_split"} <= set(hourly)
+
+
+def _window_forcing():
+    hours = np.arange(240)
+    return dict(
+        t_outdoor=18 + 6 * np.sin(hours / 24 * 2 * np.pi),
+        solar_gains=np.full(240, 6000.0),
+        internal_gains=np.full(240, 800.0),
+    )
+
+
+def test_window_opening_is_reproducible_and_leaves_global_random_alone():
+    """Identical inputs give identical window decisions without a global seed (#115)."""
+    import random
+
+    state = random.getstate()
+    first = Building5R1C(ventilation_behaviour=0.5, t_set_cooling=22).simulate(**_window_forcing())
+    random.seed(999)
+    second = Building5R1C(ventilation_behaviour=0.5, t_set_cooling=22).simulate(**_window_forcing())
+    random.setstate(state)
+    assert first["windows_open"].any() and not first["windows_open"].all()
+    np.testing.assert_array_equal(first["windows_open"], second["windows_open"])
+    np.testing.assert_array_equal(first["heating_demand"], second["heating_demand"])
+
+    model = Building5R1C(ventilation_behaviour=0.5, t_set_cooling=22)
+    again = [model.simulate(**_window_forcing())["windows_open"] for _ in range(2)]
+    np.testing.assert_array_equal(again[0], again[1])
+
+    other = Building5R1C(ventilation_behaviour=0.5, t_set_cooling=22, window_opening_seed=7)
+    assert not np.array_equal(
+        other.simulate(**_window_forcing())["windows_open"], first["windows_open"]
+    )
+    assert other.summary()["window_opening_seed"] == 7
+
+
+@pytest.mark.parametrize("seed", [1.5, "1", True])
+def test_window_opening_seed_must_be_an_integer(seed):
+    with pytest.raises(ValueError, match="window_opening_seed"):
+        Building5R1C(window_opening_seed=seed)

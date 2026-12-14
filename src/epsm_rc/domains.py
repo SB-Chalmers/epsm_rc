@@ -226,17 +226,15 @@ def simulate_conditioned_domains(preparation, prepare_domain):
     }
     diagnostics = dict(results[0].diagnostics)
     diagnostics["accepted"] = all(result.diagnostics["accepted"] for result in results)
-    diagnostics["effective_configuration"] = {
-        **diagnostics["effective_configuration"],
-        "methods": {
-            **diagnostics["effective_configuration"]["methods"],
-            "thermal_domain": (
-                "iso52016_1_multizone_main_and_conditioned_basement"
-                if network_run is not None
-                else "coupled_main_and_conditioned_basement"
-            ),
-        },
-    }
+    if network_run is None:
+        # ISO 52016-1 runs already name their zones, e.g. main+basement+1_attic.
+        diagnostics["effective_configuration"] = {
+            **diagnostics["effective_configuration"],
+            "methods": {
+                **diagnostics["effective_configuration"]["methods"],
+                "thermal_domain": "coupled_main_and_conditioned_basement",
+            },
+        }
     diagnostics["domain_reduction"] = {
         **reduction,
         "maximum_control_balance_residual_w": float(residuals.max()),
