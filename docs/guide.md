@@ -101,47 +101,32 @@ by month/day (including requests across year boundaries); February 29 fails for
 ordinary-year input instead of shifting later dates. These stricter input and
 dependency requirements replace the previous standalone weather defaults.
 
-`BuildingGeometry` now delegates footprint validation, extrusion and facade
-identity to Core. Install the `platform` extra with coordinated Core/Data versions
-for authoring; ordinary RC imports still work without Core. Supply explicit
-`num_floors` and `floor_height`; WWR starts missing and partial assignments remain
-partial. Numeric segment IDs enumerate Core's facade catalogue, whose stable
-IDs are available on each segment. Core `window_rectangles` supplies actual
-per-storey window areas using the inspectable `window_layout` (scaled by default).
-No second window-placement or facade-orientation algorithm remains in RC.
+### Geometry and GIS footprints come from Core
 
-Direct Shapely, GeoJSON and shapefile inputs preserve holes and disconnected
-components in `core_geometry`. GIS transforms every ring/component once in one
-common coordinate frame. A 400 m² exterior with a 100 m² courtyard retains its
-300 m² net area; 100 m² and 50 m² components retain their 150 m² total and relative
-positions. Invalid or 3-D footprints fail clearly. OSM relation assembly still
-supports one closed way explicitly marked `outer`; inner members, multiple outer
-ways or ambiguous roles require a complete assembled polygon supplied through
-another entry point. Batches warn and skip unsupported or incomplete features.
-
-`to_core_building()` creates a Core empty draft with only supplied physical
-inputs. Missing constructions, glazing, HVAC and operation stay missing.
-Transferring selected WWR requires explicit glazing rather than a guessed U-value
-or SHGC. `to_core_facade(glazing)` creates the shared facade specification.
-Selected geometry values and GIS `height_evidence` transfer to Core. Source
-records distinguish inferred heights from caller assumptions and survive snapshot
-roundtrips. Geometry edits invalidate the associated source records; the original
-wrapper also remains available for source inspection.
+RC simulates a Core Building; it no longer authors geometry. Build geometry with
+Core and read GIS footprints with `epsm_core.gis`, which keeps holes and
+multipart footprints in one metric frame and records where storey counts and
+heights came from:
 
 ```python
-from epsm_rc import BuildingGeometry
-geometry = BuildingGeometry.from_rectangle(20, 10, num_floors=2, floor_height=3)
-draft = geometry.to_core_building()  # Geometry only; inspect missing physical inputs.
-geometry.set_wwr_uniform(0.2)  # Explicit illustrative opening assumption.
-print(geometry.get_5r1c_params())
+from epsm_core import Building
+from epsm_core.gis import footprint_from_geojson
+
+footprint = footprint_from_geojson("building.geojson")
+building = Building(preset="illustrative-reference")  # Illustrative assumptions.
+building.geometry = footprint.geometry(storeys=2, storey_height_m=2.7)
 ```
 
-Legacy `get_eplus_surfaces()`, `generate_idf()` and `generate_polygon_idf()` are
-retired with actionable Core migration errors. No independent IDF geometry,
-material or schedule emitter remains. Historical `ParametricBuilding` and
-`get_5r1c_params()` retain standalone RC conveniences and their documented
-assumptions; they are not converted into shared physical inputs.
-`examples/10_osm_neighbourhood_simulation.py` is an RC-only neighbourhood demo.
+`examples/10_osm_neighbourhood_simulation.py` does this for OpenStreetMap
+footprints. `BuildingGeometry` and `FootprintImporter` still work but are
+deprecated since 0.14.0 and will be removed in 0.15.0; their replacements are
+`epsm_core.GeometrySpec.from_footprint`, `WindowLayoutSpec`, `FacadeSpec` and the
+`epsm_core.gis` readers (`footprint_from_osm`, `footprint_from_geojson`,
+`footprints_from_geojson`, `footprints_from_file`). The retired
+`get_eplus_surfaces()`, `generate_idf()` and `generate_polygon_idf()` were removed
+in 0.14.0; EnergyPlus input comes from Core's `EnergyPlusCompiler`. Historical
+`ParametricBuilding` and `get_5r1c_params()` retain standalone RC conveniences and
+their documented assumptions.
 
 Use `prepare_engine_comparison()` to compile EnergyPlus inputs and calculate RC
 demand from one captured, fully authored Core Building:
@@ -182,24 +167,6 @@ python -m epsm_rc.parametric --building building-snapshot.json --weather weather
 Integration tests use EnergyPlus 24.2 and exercise rectangle and concave polygon
 compilation, supplied materials/glazing/schedules, boundary geometry and output
 identity. The CI platform lanes require the engine and reject skipped checks.
-
-GIS height inputs have no implicit defaults. Omitted `num_floors` is resolved from
-`building:levels`, `levels`, `floors` or `num_floors`; omitted `floor_height` is
-resolved from `floor_height_m`, `storey_height_m` or `floor_height`, or from total
-`height` / `building:height` / `height_m` divided by the selected floor count.
-Heights use metres; numeric strings optionally ending in `m` are accepted.
-Explicit overrides take precedence, including `num_floors=2`. Missing or invalid
-required evidence raises `ValueError`; batches warn and skip the feature. Returned
-geometry retains the original source fields and selections in `height_evidence`.
-For a footprint without height evidence, select assumptions explicitly:
-
-```python
-from epsm_rc.gis_footprint import FootprintImporter
-geometry = FootprintImporter.from_geojson(
-    "building.geojson", num_floors=2, floor_height=2.5,
-)
-print(geometry.height_evidence)
-```
 
 ## Shared Building interface
 

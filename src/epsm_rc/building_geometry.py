@@ -12,12 +12,16 @@
 
 # Changelog:
 #   2026-10-20 - Document explicit inputs, units, mutation and I/O boundaries.
-"""Compatibility conveniences backed by Core geometry and window placement.
+"""Compatibility conveniences backed by Core geometry and window placement (deprecated).
+
+Deprecated since 0.14.0: author geometry with Core directly
+(``epsm_core.GeometrySpec.from_footprint``, ``WindowLayoutSpec``, ``FacadeSpec``
+and ``Building``). Removal in 0.15.0.
 
 Heights and WWR are explicit inputs. This module supplies no constructions,
 glazing, HVAC or operation assumptions. Core loads only when authoring geometry;
-install the platform extra to use these entry points. EnergyPlus export belongs
-to Core's EnergyPlusCompiler rather than the retired legacy surface emitter.
+install the platform extra to use these entry points. EnergyPlus input comes
+from Core's EnergyPlusCompiler.
 
 Notes
 -----
@@ -184,6 +188,12 @@ class WallSegment:
 class BuildingGeometry:
     """Inspect explicit metric footprints through Core's physical geometry.
 
+    .. deprecated:: 0.14.0
+        Use Core directly: ``epsm_core.GeometrySpec.from_footprint(polygon,
+        storeys=..., storey_height_m=...)`` for geometry, ``WindowLayoutSpec`` and
+        ``FacadeSpec`` for windows, and ``epsm_core.Building`` for the physical
+        inputs RC simulates. Removal in 0.15.0.
+
     Parameters
     ----------
     vertices : sequence of tuple of float
@@ -220,6 +230,12 @@ class BuildingGeometry:
         self._initialize(Polygon(vertices), num_floors, floor_height)
 
     def _initialize(self, polygon: Polygon | MultiPolygon, num_floors, floor_height):
+        from ._deprecation import warn_deprecated
+
+        warn_deprecated(
+            "BuildingGeometry is deprecated; author geometry with Core directly "
+            "(epsm_core.GeometrySpec.from_footprint, WindowLayoutSpec, FacadeSpec, Building)."
+        )
         if num_floors is None or floor_height is None:
             raise ValueError(
                 "Supply explicit num_floors and floor_height; Core does not infer heights"
@@ -892,25 +908,6 @@ class BuildingGeometry:
             hvac=hvac,
             operation=operation,
             provenance=core.ProvenanceSpec(records=tuple(records)),
-        )
-
-    def get_eplus_surfaces(self):
-        """Report the retired independent EnergyPlus surface-export interface.
-
-        Raises
-        ------
-        ValueError
-            Always raised with migration instructions for Core's EnergyPlusCompiler.
-
-        Notes
-        -----
-        No surfaces are generated and no files are written. This compatibility error
-        remains until a documented removal no earlier than 0.11.0.
-        """
-        raise ValueError(
-            "Legacy EnergyPlus surface export is retired. Author an explicit Core Building "
-            "and compile its to_spec(weather) with epsm_core.EnergyPlusCompiler; "
-            "BuildingGeometry.core_geometry preserves all rings and parts."
         )
 
     def summary(self) -> str:

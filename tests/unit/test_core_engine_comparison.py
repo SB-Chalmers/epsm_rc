@@ -24,7 +24,7 @@ import pytest
 from shapely.geometry import Polygon
 
 import epsm_rc
-from epsm_rc import RCSettings, parametric
+from epsm_rc import RCSettings
 
 
 @pytest.fixture
@@ -171,15 +171,3 @@ def test_real_compilation_and_rc_share_supplied_inputs(case, area, energyplus, t
     assert manifest["energyplus_status"] == "compiled_only"
     assert manifest["rc_status"] == "simulated"
     assert manifest["physical_inputs_sha256"] == report.spec_sha256
-
-
-def test_rectangle_idf_generator_is_retired_without_writing(tmp_path):
-    target = tmp_path / "old.idf"
-    with pytest.raises(ValueError, match="Core|EnergyPlusCompiler"):
-        parametric.generate_idf(parametric.ParametricBuilding(), target)
-    assert not target.exists()
-
-
-def test_polygon_idf_generator_is_retired_without_inspecting_legacy_geometry(tmp_path):
-    with pytest.raises(ValueError, match="Core|EnergyPlusCompiler"):
-        parametric.generate_polygon_idf(parametric.ParametricBuilding(), None, tmp_path / "old.idf")

@@ -39,6 +39,22 @@ The simulated fields are identical on the bundled Göteborg EPW.
 `smhi2epw>=1.4.0` joins the `platform` extra. `parse_ground_temperatures` is
 deprecated in favour of `smhi2epw.read_epw_header(path).ground_temperatures`.
 
+**Deprecated, to be removed in 0.15.0.** RC now takes a Core Building and
+returns results; the conveniences that duplicate Core or Data warn with their
+replacement, attributed to the calling line:
+- `create_swedish_villa` and `create_swedish_apartment` (#134): use epsm_data's
+  `Catalogue.load().reduced_order_inputs(archetype_id)` with your own geometry.
+- `FootprintImporter` (#146): use `epsm_core.gis` (`footprint_from_osm`,
+  `footprint_from_geojson`, `footprints_from_geojson`, `footprints_from_file`).
+- `BuildingGeometry` (#144): use `epsm_core.GeometrySpec.from_footprint`,
+  `WindowLayoutSpec`, `FacadeSpec` and `epsm_core.Building`.
+
+**Removed** (#145): the retired `generate_idf`, `generate_polygon_idf` and
+`BuildingGeometry.get_eplus_surfaces` stubs, which only raised migration errors
+since 0.3.0. EnergyPlus input comes from Core's `EnergyPlusCompiler`.
+`examples/10_osm_neighbourhood_simulation.py` now reads footprints with
+`epsm_core.gis` and runs Core Buildings.
+
 # Release 0.13.0 — more ASHRAE 140 cases and shading by fins, reveals and balconies (1 December 2026)
 
 **Buildings with window reveals or balconies now run.** RC 0.12 refused them.

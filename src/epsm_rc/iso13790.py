@@ -3228,13 +3228,28 @@ def _can_use_native(model, *, needs_demand=False, prepared=False):
     return True
 
 
+_PRESET_ROUTE = (
+    "Use epsm_data's sourced archetypes instead: "
+    "Catalogue.load().reduced_order_inputs(archetype_id) gives U-values, glazing, "
+    "airflow and room-side layers; supply the geometry yourself "
+    "(see epsm_data docs/reduced-order.md)."
+)
+
+
 def create_swedish_villa(
     floor_area_m2: float = 150.0,
     era: Literal["pre_1960", "1960_1975", "1976_1990", "1991_2010", "post_2010"] = "1976_1990",
     use_config: Optional[bool] = None,
     **kwargs,
 ) -> Building5R1C:
-    """Create a Building5R1C configured for typical Swedish villa.
+    """Create a Building5R1C configured for typical Swedish villa (deprecated).
+
+    .. deprecated:: 0.14.0
+        The era values are hard-coded and unsourced. Use epsm_data's sourced
+        archetypes: ``Catalogue.load().reduced_order_inputs(archetype_id)`` returns
+        U-values, glazing, airflow and room-side layers, and the caller supplies
+        the geometry (epsm_data ``docs/reduced-order.md`` builds this villa).
+        Removal in 0.15.0.
 
     U-values based on Swedish building regulations and typical construction
     by era. Reference: Boverket building regulations (BBR).
@@ -3256,6 +3271,9 @@ def create_swedish_villa(
     Building5R1C
         Configured Building5R1C instance
     """
+    from ._deprecation import warn_deprecated
+
+    warn_deprecated("create_swedish_villa is deprecated. " + _PRESET_ROUTE)
     if use_config is not None:
         warnings.warn(
             "use_config is deprecated and has no effect; pass explicit operating inputs. "
@@ -3320,7 +3338,11 @@ def create_swedish_apartment(
     use_config: Optional[bool] = None,
     **kwargs,
 ) -> Building5R1C:
-    """Create a legacy illustrative apartment; use explicit geometry for new work.
+    """Create a legacy illustrative apartment (deprecated).
+
+    .. deprecated:: 0.13.0
+        Use epsm_data's ``Catalogue.load().reduced_order_inputs(archetype_id)``
+        with explicit geometry. Removal in 0.15.0.
 
     This compatibility helper uses coarse, unsourced era values and assumes two
     exposed walls plus partial roof and floor exposure. It does not resolve an
@@ -3345,12 +3367,9 @@ def create_swedish_apartment(
     Building5R1C
         Configured Building5R1C instance
     """
-    warnings.warn(
-        "create_swedish_apartment is deprecated: resolve epsm_data LoD1 "
-        "construction and explicit epsm_core geometry instead",
-        DeprecationWarning,
-        stacklevel=2,
-    )
+    from ._deprecation import warn_deprecated
+
+    warn_deprecated("create_swedish_apartment is deprecated. " + _PRESET_ROUTE)
 
     if use_config is not None:
         warnings.warn(

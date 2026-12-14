@@ -105,13 +105,6 @@ def test_core_conversion_does_not_inject_fabric_or_operation():
         geometry.to_core_building()
 
 
-def test_legacy_export_fails_with_compiler_migration_message():
-    geometry = BuildingGeometry.from_rectangle(20, 10, num_floors=2, floor_height=3)
-    geometry.set_wwr_uniform(0.2)
-    with pytest.raises(ValueError, match="EnergyPlusCompiler"):
-        geometry.get_eplus_surfaces()
-
-
 def test_missing_height_is_not_filled():
     with pytest.raises(ValueError, match="num_floors|height"):
         BuildingGeometry.from_rectangle(20, 10)

@@ -455,7 +455,7 @@ class TestSwedishBuildingFactories:
     )
     def test_create_swedish_apartment_all_eras(self, era):
         """Apartment factory works for all eras."""
-        with pytest.warns(DeprecationWarning, match="epsm_data LoD1"):
+        with pytest.warns(DeprecationWarning, match="reduced_order_inputs"):
             apt = create_swedish_apartment(floor_area_m2=70.0, era=era)
 
         assert apt.floor_area_m2 == 70.0
