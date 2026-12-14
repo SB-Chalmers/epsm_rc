@@ -91,7 +91,8 @@ preparation are the same as for 5R1C below; only the thermal coupling differs.
 - Both thermostats are solved together each hour, so a held basement setpoint
   and a floating main space (or the reverse) are exact.
 - The attic air node holds only air. The declared exchange (hourly fraction
-  schedules are allowed) sets its ventilation conductance. Roof and gable faces
+  schedules are allowed) sets its ventilation conductance. An attic without a
+  declared exchange has no outdoor air exchange, as in EnergyPlus. Roof and gable faces
   keep their resolved tilt, azimuth, area and construction; they receive Perez
   plane-of-array solar on their absorptance and the sky term with the attic's
   sky view factors. The ceiling's lower face is in the main zone and its upper

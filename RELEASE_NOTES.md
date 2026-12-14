@@ -1,5 +1,10 @@
 # Unreleased
 
+**A cold attic without a declared outdoor air exchange now runs.** RC required
+`unconditioned_exchange` for every cold attic, while EnergyPlus runs such an
+attic with no outdoor air. RC now does the same and records in
+`attic_reduction` that no exchange was declared. (#156)
+
 **Buildings with measured windows now run.** Core's measured window polygons
 (`FacadeSpec.measured_windows`) were refused. RC takes glazed areas from
 Core's element inventory and shading panes from Core's resolved openings, both
