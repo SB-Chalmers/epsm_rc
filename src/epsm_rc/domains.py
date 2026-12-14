@@ -55,6 +55,8 @@ def select_domains(building, resolved, settings):
                 raise ValueError("RC supports only cold attics outside its conditioned domains")
             continue
         kind = zone.get("physical_zone_kind")
+        # A conditioned attic is a heated room of the main space.
+        kind = "main" if kind == "attic" else kind
         if kind not in grouped or zone.get("zone_kind") in {"common", "stairwell", "dwelling"}:
             raise ValueError(
                 "Coupled RC requires separately resolved main and basement controls; "

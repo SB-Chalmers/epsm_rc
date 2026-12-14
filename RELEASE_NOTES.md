@@ -1,5 +1,13 @@
 # Unreleased
 
+**Conditioned attics now run.** Core's heated attic room under a pitched roof
+(`RoofSpec(topology="conditioned_attic")`) was refused. In both thermal models
+it is now part of the main heated space, with Core's roof and gable walls as
+its envelope and Core's conditioned floor area and volume. An attic with its
+own `zone_uses` entry becomes an operating zone. On a two-storey reference
+house with a 35° gable roof RC gives 0.90 of EnergyPlus annual heating,
+against 0.89 for the same house with a flat roof. (#154)
+
 **RC is a Core engine.** `epsm_core.engine("rc")` returns `epsm_rc.engine.RCEngine`,
 registered under the `epsm_core.engines` entry point. It has `check()`, `run()` and
 `assumptions`, like Core's EnergyPlus engine, and works without options using
