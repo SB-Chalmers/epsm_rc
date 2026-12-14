@@ -691,6 +691,14 @@ class Building5R1C:
         Cooling setpoint temperature [°C]
     internal_gains_w_per_m2 : float
         Average internal gains [W/m^2]
+    ventilation_behaviour : float
+        Probability (0-1) that occupants open windows in an hour when it would
+        cool the zone; 0 disables window opening and 1 always opens.
+    window_opening_seed : int or None
+        Seed for the model's own window-opening random generator, used when
+        ``0 < ventilation_behaviour < 1``. The generator is reseeded by
+        ``reset()`` and ``simulate()``, so identical inputs give identical
+        results. Default 0. ``None`` draws fresh entropy on every reseed.
 
     Examples
     --------
@@ -886,6 +894,7 @@ class Building5R1C:
     # Controls probability of occupant opening windows when T_air > T_set_cooling and T_out < T_air
     ventilation_behaviour: float = 0.0
     ach_window_open: float = 3.0  # Air changes when windows are open [1/h] (Sveby: 2-4 ACH)
+    window_opening_seed: Optional[int] = 0
 
     # =========================================================================
     # ISO 13790 Section 13.2.3 - Intermittent Heating/Cooling
@@ -1052,6 +1061,7 @@ class Building5R1C:
     def __post_init__(self):
         """Calculate derived thermal properties."""
         self._validate_inputs()
+        self._seed_window_opening()
         # Apply thermal bridge class if specified
         if self.thermal_bridge_class is not None:
             self.delta_u_thermal_bridge = THERMAL_BRIDGE_DELTA_U[self.thermal_bridge_class]
@@ -1258,7 +1268,8 @@ class Building5R1C:
         Returns
         -------
         dict
-            Areas, volume, effective thermal capacitance and current temperatures.
+            Areas, volume, effective thermal capacitance, current temperatures and
+            the window-opening seed that makes stochastic runs reproducible.
             Editable physical inputs are validated and derived coefficients refreshed.
 
         Examples
@@ -1275,6 +1286,7 @@ class Building5R1C:
             "air_temperature_c": self.t_air,
             "surface_temperature_c": self.t_s,
             "mass_temperature_c": self.t_m,
+            "window_opening_seed": self.window_opening_seed,
         }
 
     def _month_index_from_hour_of_year(self, hour_of_year: int) -> int:
@@ -1504,6 +1516,19 @@ class Building5R1C:
             h_sum = h3 + self._h_tr_em
             self._prepared_cn = c_dt - 0.5 * h_sum, c_dt + 0.5 * h_sum
 
+    def _seed_window_opening(self) -> None:
+        """Start the model's own window-opening generator from ``window_opening_seed``."""
+        seed = self.window_opening_seed
+        if seed is not None and (isinstance(seed, bool) or not isinstance(seed, (int, np.integer))):
+            raise ValueError("window_opening_seed must be an integer or None")
+        self._window_rng = random.Random(None if seed is None else int(seed))
+
+    def _window_draw(self):
+        """Return the uniform draw passed to native kernels, or None when not needed."""
+        if not 0.0 < self.ventilation_behaviour < 1.0:
+            return None
+        return self._window_rng.random
+
     def _handle_window_opening(self, t_out: float) -> float:
         """Determine additional ventilation from window opening (stochastic).
 
@@ -1540,7 +1565,10 @@ class Building5R1C:
             return 0.0
 
         # Condition 3: Probabilistic occupant behaviour check
-        if self.ventilation_behaviour >= 1.0 or random.random() < self.ventilation_behaviour:
+        if (
+            self.ventilation_behaviour >= 1.0
+            or self._window_rng.random() < self.ventilation_behaviour
+        ):
             self._windows_open = True
             return self.ach_window_open
 
@@ -2669,7 +2697,7 @@ class Building5R1C:
                 bool(include_sky_radiation),
                 float(t_set_heat),
                 float(t_set_cool),
-                random.random if 0.0 < self.ventilation_behaviour < 1.0 else None,
+                self._window_draw(),
             )
 
         # Eq. (C.13) interpolates between trials of one network, so the window
@@ -2860,7 +2888,9 @@ class Building5R1C:
         -----
         No files are read or written. Public physical edits refresh derived
         coefficients once, before calculation. After validation, all three
-        temperatures reset to the heating setpoint; this method mutates the model.
+        temperatures reset to the heating setpoint and the window-opening
+        generator is reseeded from ``window_opening_seed``; this method mutates
+        the model.
 
         Examples
         --------
@@ -2888,6 +2918,7 @@ class Building5R1C:
         last_hour = int((n - 1) * dt_hours)
         if self.occupancy_schedule is not None and len(self.occupancy_schedule) <= last_hour:
             raise ValueError("occupancy_schedule does not cover the simulation elapsed hours")
+        self._seed_window_opening()
 
         if _can_use_native(self, needs_demand=True):
             from ._core_rs import simulate_5r1c_hourly
@@ -2909,7 +2940,7 @@ class Building5R1C:
                     float(max_heating_power),
                     float(max_cooling_power),
                     bool(include_sky_radiation),
-                    random.random if 0.0 < self.ventilation_behaviour < 1.0 else None,
+                    self._window_draw(),
                 )
             )
 
@@ -3143,6 +3174,7 @@ class Building5R1C:
         self.t_s = t_initial
         self.t_air = t_initial
         self._windows_open = False
+        self._seed_window_opening()
 
 
 # Rust replaces these calls and properties with its base thermal equations.
