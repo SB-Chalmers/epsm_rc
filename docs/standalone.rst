@@ -60,16 +60,10 @@ Seasonal and geometry conveniences
 ----------------------------------
 
 TABULA is a separate seasonal method with its own explicit assumptions; it is not
-an hourly Core Building adapter. The geometry wrapper delegates physical geometry
-to Core. GIS file/service readers require their corresponding extras.
+an hourly Core Building adapter. Geometry and GIS footprints come from Core
+(``epsm_core.GeometrySpec`` and ``epsm_core.gis``).
 
 .. autoclass:: epsm_rc.tabula.BuildingTABULA
    :members: calc_annual_heating_demand
 
 .. autoclass:: epsm_rc.tabula.ClimateData
-
-.. autoclass:: epsm_rc.building_geometry.BuildingGeometry
-   :members: from_polygon, from_rectangle, from_shapely, to_core_building
-
-.. autoclass:: epsm_rc.gis_footprint.FootprintImporter
-   :members: from_geojson, from_osm, from_shapefile

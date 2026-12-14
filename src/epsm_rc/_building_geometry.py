@@ -1,5 +1,5 @@
-# File: building_geometry.py
-# Purpose: Compatibility inspection and authoring through Core geometry.
+# File: _building_geometry.py
+# Purpose: Footprint geometry for ParametricBuilding, backed by Core geometry.
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 Sanjay Somanath
 # License: MIT; see the project-root LICENSE for the full permission and warranty terms.
@@ -12,32 +12,13 @@
 
 # Changelog:
 #   2026-10-20 - Document explicit inputs, units, mutation and I/O boundaries.
-"""Compatibility conveniences backed by Core geometry and window placement (deprecated).
+"""Footprint geometry for ParametricBuilding, backed by Core geometry.
 
-Deprecated since 0.14.0: author geometry with Core directly
-(``epsm_core.GeometrySpec.from_footprint``, ``WindowLayoutSpec``, ``FacadeSpec``
-and ``Building``). Removal in 0.15.0.
-
-Heights and WWR are explicit inputs. This module supplies no constructions,
-glazing, HVAC or operation assumptions. Core loads only when authoring geometry;
-install the platform extra to use these entry points. EnergyPlus input comes
-from Core's EnergyPlusCompiler.
-
-Notes
------
-``BuildingGeometry`` keeps vertices, storeys and window-to-wall ratios and
-converts them to Core with ``to_core_building``; physical inputs then come from
-Core like any other Building.
-
-Examples
---------
-Example::
-
-    from epsm_rc.building_geometry import BuildingGeometry
-
-    geometry = BuildingGeometry.from_rectangle(20, 10, num_floors=3, floor_height=3.0)
-    geometry.set_wwr_uniform(0.25)
-    geometry.floor_area  # m², all storeys
+Internal since 0.14.0: the public ``BuildingGeometry`` was removed. Author
+geometry with Core (``epsm_core.GeometrySpec.from_footprint``,
+``WindowLayoutSpec``, ``FacadeSpec`` and ``Building``) and read GIS footprints
+with ``epsm_core.gis``. ``ParametricBuilding`` keeps using this class for its
+non-rectangular footprints.
 """
 
 from __future__ import annotations
@@ -188,11 +169,7 @@ class WallSegment:
 class BuildingGeometry:
     """Inspect explicit metric footprints through Core's physical geometry.
 
-    .. deprecated:: 0.14.0
-        Use Core directly: ``epsm_core.GeometrySpec.from_footprint(polygon,
-        storeys=..., storey_height_m=...)`` for geometry, ``WindowLayoutSpec`` and
-        ``FacadeSpec`` for windows, and ``epsm_core.Building`` for the physical
-        inputs RC simulates. Removal in 0.15.0.
+    Internal: used by ``ParametricBuilding`` for non-rectangular footprints.
 
     Parameters
     ----------
@@ -212,7 +189,7 @@ class BuildingGeometry:
 
     Examples
     --------
-    >>> from epsm_rc import BuildingGeometry
+    >>> from epsm_rc._building_geometry import BuildingGeometry
     >>> geometry = BuildingGeometry.from_rectangle(20, 10, num_floors=2, floor_height=3)
     >>> geometry.floor_area
     400.0
@@ -230,12 +207,6 @@ class BuildingGeometry:
         self._initialize(Polygon(vertices), num_floors, floor_height)
 
     def _initialize(self, polygon: Polygon | MultiPolygon, num_floors, floor_height):
-        from ._deprecation import warn_deprecated
-
-        warn_deprecated(
-            "BuildingGeometry is deprecated; author geometry with Core directly "
-            "(epsm_core.GeometrySpec.from_footprint, WindowLayoutSpec, FacadeSpec, Building)."
-        )
         if num_floors is None or floor_height is None:
             raise ValueError(
                 "Supply explicit num_floors and floor_height; Core does not infer heights"
@@ -345,7 +316,7 @@ class BuildingGeometry:
 
         Examples
         --------
-        >>> from epsm_rc import BuildingGeometry
+        >>> from epsm_rc._building_geometry import BuildingGeometry
         >>> geometry = BuildingGeometry.from_polygon([(0, 0), (10, 0), (10, 5), (0, 5)], 1, 3)
         >>> geometry.footprint_area
         50.0
@@ -389,7 +360,7 @@ class BuildingGeometry:
 
         Examples
         --------
-        >>> from epsm_rc import BuildingGeometry
+        >>> from epsm_rc._building_geometry import BuildingGeometry
         >>> BuildingGeometry.from_rectangle(10, 5, 1, 3).volume
         150.0
         """
@@ -432,7 +403,7 @@ class BuildingGeometry:
         Examples
         --------
         >>> from shapely.geometry import Polygon
-        >>> from epsm_rc import BuildingGeometry
+        >>> from epsm_rc._building_geometry import BuildingGeometry
         >>> footprint = Polygon([(0, 0), (10, 0), (10, 5), (0, 5)])
         >>> BuildingGeometry.from_shapely(footprint, 1, 3).footprint_area
         50.0
@@ -863,7 +834,7 @@ class BuildingGeometry:
 
         Examples
         --------
-        >>> from epsm_rc import BuildingGeometry
+        >>> from epsm_rc._building_geometry import BuildingGeometry
         >>> geometry = BuildingGeometry.from_rectangle(10, 5, 1, 3)
         >>> draft = geometry.to_core_building()
         >>> draft.geometry.conditioned_floor_area_m2

@@ -40,12 +40,10 @@ from .iso13790 import (
     ThermalBridgeClass,
     VentilationSystem,
     calculate_thermal_mass_from_constructions,
-    create_swedish_apartment,
-    create_swedish_villa,
     estimate_ground_temps_from_air,
 )
 from .solar import SolarGainsCalculator, estimate_window_orientation_split, simplified_solar_gains
-from .weather import EPWData, get_irradiance, get_temperature, load_epw, parse_ground_temperatures
+from .weather import EPWData, get_irradiance, get_temperature, load_epw
 
 __all__ = [
     "simulate_building",
@@ -68,8 +66,6 @@ __all__ = [
     "calculate_thermal_mass_from_constructions",
     "estimate_ground_temps_from_air",
     # Swedish factories
-    "create_swedish_villa",
-    "create_swedish_apartment",
     # Solar
     "SolarGainsCalculator",
     "simplified_solar_gains",
@@ -79,15 +75,12 @@ __all__ = [
     "load_epw",
     "get_temperature",
     "get_irradiance",
-    "parse_ground_temperatures",
     # TABULA
     "BuildingTABULA",
     "ClimateData",
     "ThermalMassClass",
     # Geometry
-    "BuildingGeometry",
     # GIS importer (optional, requires pyproj)
-    "FootprintImporter",
     # Parametric building generator
     "ParametricBuilding",
     "get_5r1c_params",
@@ -116,23 +109,13 @@ def __getattr__(name):
         "HeatRecovery": "options",
         "ParametricBuilding": "parametric",
         "get_5r1c_params": "parametric",
-        "BuildingGeometry": "building_geometry",
         "BuildingTABULA": "tabula",
         "ClimateData": "tabula",
         "ThermalMassClass": "tabula",
-        "FootprintImporter": "gis_footprint",
     }
     if name not in modules:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    try:
-        value = getattr(import_module(f".{modules[name]}", __name__), name)
-    except ImportError as error:
-        if name == "FootprintImporter":
-            raise ImportError(
-                "FootprintImporter requires the geometry dependencies. "
-                "Install epsm_rc[platform,gis] before importing GIS footprints."
-            ) from error
-        raise
+    value = getattr(import_module(f".{modules[name]}", __name__), name)
     globals()[name] = value
     return value
 

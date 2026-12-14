@@ -37,7 +37,7 @@ from typing import TYPE_CHECKING, List, Optional, Tuple
 import numpy as np
 
 if TYPE_CHECKING:
-    from epsm_rc.building_geometry import BuildingGeometry
+    from epsm_rc._building_geometry import BuildingGeometry
 
 
 @dataclass
@@ -179,7 +179,7 @@ class ParametricBuilding:
         else:
             vertices = self._base_shape_vertices(shape)
 
-        from epsm_rc.building_geometry import BuildingGeometry
+        from epsm_rc._building_geometry import BuildingGeometry
 
         vertices = self._rotate_vertices(vertices, self.orientation_deg)
         geom = BuildingGeometry.from_polygon(
