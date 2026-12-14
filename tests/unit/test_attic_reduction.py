@@ -97,7 +97,7 @@ def test_public_cold_attic_uses_finite_buffer_and_retains_explicit_exchange(
     assert building.snapshot().sha256 == before
 
 
-def test_cold_attic_cannot_infer_exchange_or_bypass_policy(synthetic_weather):
+def test_cold_attic_cannot_bypass_policy_and_takes_no_exchange_when_undeclared(synthetic_weather):
     from epsm_core import Building, RoofSpec, UnconditionedExchangeSpec, Weather
 
     from epsm_rc import RCSettings, simulate_building
@@ -112,12 +112,13 @@ def test_cold_attic_cannot_infer_exchange_or_bypass_policy(synthetic_weather):
     weather = Weather.from_epw(synthetic_weather)
     with pytest.raises(ValueError, match="cold_attic_policy"):
         simulate_building(building, weather=weather, settings=RCSettings(**settings))
-    with pytest.raises(ValueError, match="explicit attic outdoor exchange"):
-        simulate_building(
-            building,
-            weather=weather,
-            settings=RCSettings(**settings, cold_attic_policy="quasi_steady_buffer"),
-        )
+    # No declared exchange means none, as Core compiles it for EnergyPlus.
+    undeclared = simulate_building(
+        building,
+        weather=weather,
+        settings=RCSettings(**settings, cold_attic_policy="quasi_steady_buffer"),
+    )
+    assert undeclared.diagnostics["attic_reduction"]["effective_outdoor_air_ach"] == 0
     building.unconditioned_exchange = (
         UnconditionedExchangeSpec(
             zone_kind="attic", outdoor_air_ach=0, source="explicit sealed attic"
@@ -129,6 +130,33 @@ def test_cold_attic_cannot_infer_exchange_or_bypass_policy(synthetic_weather):
         settings=RCSettings(**settings, cold_attic_policy="quasi_steady_buffer"),
     )
     assert result.diagnostics["attic_reduction"]["effective_outdoor_air_ach"] == 0
+    assert result.scalars["space_heating_demand_kwh"] == pytest.approx(
+        undeclared.scalars["space_heating_demand_kwh"]
+    )
+
+
+def test_cold_attic_zone_runs_without_declared_exchange(synthetic_weather):
+    from epsm_core import Building, RoofSpec, UnconditionedExchangeSpec, Weather
+
+    from epsm_rc import RCSettings, preflight, simulate_building
+
+    building = Building(preset="illustrative-reference")
+    building.geometry = building.geometry.updated(roof=RoofSpec(shape="gable"))
+    settings = RCSettings(
+        airflow_policy="sensible_only_unlimited_supply", ground_policy="conductance_multiplier"
+    )
+    weather = Weather.from_epw(synthetic_weather)
+    assert preflight(building, weather=weather, settings=settings)["ready"]
+    undeclared = simulate_building(building, weather=weather, settings=settings)
+    building.unconditioned_exchange = (
+        UnconditionedExchangeSpec(zone_kind="attic", outdoor_air_ach=2, source="test"),
+    )
+    ventilated = simulate_building(building, weather=weather, settings=settings)
+    # A ventilated attic is colder than a sealed one in the heating season.
+    assert (
+        ventilated.hourly["attic_air_temperature_c"].mean()
+        < undeclared.hourly["attic_air_temperature_c"].mean()
+    )
 
 
 def test_vertical_attic_interface_to_taller_main_space_remains_explicitly_unsupported(

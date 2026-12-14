@@ -91,7 +91,7 @@ def _orientation(vertices):
 def reduce_attics(
     building, spec, weather, settings, *, geometry_cache=None, enabled=True, resolved=None
 ):
-    """Resolve explicit cold attics, rejecting omitted exchange or unsupported topology."""
+    """Resolve explicit cold attics, rejecting unsupported topology."""
     from epsm_core.bridges import thermal_bridge_uplifts
 
     parts = [
@@ -120,9 +120,19 @@ def reduce_attics(
     exchanges = [
         exchange for exchange in spec.unconditioned_exchange if exchange.zone_kind == "attic"
     ]
-    if len(exchanges) != 1:
-        raise ValueError("Cold attic reduction requires explicit attic outdoor exchange and source")
-    exchange = exchanges[0]
+    if len(exchanges) > 1:
+        raise ValueError("Cold attic reduction accepts one attic outdoor exchange, not several")
+    if exchanges:
+        exchange = exchanges[0]
+    else:
+        # Core compiles an attic without a declared exchange with no outdoor air.
+        from epsm_core import UnconditionedExchangeSpec
+
+        exchange = UnconditionedExchangeSpec(
+            zone_kind="attic",
+            outdoor_air_ach=0.0,
+            source="none declared: no outdoor air exchange, as in EnergyPlus",
+        )
     fractions = exchange.fraction.hourly(spec.climate.calendar_year)
     if policy == "quasi_steady_buffer" and min(fractions) != max(fractions):
         raise ValueError(
