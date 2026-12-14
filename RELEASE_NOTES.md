@@ -1,5 +1,11 @@
 # Unreleased
 
+**RC is a Core engine.** `epsm_core.engine("rc")` returns `epsm_rc.engine.RCEngine`,
+registered under the `epsm_core.engines` entry point. It has `check()`, `run()` and
+`assumptions`, like Core's EnergyPlus engine, and works without options using
+`DEFAULT_SETTINGS` (sensible-only airflow with unlimited supply, ground conductance
+multiplier). `simulate_building` and `preflight` are unchanged. (#153)
+
 **Buildings with separately operated zones or a detached unconditioned part
 now run.** RC refused `zone_uses` (other than a conditioned basement's),
 common-space operation and unconditioned above-grade parts. With ISO 52016-1,

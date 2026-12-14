@@ -17,6 +17,28 @@ without starting the thermal solver. ``simulate_building`` stops at the first on
 
 .. autofunction:: epsm_rc.platform.simulate_building
 
+Run through Core's engine interface
+-----------------------------------
+
+With the ``platform`` extra installed, ``epsm_core.engine("rc")`` returns an
+``RCEngine``. It has the same ``name``, ``assumptions``, ``check()`` and ``run()``
+as Core's EnergyPlus engine, so code that runs buildings can switch engines by
+name. Without settings it uses ``DEFAULT_SETTINGS`` (sensible-only airflow with
+unlimited supply, ground conductance multiplier) and lists them in
+``assumptions``. ``check()`` returns a Core ``Readiness`` built from
+``preflight``; it reports weather as missing only when weather is given and invalid.
+
+.. code-block:: python
+
+   from epsm_core import engine
+
+   rc = engine("rc")
+   if rc.check(building):
+       result = rc.run(building, weather="weather.epw")
+
+.. autoclass:: epsm_rc.engine.RCEngine
+   :members: check, run, assumptions
+
 Outputs
 -------
 
