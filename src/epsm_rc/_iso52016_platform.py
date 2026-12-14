@@ -115,7 +115,7 @@ def reduce_elements(
     """Return zone elements, per-group hourly irradiance (W/m²) and bridge conductance.
 
     ``interfaces`` maps element identifiers to ``(adjacent_zone, direction,
-    adjacent_direction)``; those elements join ``zone`` to another zone. The
+    adjacent_direction, surface, adjacent_surface)``; those elements join ``zone`` to another zone. The
     construction's outside layer faces the adjacent zone. Identifiers in
     ``skip`` belong to another zone and are left out.
     """
@@ -154,7 +154,9 @@ def reduce_elements(
         category, direction = _category(element)
         construction = element.construction
         if element.identifier in interfaces and hasattr(construction, "components"):
-            adjacent, inner_direction, outer_direction = interfaces[element.identifier]
+            adjacent, inner_direction, outer_direction, inner_surface, outer_surface = interfaces[
+                element.identifier
+            ]
             layers = _layers(construction)
             resistance = max(sum(r for r, _ in layers), MINIMUM_RESISTANCE_M2_K_W)
             capacity = sum(k for _, k in layers)
@@ -165,6 +167,8 @@ def reduce_elements(
                 adjacent,
                 inner_direction,
                 outer_direction,
+                inner_surface,
+                outer_surface,
                 round(resistance, 9),
                 round(capacity, 3),
                 mass_class,
@@ -182,6 +186,8 @@ def reduce_elements(
                     zone=zone,
                     adjacent_zone=adjacent,
                     adjacent_direction=outer_direction,
+                    surface=inner_surface,
+                    adjacent_surface=outer_surface,
                 ),
                 element.area_m2,
             )
@@ -490,8 +496,11 @@ def build_network(parts):
     interfaces, skip = {}, frozenset()
     if len(parts) == 2:
         shared = {e.identifier for e in main.elements} & {e.identifier for e in parts[1].elements}
-        # Separating floor: upper face in main, lower face in the basement.
-        interfaces.update({identifier: (1, "downwards", "downwards") for identifier in shared})
+        # Separating floor: upper face is the main zone's floor, lower face the
+        # basement's ceiling. Both see downward heat flow (Table 25).
+        interfaces.update(
+            {identifier: (1, "downwards", "downwards", "floor", "ceiling") for identifier in shared}
+        )
         skip = frozenset(shared)
     attic_zones = tuple(main.attic.zones)
     zone_bridges = []
@@ -500,7 +509,7 @@ def build_network(parts):
         bridge = 0.0
         for identifier, area in attic_zone["ceilings"]:
             # Ceiling: lower face in main (heat flow up), upper face in the attic.
-            interfaces[identifier] = (index, "upwards", "upwards")
+            interfaces[identifier] = (index, "upwards", "upwards", "ceiling", "floor")
             bridge += main.uplifts["top"] * area * by_id[identifier].construction.u_value
         if bridge > 0:
             zone_bridges.append((0, index, bridge))

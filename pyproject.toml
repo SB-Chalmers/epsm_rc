@@ -4,7 +4,9 @@ build-backend = "maturin"
 
 [project]
 name = "epsm_rc"
-dynamic = ["version"]
+# Static so metadata tools read it without building; keep it equal to
+# Cargo.toml, Cargo.lock and src/epsm_rc/_version.py (a unit test checks).
+version = "0.13.0"
 description = "Reduced-order building thermal simulation from explicit physical inputs"
 readme = "README.md"
 license = "MIT"

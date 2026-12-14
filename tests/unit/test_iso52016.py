@@ -467,7 +467,7 @@ def test_basement_and_attic_run_as_zones_of_one_network(monkeypatch):
         )
     result = results[False]
     methods = result.diagnostics["effective_configuration"]["methods"]
-    assert methods["thermal_domain"] == "iso52016_1_multizone_main_and_conditioned_basement"
+    assert methods["thermal_domain"] == "iso52016_1_zones:main+basement+1_attic"
     attic = result.hourly["attic_air_temperature_c"]
     basement = result.hourly["basement_indoor_temperature_c"]
     # The attic sits between outdoor air (Göteborg mean about 8 °C) and the

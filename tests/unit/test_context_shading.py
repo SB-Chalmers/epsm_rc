@@ -12,6 +12,7 @@
 
 """Independent G.3 balances and lightweight context-to-RC integration."""
 
+import inspect
 from dataclasses import replace
 from importlib.resources import files
 
@@ -325,7 +326,7 @@ def test_empty_context_keeps_existing_solar_arithmetic(reference_building):
         np.testing.assert_array_equal(plain.hourly[name], rejected.hourly[name])
 
 
-def test_explicit_rejection_is_early_and_facade_details_remain_rejected(reference_building):
+def test_explicit_context_rejection_is_early(reference_building):
     reference_building.context = ContextSpec(buildings=(neighbour(),))
     with pytest.raises(ValueError, match="context_shading_method"):
         simulate_building(
@@ -333,9 +334,26 @@ def test_explicit_rejection_is_early_and_facade_details_remain_rejected(referenc
             weather="missing.epw",
             settings=settings(context_shading_method="reject"),
         )
+
+
+def test_core_readiness_follows_the_facade_detail_contract(reference_building):
+    """Reveals are ready with RC >= 0.13.0 on Core >= 0.11.0, refused before it.
+
+    Core 0.11.0 lets an installed RC >= 0.13.0 declare reveal and balcony
+    shading; older Core lines still list them as unsupported facade shading.
+    RC's own ``facade_shading_method="reject"`` is covered in
+    ``test_facade_shading.py``.
+    """
     reference_building.facade = reference_building.facade.updated(reveal_depth_m=0.2)
+    parameters = inspect.signature(type(reference_building).readiness).parameters
     report = reference_building.readiness(engine="epsm_rc")
-    assert any("facade shading" in item for item in report.unsupported)
+    flagged = any("facade shading" in item for item in report.unsupported)
+    if "rc_facade_detail_shading" not in parameters:
+        assert flagged
+        return
+    assert not flagged
+    refused = reference_building.readiness(engine="epsm_rc", rc_facade_detail_shading=False)
+    assert any("facade shading" in item for item in refused.unsupported)
 
 
 @pytest.mark.parametrize("value", [0, 0.1, -1, 31, float("nan"), float("inf"), True])

@@ -9,6 +9,28 @@ fan results are unchanged. Needs the Core release that adds `apply_delivery`
 (SB-Chalmers/epsm_core#125); the `platform` extra's Core floor is raised at the
 release. (#117)
 
+**Radiative HVAC power reaches every surface again** (#112). With
+`f_hc_c < 1`, `Network52016` lost the radiative share under `area_weighted`
+solar distribution and put it on one node under `beam_to_floor`. Platform runs
+use `f_hc_c = 1` and are unchanged.
+
+**Beam solar in a conditioned basement lands on its floor** (#113), not half
+on its ceiling. `ZoneElement` has new `surface` and `adjacent_surface` roles
+(`floor`, `ceiling`, `wall`), derived from the heat-flow direction when not
+given; `beam_to_floor` targets `surface == "floor"`.
+
+**5R1C window opening is reproducible** (#115). Each `Building5R1C` draws from
+its own generator, seeded by the new `window_opening_seed` (default 0) and
+reseeded by `reset()` and `simulate()`; the global `random` module is no
+longer used. `None` restores fresh draws on every run.
+
+**Run ids change for ISO 52016-1 runs** (#116). The effective configuration
+now names the zones solved, for example
+`thermal_domain = "iso52016_1_zones:main+basement+1_attic"`, instead of
+`one_conditioned_domain`. Docstrings, the README and the guide now describe
+ISO 52016-1 as the default model (#99, #116), and a Core 0.11.0 readiness test
+follows the new reveal and balcony contract (#114).
+
 # Release 0.13.0 — more ASHRAE 140 cases and shading by fins, reveals and balconies (1 December 2026)
 
 **Buildings with window reveals or balconies now run.** RC 0.12 refused them.
