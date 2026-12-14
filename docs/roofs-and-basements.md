@@ -1,4 +1,4 @@
-# Cold attics and conditioned basements
+# Cold attics and basements
 
 Core owns physical geometry, construction assignments and zone operation. RC
 reduces those explicit inputs; it does not infer a basement depth, heating
@@ -6,15 +6,17 @@ setpoint, attic ventilation rate, roof construction or ground temperature.
 
 A conditioned basement is a second, separately controlled domain. This
 preserves declared basement operation, including an 18 °C basement below a
-20 °C main programme. An unconditioned basement remains unsupported. Both
-thermal models support basements and cold attics:
+20 °C main programme. An unconditioned basement is a zone without heating or
+cooling. Both thermal models support conditioned basements and cold attics;
+only ISO 52016-1 supports unconditioned basements:
 
 | | ISO 52016-1 (default) | ISO 13790 5R1C |
 |---|---|---|
 | Conditioned basement | Second zone of one node network; the separating floor is one five-node element with a face in each zone | Second 5R1C domain coupled through a floor conductance |
+| Unconditioned basement | Free-floating zone with its own air node, slab and buried-wall node chains and ground boundary | Not supported |
 | Cold attic | Unconditioned zone with air node, roof and gable node chains and per-face solar (`cold_attic_policy="unconditioned_zone"`, default) | Quasi-steady buffer without attic storage (`cold_attic_policy="quasi_steady_buffer"`) |
 
-EnergyPlus models both spaces as zones, which the ISO 52016-1 treatment follows.
+EnergyPlus models all three spaces as zones, which the ISO 52016-1 treatment follows.
 Against EnergyPlus the two models agree within a few percent on heating; see
 `benchmarks/iso52016/results/zones_summary.md` for zone temperatures and cooling.
 
@@ -86,6 +88,54 @@ preparation are the same as for 5R1C below; only the thermal coupling differs.
   next to `main_indoor_temperature_c` and `basement_indoor_temperature_c`.
   `interzone_heat_to_main_w` and `interzone_heat_to_basement_w` report the heat
   conducted through the middle of the separating floor.
+
+## Unconditioned basements
+
+A basement with `basement_conditioned=False` (Core's default) is a
+free-floating zone of the ISO 52016-1 network, one per building part.
+`thermal_model="iso13790_5r1c"` refuses the building.
+
+```python
+building = Building(
+    preset="illustrative-reference",
+    geometry=GeometrySpec.from_footprint(
+        Footprint.rectangle(10, 8), storeys=2, storey_height_m=3, basement_depth_m=2.5,
+    ),
+    unconditioned_exchange=(UnconditionedExchangeSpec(
+        zone_kind="basement", outdoor_air_ach=0.3,
+        source="declared illustrative basement exchange",
+    ),),
+)
+result = simulate_building(building, weather=weather, settings=settings)
+result.hourly["basement_air_temperature_c"]
+```
+
+- The slab, buried walls and basement partitions belong to the basement zone.
+  They contribute nothing to the conditioned floor area, volume or gains.
+- The floor above the basement is one five-node element with its upper face in
+  the main zone and its lower face in the basement. Core's `basement_ceiling`
+  thermal-bridge uplift is a conductance between the two air nodes.
+- The basement air node takes the declared outdoor exchange
+  (`UnconditionedExchangeSpec(zone_kind="basement", ...)`, hourly fraction
+  schedules allowed). Without a declaration there is no exchange, as in the
+  EnergyPlus model Core writes.
+- The slab and walls take the selected `ground_policy`. With
+  `iso13370_periodic_approximation` the coefficients are those of a heated
+  basement of the same geometry (ISO 13370:2017 7.3). The equivalent monthly
+  ground temperature needs an indoor reference; for this zone it is the
+  basement's own monthly temperature from a heat balance of floor above,
+  ground and air exchange (the balance of ISO 13370:2017 7.4 with the monthly
+  periodic terms), reported in `basement_reduction`.
+- Results add `basement_air_temperature_c` (numbered when detached parts each
+  have a basement) and the `basement_reduction` diagnostic.
+- Limits: faces of the basement to outdoor air are rejected. With ISO 13370 a
+  basement under several building parts is rejected, as for conditioned basements.
+
+On the illustrative reference building in Gothenburg (two storeys, 2.5 m
+basement, ISO 13370 ground against EnergyPlus Kiva), annual heating is
+1.04 × EnergyPlus with a sealed basement and with 0.5 air changes per hour.
+The basement air is 0.7–0.8 K colder than in EnergyPlus on average, with an
+hourly RMSE of 1.8–2.4 K. This is one building, not a benchmark set.
 
 The sections below describe the 5R1C reductions.
 

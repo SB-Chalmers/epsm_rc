@@ -33,9 +33,9 @@ effective-depth traversal per installed opaque element, including internal walls
 and intermediate floors. It does not infer an additional active depth from the
 second conditioned face. This reduction assumption is separate from retaining
 all installed material in Core quantities. Cold attics and separately controlled conditioned basements use the explicit
-[roof and basement reductions](roofs-and-basements.md). It does not calculate
-heat exchange with an unconditioned basement or a neighbouring building. An adiabatic neighbour
+[roof and basement reductions](roofs-and-basements.md). ISO 52016-1 models an
+unconditioned basement as a zone of its own; 5R1C does not calculate heat
+exchange with one. Neither calculates heat exchange with a neighbouring building. An adiabatic neighbour
 is an explicit single-building approximation, not evidence that its temperature
-equals the simulated building's. Unsupported physical geometry and unconditioned basements
-remain subject to Core readiness checks. Shared-wall support does not bypass
+equals the simulated building's. Unsupported physical geometry remains subject to Core readiness checks. Shared-wall support does not bypass
 those checks or establish agreement with measured energy certificates.

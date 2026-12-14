@@ -33,6 +33,8 @@ Zones
 - one zone per cold attic, unconditioned, with the declared outdoor exchange.
   Its roof and gables carry per-face solar and sky forcing; the ceiling joins
   it to ``main``.
+- one zone per unconditioned basement, with its slab and buried walls on the
+  selected ground boundary; the floor above joins it to ``main``.
 
 Examples
 --------
@@ -386,6 +388,7 @@ class ZonePart:
     volume_m3: float
     months: np.ndarray
     monthly_ground: object
+    basements: tuple = ()
 
 
 @dataclass
@@ -403,17 +406,26 @@ class NetworkRun:
     exchanges: np.ndarray | None
     attic_names: tuple
     notes: tuple
+    basement_names: tuple = ()
+
+    def _free_floating(self, kind, first, count):
+        return {
+            (
+                f"{kind}_air_temperature_c" if count == 1 else f"{kind}_{offset}_air_temperature_c"
+            ): self.air[:, first + offset].copy()
+            for offset in range(count)
+        }
 
     def attic_hourly(self):
         """Attic air temperatures (°C) keyed ``attic_air_temperature_c`` (or numbered)."""
-        first = self.network.zone_count - len(self.attic_names)
-        single = len(self.attic_names) == 1
-        return {
-            (
-                "attic_air_temperature_c" if single else f"attic_{offset}_air_temperature_c"
-            ): self.air[:, first + offset].copy()
-            for offset in range(len(self.attic_names))
-        }
+        count = len(self.attic_names)
+        first = self.network.zone_count - count - len(self.basement_names)
+        return self._free_floating("attic", first, count)
+
+    def basement_hourly(self):
+        """Unconditioned basement air temperatures (°C), keyed like the attics."""
+        count = len(self.basement_names)
+        return self._free_floating("basement", self.network.zone_count - count, count)
 
 
 def _attic_elements(attic_zone, index, by_id, element_irradiance):
@@ -487,6 +499,8 @@ def _attic_elements(attic_zone, index, by_id, element_irradiance):
 def build_network(parts):
     """Assemble one network from the main part, an optional basement part and attics.
 
+    Unconditioned basements of the main part follow the attics as zones.
+
     Returns the network, per-element hourly irradiance, per-zone ground kinds,
     the attic zones and notes.
     """
@@ -513,6 +527,18 @@ def build_network(parts):
             bridge += main.uplifts["top"] * area * by_id[identifier].construction.u_value
         if bridge > 0:
             zone_bridges.append((0, index, bridge))
+    basements = tuple(main.basements)
+    for offset, basement in enumerate(basements):
+        index = len(parts) + len(attic_zones) + offset
+        # Floor above the basement: upper face in main, lower face in the basement.
+        interfaces.update(
+            {
+                identifier: (index, "downwards", "downwards", "floor", "ceiling")
+                for identifier in basement["ceilings"]
+            }
+        )
+        if basement["ceiling_bridge_w_k"] > 0:
+            zone_bridges.append((0, index, basement["ceiling_bridge_w_k"]))
     elements, hourly, kinds, zones, notes = [], [], [], [], []
     for index, part in enumerate(parts):
         part_elements, part_hourly, ground_kinds, bridge, part_notes = reduce_elements(
@@ -560,6 +586,35 @@ def build_network(parts):
                 control="air",
             )
         )
+    for offset, basement in enumerate(basements):
+        index = len(parts) + len(attic_zones) + offset
+        own, own_hourly, ground_kinds, bridge, own_notes = reduce_elements(
+            basement["elements"],
+            main.attic,
+            settings,
+            basement["ground_reduction"],
+            main.uplifts,
+            {},
+            zone=index,
+        )
+        elements += own
+        hourly += own_hourly
+        notes += own_notes
+        own_kinds = {kind for kind in ground_kinds if kind in {"ground_monthly", "ground_outdoor"}}
+        if len(own_kinds) > 1:
+            raise ValueError("ISO 52016-1 adapter needs one ground boundary kind per zone")
+        kinds.append(next(iter(own_kinds), None))
+        zones.append(
+            ThermalZone(
+                basement["name"],
+                basement["floor_area_m2"],
+                basement["volume_m3"],
+                conditioned=False,
+                thermal_bridge_w_k=bridge,
+                internal_capacity_j_m2_k=0.0,
+                control="air",
+            )
+        )
     network = Network52016(
         elements,
         zones,
@@ -600,6 +655,15 @@ def _forcing_matrix(network, domains, hourly, kinds, parts):
             beam = np.asarray(forcing.solar_beam, float)
             matrix[:, 4 + 3 * index] -= beam
             matrix[:, 2 + 3 * z + len(network.elements) + index] = beam
+    main = parts[0]
+    first = z - len(main.basements)
+    for offset, basement in enumerate(main.basements):
+        # Free-floating basement: only its ground boundary is forced.
+        if kinds[first + offset] == "ground_monthly":
+            ground = np.asarray(basement["monthly_ground"], float)[np.asarray(main.months) - 1]
+        else:
+            ground = np.asarray(domains[0].forcing.temperatures, float)
+        matrix[:, 2 + 3 * (first + offset)] = ground
     for index, (element, series) in enumerate(zip(network.elements, hourly)):
         if series is not None and element.kind == "opaque" and element.boundary == "exterior":
             matrix[:, 2 + 3 * z + index] = series
@@ -629,10 +693,12 @@ def run_network(domains, *, warmup_passes=1, native=None):
     d = len(domains)
     matrix = _forcing_matrix(network, domains, hourly, kinds, parts)
     capacity = parts[0].settings.air_volumetric_heat_capacity_j_m3_k
+    basements = parts[0].basements
+    # Outdoor exchange of the free-floating zones, attics first, in zone order.
     attic_h_ve = [
         capacity * attic["outdoor_air_ach"] * attic["fraction"] * attic["volume_m3"] / 3600.0
         for attic in attic_zones
-    ]
+    ] + [np.asarray(basement["ventilation_w_k"], float) for basement in basements]
     links = _probes(network, d)
     kernel = _native_kernel() if native is not False else None
     if native and kernel is None:
@@ -654,8 +720,9 @@ def run_network(domains, *, warmup_passes=1, native=None):
         air,
         operative,
         exchanges,
-        tuple(zone.name for zone in network.zones[d:]),
+        tuple(zone.name for zone in network.zones[d : d + len(attic_zones)]),
         notes,
+        tuple(basement["name"] for basement in basements),
     )
 
 
@@ -761,9 +828,9 @@ def _run_native(kernel, network, domains, matrix, attic_h_ve, links, warmup):
     )
 
 
-def attach_attic_results(result, run):
-    """Add attic air temperatures (°C) to a result's hourly outputs."""
-    hourly = run.attic_hourly()
+def attach_zone_results(result, run):
+    """Add attic and unconditioned basement air temperatures (°C) to the hourly outputs."""
+    hourly = {**run.attic_hourly(), **run.basement_hourly()}
     result.hourly.update(hourly)
     result.units.update({key: "C" for key in hourly})
     return result

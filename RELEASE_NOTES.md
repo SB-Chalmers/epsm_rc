@@ -1,5 +1,19 @@
 # Unreleased
 
+**Buildings with an unconditioned basement now run.** RC refused them before.
+With the default ISO 52016-1 model the basement is a free-floating zone of the
+network, as it is a zone without HVAC in EnergyPlus: its slab and buried walls
+keep their node chains and the selected ground boundary, the floor above has a
+face in each zone, and the basement air takes the outdoor exchange declared
+with `UnconditionedExchangeSpec(zone_kind="basement", ...)` (none when nothing
+is declared). Results add `basement_air_temperature_c` and the
+`basement_reduction` diagnostic. With ISO 13370 ground the monthly boundary
+uses the basement's own monthly temperature from its heat balance
+(`epsm_rc.ground.unheated_basement_temperatures`). On the illustrative
+reference house in Gothenburg annual heating is 1.04 × EnergyPlus. ISO 13790
+5R1C still refuses these buildings. Results of other buildings are unchanged.
+(#118, #122)
+
 **Buildings with PV or an exhaust-air heat pump (FVP) now run.** RC refused them
 before. RC calls Core's shared delivery step, `epsm_core.apply_delivery`, once
 for the whole building, so the FVP, heating-delivery and PV result fields have
