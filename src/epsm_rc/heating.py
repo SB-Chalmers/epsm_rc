@@ -114,8 +114,6 @@ def _compute_5r1c_heat_demand(
     dt_hours: float,
 ) -> np.ndarray:
     """Compute 5R1C heat demand series in one batch Rust call when possible."""
-    import random
-
     from .iso13790 import _can_use_native
 
     outdoor_temp_c = np.asarray(outdoor_temp_c, dtype=np.float64)
@@ -154,6 +152,7 @@ def _compute_5r1c_heat_demand(
 
         building_model._refresh_inputs()
         building_model._validate_timestep_and_capacity(dt_hours, np.inf, 0.0)
+        building_model._seed_window_opening()
         opq_arr = np.zeros(n, dtype=np.float64)
         res = simulate_5r1c_hourly(
             building_model,
@@ -166,7 +165,7 @@ def _compute_5r1c_heat_demand(
             float(np.inf),
             0.0,
             True,
-            random.random if 0.0 < building_model.ventilation_behaviour < 1.0 else None,
+            building_model._window_draw(),
             False,
         )
         return np.maximum(0.0, res["heating_demand"])

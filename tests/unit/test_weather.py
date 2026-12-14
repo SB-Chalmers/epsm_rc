@@ -94,7 +94,7 @@ class TestLoadEPW:
                     dni = ghi * 0.8
                     dhi = ghi * 0.2
                     # EPW data format with irradiance fields
-                    data = f"2024,{month},{day},{hour},60,?,{temp:.1f},0,0,101325,0,0,0,{ghi:.0f},{dni:.0f},{dhi:.0f},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
+                    data = f"2024,{month},{day},{hour},60,?,{temp:.1f},{temp - 5:.1f},70,101325,0,0,0,{ghi:.0f},{dni:.0f},{dhi:.0f},0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
                     lines.append(data)
 
         return "\n".join(lines)

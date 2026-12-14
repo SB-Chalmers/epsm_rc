@@ -52,7 +52,6 @@ import pandas as pd
 
 # pvlib for solar calculations
 from pvlib import atmosphere, irradiance, solarposition
-from pvlib.iotools import read_epw
 
 from .radiation import plane_irradiance
 
@@ -187,20 +186,18 @@ class SolarGainsCalculator:
             calc = SolarGainsCalculator.from_epw("weather.epw")
             print(calc.latitude, calc.longitude)
         """
-        from .weather import load_epw
+        from .weather import load_epw, read_captured_epw
 
         weather = load_epw(epw_path, preset=preset)
-        data, metadata = read_epw(weather.path, coerce_year=weather.calendar_year)
-        # Recheck that the parser consumed the same validated bytes.
-        weather.validate()
-
-        # Extract location from metadata
+        # The shared reader checks the bytes it parsed against the captured checksum.
+        data = read_captured_epw(weather)
+        metadata = data.attrs["location"]
         latitude = metadata["latitude"]
         longitude = metadata["longitude"]
-        altitude = metadata.get("altitude", 0.0)
+        altitude = metadata["elevation"]
 
         # Timezone offset to string (EPW has numeric offset)
-        tz_offset = metadata.get("TZ", 0)
+        tz_offset = metadata["time_zone"]
         if tz_offset == 0:
             timezone = "UTC"
         else:

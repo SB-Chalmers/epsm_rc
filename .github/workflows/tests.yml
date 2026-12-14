@@ -48,7 +48,7 @@ jobs:
         fi
         python .ci/platform/scripts/compatibility_matrix.py \
           --manifest "$PLATFORM_MANIFEST" --consumer epsm_rc \
-          --packages epsm_data epsm_core \
+          --packages epsm_data epsm_core smhi2epw \
           --manifest-revision "$(git -C .ci/platform rev-parse HEAD)" \
           --mode "$MATRIX_MODE" "${candidate_args[@]}" >> "$GITHUB_OUTPUT"
   package:
@@ -78,6 +78,12 @@ jobs:
         persist-credentials: false
         ref: ${{ matrix.epsm_core }}
         path: .ci/epsm_core
+    - uses: actions/checkout@v4
+      with:
+        repository: SB-Chalmers/smhi2epw
+        persist-credentials: false
+        ref: ${{ matrix.smhi2epw }}
+        path: .ci/smhi2epw
     - uses: actions/setup-python@v5
       with:
         python-version: ${{ matrix.python }}
@@ -90,7 +96,7 @@ jobs:
       run: |
         python -m pip install build setuptools wheel
         python -m build
-        python -m pip install .ci/epsm_data '.ci/epsm_core[geometry]' "$(ls dist/epsm_rc-*.whl)[platform,dev,gis,notebook,docs,heatpump]"
+        python -m pip install .ci/smhi2epw .ci/epsm_data '.ci/epsm_core[geometry]' "$(ls dist/epsm_rc-*.whl)[platform,dev,gis,notebook,docs,heatpump]"
         python -m pip check
         python -c "from epsm_rc.heating import HPLIB_AVAILABLE; assert HPLIB_AVAILABLE, 'Required hplib is unavailable'"
         mkdir -p outputs

@@ -4,7 +4,9 @@ build-backend = "maturin"
 
 [project]
 name = "epsm_rc"
-dynamic = ["version"]
+# Static so metadata tools read it without building; keep it equal to
+# Cargo.toml, Cargo.lock and src/epsm_rc/_version.py (a unit test checks).
+version = "0.13.0"
 description = "Reduced-order building thermal simulation from explicit physical inputs"
 readme = "README.md"
 license = "MIT"
@@ -47,7 +49,7 @@ Repository = "https://github.com/SB-Chalmers/epsm_rc"
 Issues = "https://github.com/SB-Chalmers/epsm_rc/issues"
 
 [project.optional-dependencies]
-platform = ["epsm_core>=0.9.0", "epsm_data>=0.7.0"]
+platform = ["epsm_core>=0.9.0", "epsm_data>=0.7.0", "smhi2epw>=1.4.0"]
 heatpump = [
     "hplib>=1.9",
 ]
