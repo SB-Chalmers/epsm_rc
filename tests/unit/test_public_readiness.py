@@ -108,6 +108,29 @@ def test_version_has_one_source():
     assert epsm_rc.__version__ == __version__
 
 
+def test_static_version_matches_crate_and_runtime():
+    """pyproject.toml, Cargo.toml, Cargo.lock and _version.py name one version."""
+    import re
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    if not (root / "Cargo.toml").is_file():
+        pytest.skip("source checkout not available")
+
+    def first(pattern, filename):
+        match = re.search(pattern, (root / filename).read_text(encoding="utf-8"), re.M | re.S)
+        assert match, f"no version in {filename}"
+        return match.group(1)
+
+    versions = {
+        "pyproject.toml": first(r'^\[project\].*?^version = "([^"]+)"', "pyproject.toml"),
+        "Cargo.toml": first(r'^\[package\].*?^version = "([^"]+)"', "Cargo.toml"),
+        "Cargo.lock": first(r'name = "epsm_rc"\nversion = "([^"]+)"', "Cargo.lock"),
+        "_version.py": first(r'^__version__ = "([^"]+)"', "src/epsm_rc/_version.py"),
+    }
+    assert len(set(versions.values())) == 1, versions
+
+
 @pytest.mark.skipif(not heating.HPLIB_AVAILABLE, reason="hplib extra not installed")
 def test_hplib_extra_runs_real_model():
     model = heating.HeatPumpHPLib(hp_model="Generic", group_id=1)
