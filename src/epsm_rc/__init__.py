@@ -90,7 +90,6 @@ __all__ = [
     "FootprintImporter",
     # Parametric building generator
     "ParametricBuilding",
-    "generate_idf",
     "get_5r1c_params",
     "EngineComparison",
     "prepare_engine_comparison",
@@ -116,7 +115,6 @@ def __getattr__(name):
         "SolarTime": "options",
         "HeatRecovery": "options",
         "ParametricBuilding": "parametric",
-        "generate_idf": "parametric",
         "get_5r1c_params": "parametric",
         "BuildingGeometry": "building_geometry",
         "BuildingTABULA": "tabula",

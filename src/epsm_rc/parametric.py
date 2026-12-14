@@ -15,8 +15,8 @@
 Notes
 -----
 ParametricBuilding/get_5r1c_params retain standalone compatibility assumptions.
-Both independent IDF emitters are retired: new comparisons use a fully authored
-Core Building and the shared EnergyPlusCompiler via prepare_engine_comparison.
+The independent IDF emitters were removed in 0.14.0: comparisons use a fully
+authored Core Building and the shared EnergyPlusCompiler via prepare_engine_comparison.
 The CLI requires a physical snapshot, weather and selected RC settings; it
 compiles EnergyPlus inputs and simulates RC without running an EnergyPlus year.
 
@@ -479,29 +479,6 @@ class ParametricBuilding:
             f"  κ (per floor area): {self.effective_thermal_capacitance_j_m2k / 1000:.0f} kJ/(m²·K)",
         ]
         return "\n".join(lines)
-
-
-def generate_idf(*args, **kwargs):
-    """Retired IDF authoring: supply an explicit Core Building to the shared compiler.
-
-    Any arguments are accepted so every call reports the migration path.
-    """
-    raise ValueError(
-        "Legacy IDF generation is retired. Author an explicit Core Building and use "
-        "EnergyPlusCompiler or epsm_rc.prepare_engine_comparison with explicit weather "
-        "and RC settings; no material or schedule conversion is inferred."
-    )
-
-
-def generate_polygon_idf(*args, **kwargs):
-    """Retired polygon IDF authoring: Core owns geometry and EnergyPlus compilation.
-
-    Any arguments are accepted so every call reports the migration path.
-    """
-    raise ValueError(
-        "Legacy polygon IDF generation is retired. Use an explicit Core Building "
-        "and EnergyPlusCompiler or epsm_rc.prepare_engine_comparison."
-    )
 
 
 def get_5r1c_params(building: ParametricBuilding) -> dict:
