@@ -55,7 +55,7 @@ software behavior; they do not certify prediction accuracy for measured building
 
 Use `python examples/00_standalone.py` for an offline numerical example with the
 base package. More [examples](../examples/README.md), [API documentation](index.rst),
-[radiation policies](radiation.md), [roof and basement policies](roofs-and-basements.md)
+[radiation policies](radiation.md), [roof and basement policies](roofs-and-basements.md), [operating zones](operating-zones.md)
 and [installed-wheel benchmarks](../benchmarks/README.md) describe their prerequisites
 and limits. Historical experiment records are retained with their source revision
 under [docs/history](history/README.md).

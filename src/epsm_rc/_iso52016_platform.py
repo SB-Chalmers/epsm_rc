@@ -388,7 +388,12 @@ class ZonePart:
     volume_m3: float
     months: np.ndarray
     monthly_ground: object
+    # Network-level inputs carried by the first part: unconditioned basements
+    # and the constructions between operating zones.
     basements: tuple = ()
+    links: tuple = ()
+    physical: tuple = ()
+    conditioned: bool = True
 
 
 @dataclass
@@ -415,6 +420,16 @@ class NetworkRun:
             ): self.air[:, first + offset].copy()
             for offset in range(count)
         }
+
+    def zone_label(self):
+        """Name the solved zones, e.g. ``iso52016_1_zones:main_1+main_2+1_attic+basement``."""
+        first = self.network.zone_count - len(self.attic_names) - len(self.basement_names)
+        names = [zone.name for zone in self.network.zones[:first]]
+        attics = len(self.attic_names)
+        if attics:
+            names.append(f"{attics}_attic" + ("s" if attics > 1 else ""))
+        names += [f"unconditioned_{name}" for name in self.basement_names]
+        return "iso52016_1_zones:" + "+".join(names)
 
     def attic_hourly(self):
         """Attic air temperatures (°C) keyed ``attic_air_temperature_c`` (or numbered)."""
@@ -496,6 +511,45 @@ def _attic_elements(attic_zone, index, by_id, element_irradiance):
     return elements, hourly
 
 
+def _record_layers(construction):
+    """Series (resistance, areal capacity) layers of a resolved-surface construction record."""
+    return [
+        (
+            layer["thickness_m"] / layer["material"]["conductivity_w_mk"],
+            layer["thickness_m"]
+            * layer["material"]["density_kg_m3"]
+            * layer["material"]["specific_heat_j_kgk"],
+        )
+        for layer in construction["layers"]
+    ]
+
+
+def _link_element(link, by_id):
+    """One element with its inner face in ``link.zone`` and its outer face in ``link.adjacent``."""
+    if link.element_id is not None:
+        layers = _layers(by_id[link.element_id].construction)
+    elif link.construction is not None:
+        layers = _record_layers(link.construction)
+    else:
+        # Air boundary: no material, only the surface films of the two zones.
+        layers = [(MINIMUM_RESISTANCE_M2_K_W, 0.0)]
+    return ZoneElement(
+        name=f"interzone:{link.element_id or 'partition'}:{link.adjacent}",
+        area_m2=link.area_m2,
+        kind="opaque",
+        boundary="zone",
+        direction=link.direction,
+        resistance_m2_k_w=max(sum(r for r, _ in layers), MINIMUM_RESISTANCE_M2_K_W),
+        capacity_j_m2_k=sum(k for _, k in layers),
+        mass_class=classify_mass(layers),
+        zone=link.zone,
+        adjacent_zone=link.adjacent,
+        adjacent_direction=link.adjacent_direction,
+        surface="wall" if link.direction == "horizontal" else "floor",
+        adjacent_surface="wall" if link.direction == "horizontal" else "ceiling",
+    )
+
+
 def build_network(parts):
     """Assemble one network from the main part, an optional basement part and attics.
 
@@ -506,9 +560,11 @@ def build_network(parts):
     """
     main = parts[0]
     settings = main.settings
-    by_id = {element.identifier: element for part in parts for element in part.elements}
+    by_id = {element.identifier: element for element in main.physical}
+    by_id.update({element.identifier: element for part in parts for element in part.elements})
     interfaces, skip = {}, frozenset()
-    if len(parts) == 2:
+    links = tuple(main.links)
+    if len(parts) == 2 and not links:
         shared = {e.identifier for e in main.elements} & {e.identifier for e in parts[1].elements}
         # Separating floor: upper face is the main zone's floor, lower face the
         # basement's ceiling. Both see downward heat flow (Table 25).
@@ -516,29 +572,41 @@ def build_network(parts):
             {identifier: (1, "downwards", "downwards", "floor", "ceiling") for identifier in shared}
         )
         skip = frozenset(shared)
-    attic_zones = tuple(main.attic.zones)
-    zone_bridges = []
+    # One part hosts the cold attics; it holds their faces and irradiance.
+    host = next((part for part in parts if part.attic.zones), main)
+    attic_zones = tuple(host.attic.zones)
+    bridges = defaultdict(lambda: 0.0)
+
+    def bridge_to(index, identifier, conductance):
+        """Share an air-to-air bridge between the parts that hold the element."""
+        owners = [
+            (position, element.area_m2)
+            for position, part in enumerate(parts)
+            for element in part.elements
+            if element.identifier == identifier
+        ]
+        total = sum(area for _, area in owners)
+        for position, area in owners:
+            bridges[(position, index)] += conductance * area / total
+
     for offset, attic_zone in enumerate(attic_zones):
         index = len(parts) + offset
-        bridge = 0.0
         for identifier, area in attic_zone["ceilings"]:
-            # Ceiling: lower face in main (heat flow up), upper face in the attic.
+            # Ceiling: lower face in the storey below (heat flow up), upper face in the attic.
             interfaces[identifier] = (index, "upwards", "upwards", "ceiling", "floor")
-            bridge += main.uplifts["top"] * area * by_id[identifier].construction.u_value
-        if bridge > 0:
-            zone_bridges.append((0, index, bridge))
+            bridge_to(
+                index,
+                identifier,
+                main.uplifts["top"] * area * by_id[identifier].construction.u_value,
+            )
     basements = tuple(main.basements)
     for offset, basement in enumerate(basements):
         index = len(parts) + len(attic_zones) + offset
-        # Floor above the basement: upper face in main, lower face in the basement.
-        interfaces.update(
-            {
-                identifier: (index, "downwards", "downwards", "floor", "ceiling")
-                for identifier in basement["ceilings"]
-            }
-        )
-        if basement["ceiling_bridge_w_k"] > 0:
-            zone_bridges.append((0, index, basement["ceiling_bridge_w_k"]))
+        for identifier, _, conductance in basement["ceilings"]:
+            # Floor above the basement: upper face in the storey, lower face in the basement.
+            interfaces[identifier] = (index, "downwards", "downwards", "floor", "ceiling")
+            bridge_to(index, identifier, conductance)
+    zone_bridges = [(i, j, h) for (i, j), h in bridges.items() if h > 0]
     elements, hourly, kinds, zones, notes = [], [], [], [], []
     for index, part in enumerate(parts):
         part_elements, part_hourly, ground_kinds, bridge, part_notes = reduce_elements(
@@ -549,7 +617,7 @@ def build_network(parts):
             part.uplifts,
             part.element_irradiance,
             zone=index,
-            interfaces=interfaces if index == 0 else None,
+            interfaces=interfaces,
             skip=frozenset() if index == 0 else skip,
         )
         elements += part_elements
@@ -567,11 +635,24 @@ def build_network(parts):
                 thermal_bridge_w_k=bridge,
                 control=settings.control_temperature.value,
             )
+            if part.conditioned
+            else ThermalZone(
+                part.name,
+                part.floor_area_m2,
+                part.volume_m3,
+                conditioned=False,
+                thermal_bridge_w_k=bridge,
+                internal_capacity_j_m2_k=0.0,
+                control="air",
+            )
         )
+    for link in links:
+        elements.append(_link_element(link, by_id))
+        hourly.append(None)
     for offset, attic_zone in enumerate(attic_zones):
         index = len(parts) + offset
         attic_elements, attic_hourly = _attic_elements(
-            attic_zone, index, by_id, main.element_irradiance
+            attic_zone, index, by_id, host.element_irradiance
         )
         elements += attic_elements
         hourly += attic_hourly

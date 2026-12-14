@@ -181,8 +181,6 @@ def simulate_conditioned_domains(preparation, prepare_domain):
     ``prepare_domain(preparation, domain=selection)`` reduces each selected domain;
     the platform adapter supplies it, so this module never imports the adapter.
     """
-    from epsm_core.results import SimulationResult
-
     building, settings = preparation.building, preparation.settings
     selections, conductance, reduction = select_domains(building, preparation.resolved, settings)
     prepared = [prepare_domain(preparation, domain=selection) for selection in selections]
@@ -198,16 +196,140 @@ def simulate_conditioned_domains(preparation, prepare_domain):
         exchanges, residuals = network_run.exchanges, np.zeros(count)
     else:
         powers, temperatures, exchanges, residuals = _run_coupled_domains(prepared, conductance)
+    # ISO 52016-1 runs already name their zones, e.g. main+basement+1_attic.
+    thermal_domain = None if network_run is not None else "coupled_main_and_conditioned_basement"
+    coupling = (
+        [
+            "Two coupled conditioned domains with separately resolved main and basement schedules",
+            "Main and basement are zones of one ISO 52016-1 network with separate schedules",
+            "The separating floor is one five-node chain with Table 25 films on both faces",
+        ]
+        if network_run is not None
+        else [
+            "Two coupled conditioned domains with separately resolved main and basement schedules",
+            "Separating floor layer resistance plus declared surface films connects the air nodes",
+            "Separating floor active storage is divided equally, preserving existing one-side total capacity",
+        ]
+    )
+    return _assemble(
+        preparation,
+        prepared,
+        powers,
+        temperatures,
+        exchanges,
+        residuals,
+        network_run,
+        reduction,
+        thermal_domain,
+        coupling,
+    )
+
+
+def simulate_operating_zones(preparation, prepare_domain, topology, ground_reduction):
+    """Run several operating zones and unconditioned parts as one ISO 52016-1 network.
+
+    Parameters
+    ----------
+    preparation : object
+        The captured building, weather and settings.
+    prepare_domain : callable
+        ``prepare_domain(preparation, domain=selection)``, supplied by the platform adapter.
+    topology : epsm_rc.topology.Topology
+        Operating zones and the constructions between them.
+    ground_reduction : callable
+        The platform's ground reduction, for an unconditioned basement.
+
+    Returns
+    -------
+    epsm_core.results.SimulationResult
+        Building totals, ``<zone>_indoor_temperature_c`` and
+        ``<zone>_space_heating_demand_kwh`` per conditioned zone, and
+        ``<zone>_air_temperature_c`` per unconditioned part, attic and basement.
+    """
+    from dataclasses import replace
+
+    from ._iso52016_platform import run_network
+    from .basement import reduce_basements
+
+    prepared = [prepare_domain(preparation, domain=selection) for selection in topology.domains]
+    basement = reduce_basements(
+        preparation.building,
+        preparation.spec,
+        preparation.settings,
+        preparation.resolved,
+        ground_reduction,
+        outdoor_temperatures=preparation.data["temp_air"],
+        time_axis=preparation.axis,
+    )
+    prepared[0].iso52016 = replace(
+        prepared[0].iso52016,
+        basements=basement.zones,
+        links=topology.links,
+        physical=tuple(preparation.building.elements),
+    )
+    run = run_network(prepared)
+    conditioned = [i for i, selection in enumerate(topology.domains) if selection.conditioned]
+    powers = np.ascontiguousarray(run.power[:, conditioned].T)
+    temperatures = np.ascontiguousarray(run.air[:, conditioned].T)
+    count = len(conditioned)
+    result = _assemble(
+        preparation,
+        [prepared[i] for i in conditioned],
+        powers,
+        temperatures,
+        None,
+        np.zeros(powers.shape[1]),
+        run,
+        topology.report,
+        run.zone_label(),
+        [
+            f"{count} conditioned operating zone{'s' if count != 1 else ''} of one "
+            "ISO 52016-1 network, each with its own schedules, gains, airflow and thermostat",
+            "Core zones with the same use and airflow are merged into one operating zone",
+            "Constructions between operating zones are five-node chains with a face in each zone",
+        ],
+    )
+    for index, selection in enumerate(topology.domains):
+        if not selection.conditioned:
+            key = f"{selection.name}_air_temperature_c"
+            result.hourly[key] = run.air[:, index].copy()
+            result.units[key] = "C"
+    for key, values in run.basement_hourly().items():
+        result.hourly[key] = values
+        result.units[key] = "C"
+    if basement.zones:
+        result.diagnostics["basement_reduction"] = basement.diagnostics
+    return result
+
+
+def _assemble(
+    preparation,
+    prepared,
+    powers,
+    temperatures,
+    exchanges,
+    residuals,
+    network_run,
+    reduction,
+    thermal_domain,
+    coupling,
+):
+    """Combine the solved conditioned domains into one building result."""
+    from epsm_core.results import SimulationResult
+
+    building, settings = preparation.building, preparation.settings
+    count = len(prepared[0].time_axis)
     results = [
         domain.finish(powers[index], temperatures[index]) for index, domain in enumerate(prepared)
     ]
-    if (
-        results[0].diagnostics["physical_inputs_sha256"]
-        != results[1].diagnostics["physical_inputs_sha256"]
+    if any(
+        result.diagnostics["physical_inputs_sha256"]
+        != results[0].diagnostics["physical_inputs_sha256"]
+        for result in results
     ):
         raise ValueError("Coupled domains consumed different physical Building inputs")
     hourly = {}
-    for key in dict.fromkeys((*results[0].hourly, *results[1].hourly)):
+    for key in dict.fromkeys(key for result in results for key in result.hourly):
         if key == "indoor_temperature_c":
             hourly[key] = sum(
                 result.hourly[key] * domain.volume_m3 for result, domain in zip(results, prepared)
@@ -217,7 +339,8 @@ def simulate_conditioned_domains(preparation, prepare_domain):
     for index, domain in enumerate(prepared):
         hourly[f"{domain.name}_indoor_temperature_c"] = temperatures[index]
         hourly[f"{domain.name}_space_heating_demand_kwh"] = np.maximum(powers[index], 0) / 1000
-        hourly[f"interzone_heat_to_{domain.name}_w"] = exchanges[index]
+        if exchanges is not None:
+            hourly[f"interzone_heat_to_{domain.name}_w"] = exchanges[index]
     if network_run is not None:
         hourly.update(network_run.attic_hourly())
     scalars = {key: float(values.sum()) for key, values in hourly.items() if key.endswith("kwh")}
@@ -225,20 +348,30 @@ def simulate_conditioned_domains(preparation, prepare_domain):
         key: "kWh" if key.endswith("kwh") else "W" if key.endswith("_w") else "C" for key in hourly
     }
     diagnostics = dict(results[0].diagnostics)
+    # The cold attics are reduced with the one domain that hosts them.
+    diagnostics["attic_reduction"] = next(
+        (
+            result.diagnostics["attic_reduction"]
+            for result in results
+            if result.diagnostics["attic_reduction"]["effective_method"] != "not_required"
+        ),
+        diagnostics["attic_reduction"],
+    )
     diagnostics["accepted"] = all(result.diagnostics["accepted"] for result in results)
-    if network_run is None:
-        # ISO 52016-1 runs already name their zones, e.g. main+basement+1_attic.
+    if thermal_domain is not None:
         diagnostics["effective_configuration"] = {
             **diagnostics["effective_configuration"],
             "methods": {
                 **diagnostics["effective_configuration"]["methods"],
-                "thermal_domain": "coupled_main_and_conditioned_basement",
+                "thermal_domain": thermal_domain,
             },
         }
     diagnostics["domain_reduction"] = {
         **reduction,
         "maximum_control_balance_residual_w": float(residuals.max()),
-        "maximum_interzone_exchange_sum_w": float(np.max(np.abs(exchanges.sum(axis=0)))),
+        "maximum_interzone_exchange_sum_w": (
+            float(np.max(np.abs(exchanges.sum(axis=0)))) if exchanges is not None else 0.0
+        ),
     }
     diagnostics["domains"] = {
         domain.name: result.diagnostics for domain, result in zip(prepared, results)
@@ -300,19 +433,7 @@ def simulate_conditioned_domains(preparation, prepare_domain):
         for element in building.elements
         if element.boundary == "Internal" and hasattr(element.construction, "components")
     )
-    coupling = (
-        [
-            "Main and basement are zones of one ISO 52016-1 network with separate schedules",
-            "The separating floor is one five-node chain with Table 25 films on both faces",
-        ]
-        if network_run is not None
-        else [
-            "Separating floor layer resistance plus declared surface films connects the air nodes",
-            "Separating floor active storage is divided equally, preserving existing one-side total capacity",
-        ]
-    )
     diagnostics["approximations"] = [
-        "Two coupled conditioned domains with separately resolved main and basement schedules",
         *coupling,
         *[
             item

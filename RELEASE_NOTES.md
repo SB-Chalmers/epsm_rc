@@ -1,5 +1,19 @@
 # Unreleased
 
+**Buildings with separately operated zones or a detached unconditioned part
+now run.** RC refused `zone_uses` (other than a conditioned basement's),
+common-space operation and unconditioned above-grade parts. With ISO 52016-1,
+Core zones with the same use and airflow now form one operating zone of the
+network, each with its own schedules, gains, airflow and thermostat, and each
+unconditioned part is a free-floating zone. Floors and walls between zones
+have a face in each. Results add `<zone>_indoor_temperature_c` and
+`<zone>_space_heating_demand_kwh` per conditioned zone (`main_1`, `main_2`, …)
+and `<zone>_air_temperature_c` per unconditioned part. Against EnergyPlus on
+the illustrative reference building the zones move annual heating by about one
+percentage point; see `docs/operating-zones.md`. ISO 13790 5R1C refuses these
+buildings. Buildings with one operation give unchanged results. (#119, #120,
+#121)
+
 **Buildings with an unconditioned basement now run.** RC refused them before.
 With the default ISO 52016-1 model the basement is a free-floating zone of the
 network, as it is a zone without HVAC in EnergyPlus: its slab and buried walls
