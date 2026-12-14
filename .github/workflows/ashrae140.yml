@@ -21,6 +21,9 @@ concurrency:
   group: ashrae140-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 env:
+  # Pull requests into dev and pushes to dev test against the sibling dev
+  # branches; everything else tests against their main branches.
+  SIBLING_REF: ${{ (github.base_ref == 'dev' || github.ref_name == 'dev') && 'dev' || 'main' }}
   # Models that must meet every acceptance criterion.
   GATED_MODELS: iso13790_5r1c iso52016_1
   DENVER_EPW_ZIP: https://energyplus-weather.s3.amazonaws.com/north_and_central_america_wmo_region_4/USA/CO/USA_CO_Denver.Intl.AP.725650_TMY3/USA_CO_Denver.Intl.AP.725650_TMY3.zip
@@ -34,12 +37,14 @@ jobs:
     - uses: actions/checkout@v4
       with:
         repository: SB-Chalmers/epsm_data
+        ref: ${{ env.SIBLING_REF }}
         ssh-key: ${{ secrets.EPSM_DATA_DEPLOY_KEY }}
         persist-credentials: false
         path: .ci/epsm_data
     - uses: actions/checkout@v4
       with:
         repository: SB-Chalmers/epsm_core
+        ref: ${{ env.SIBLING_REF }}
         ssh-key: ${{ secrets.EPSM_CORE_DEPLOY_KEY }}
         persist-credentials: false
         path: .ci/epsm_core

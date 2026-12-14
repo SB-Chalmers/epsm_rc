@@ -41,6 +41,7 @@ from ._forcing import (  # noqa: F401 - re-exported for existing imports
     _immutable_series,
 )
 from ._logging import bind_context
+from ._results import add_delivery
 
 
 def select_domains(building, resolved, settings):
@@ -330,4 +331,5 @@ def simulate_conditioned_domains(preparation, prepare_domain):
         ).encode()
     ).hexdigest()
     bind_context(run_id=run_id)
-    return SimulationResult(run_id, scalars, hourly, units, diagnostics, {}, results[0].time_axis)
+    result = SimulationResult(run_id, scalars, hourly, units, diagnostics, {}, results[0].time_axis)
+    return add_delivery(result, preparation.spec, prepared, temperatures)

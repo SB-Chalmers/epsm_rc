@@ -74,7 +74,7 @@ from epsm_rc._logging import operation as logged_operation
 
 from ._forcing import HourlyInputs, PreparedDomain, _immutable_columns, _immutable_series
 from ._identity import implementation_identity
-from ._results import DomainReduction
+from ._results import DomainReduction, add_delivery
 from ._validation import finite, fraction
 from .domains import select_domains, simulate_conditioned_domains
 from .iso13790 import Building5R1C, Construction, ConstructionLayer
@@ -883,8 +883,6 @@ def _validate_rc_spec(spec):
         or any(exchange.zone_kind != "attic" for exchange in spec.unconditioned_exchange)
     ):
         raise ValueError("epsm_rc currently requires one common operating/airflow domain")
-    if spec.delivery.fvp or spec.renewables.pv_systems:
-        raise ValueError("epsm_rc adapter does not yet support FVP or PV delivery")
 
 
 FACADE_SHADING_RESTRICTION = "epsm_rc does not model explicit facade shading geometry"
@@ -971,8 +969,6 @@ def _authoring_checks(building, settings):
             "settings.airflow_policy",
             lambda: _airflow_capabilities(building.hvac.airflow, settings),
         )
-        if building.hvac.delivery.fvp or building.hvac.renewables.pv_systems:
-            yield "rc_delivery", "hvac", lambda: _reject_delivery()
     if building.geometry is not None:
         yield (
             "rc_self_shadowing",
@@ -1006,10 +1002,6 @@ def _reject_details():
 
 def _reject_context():
     raise ValueError("Context buildings require context_shading_method='iso13790_hourly_horizon'")
-
-
-def _reject_delivery():
-    raise ValueError("epsm_rc adapter does not yet support FVP or PV delivery")
 
 
 def preflight(building, *, weather=None, settings=None):
@@ -2077,7 +2069,6 @@ def _prepare_domain(preparation, *, domain=None):
     )
     model.t_m = model.t_air = model.t_s = float(heat_set[0])
     reduction = DomainReduction(
-        airflow=scope.airflow,
         airflow_capabilities=airflow_capabilities,
         areas=areas,
         attic=attic,
@@ -2152,6 +2143,7 @@ def _prepare_domain(preparation, *, domain=None):
         scope.volume,
         forcing=forcing,
         iso52016=iso52016_inputs,
+        airflow=scope.airflow,
     )
 
 
@@ -2274,7 +2266,11 @@ def simulate_building(building, *, weather, directory=None, settings=None, prepa
         if preparation.spec.geometry.basement_conditioned:
             result = simulate_conditioned_domains(preparation, _prepare_domain)
         else:
-            result = _run_domain(_prepare_domain(preparation))
+            domain = _prepare_domain(preparation)
+            result = _run_domain(domain)
+            add_delivery(
+                result, preparation.spec, [domain], [result.hourly["indoor_temperature_c"]]
+            )
     return _write_result(result, directory)
 
 

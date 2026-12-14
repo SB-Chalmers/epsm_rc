@@ -68,7 +68,6 @@ def finish_domain(
     power,
     indoor,
     *,
-    airflow,
     airflow_capabilities,
     areas,
     attic,
@@ -98,7 +97,6 @@ def finish_domain(
     use,
 ):
     """Assemble one domain result after the numerical recurrence has completed."""
-    from epsm_core.heating_delivery import heating_delivery_for_domain
     from epsm_core.results import SimulationResult
 
     hourly = {
@@ -112,14 +110,6 @@ def finish_domain(
     dhw = np.asarray(use.dhw_fraction.hourly(spec.climate.calendar_year), dtype=float)
     hourly["dhw_load_kwh"] = (
         dhw / dhw.sum() * use.dhw_kwh_m2_year * reference_area if dhw.sum() else dhw
-    )
-    hourly.update(
-        heating_delivery_for_domain(
-            spec,
-            hourly["space_heating_demand_kwh"],
-            reference_area_m2=reference_area,
-            airflow=airflow,
-        )
     )
     scalars = {key: float(values.sum()) for key, values in hourly.items() if key.endswith("kwh")}
     units = {
@@ -233,6 +223,52 @@ def finish_domain(
     return SimulationResult(run_id, scalars, hourly, units, diagnostics, {}, axis)
 
 
+def add_delivery(result, spec, domains, indoor_temperatures):
+    """Add Core's shared FVP, heating-delivery and PV energy to a whole-building result.
+
+    Parameters
+    ----------
+    result : epsm_core.results.SimulationResult
+        Whole-building RC result with hourly space-heating and DHW demand in kWh.
+        Updated in place and returned.
+    spec : epsm_core.BuildingSpec
+        Validated building input that declares delivery and PV systems.
+    domains : sequence of PreparedDomain
+        Every solved conditioned domain, each with its load reference area in
+        square metres and its validated airflow.
+    indoor_temperatures : sequence of numpy.ndarray
+        Hourly air temperature of each domain in degrees Celsius, in the same order.
+
+    Returns
+    -------
+    epsm_core.results.SimulationResult
+        The same result with every delivery and PV field in kWh, hourly and annual.
+
+    Notes
+    -----
+    RC holds no delivery or PV code. ``epsm_core.apply_delivery`` runs once for the
+    whole building, so FVP capacity and PV systems are counted once. The exhaust-air
+    temperature is the load-reference-area weighted domain air temperature.
+    """
+    from epsm_core import apply_delivery
+
+    areas = [domain.reference_area_m2 for domain in domains]
+    extra = apply_delivery(
+        spec,
+        space_heating_kwh=result.hourly["space_heating_demand_kwh"],
+        dhw_kwh=result.hourly["dhw_load_kwh"],
+        exhaust_temperature_c=np.average(indoor_temperatures, axis=0, weights=areas),
+        reference_area_m2=sum(areas),
+        airflows=[(domain.reference_area_m2, domain.airflow) for domain in domains],
+    )
+    result.hourly.update(extra)
+    result.units.update({key: "kWh" for key in extra})
+    result.scalars.update({key: float(values.sum()) for key, values in extra.items()})
+    if spec.delivery.heating is not None:
+        result.diagnostics["heating_delivery"] = spec.delivery.heating.model_dump(mode="json")
+    return result
+
+
 @dataclass(frozen=True)
 class DomainReduction:
     """Everything one domain reduction produced that its results report.
@@ -241,7 +277,6 @@ class DomainReduction:
     from the solved hourly power and indoor temperature.
     """
 
-    airflow: object
     airflow_capabilities: object
     areas: object
     attic: object

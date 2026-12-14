@@ -1,3 +1,14 @@
+# Unreleased
+
+**Buildings with PV or an exhaust-air heat pump (FVP) now run.** RC refused them
+before. RC calls Core's shared delivery step, `epsm_core.apply_delivery`, once
+for the whole building, so the FVP, heating-delivery and PV result fields have
+the same names and units as the EnergyPlus runner, and PV uses Core's SAM
+PVWatts. RC holds no delivery or PV code of its own. Heating carrier, loss and
+fan results are unchanged. Needs the Core release that adds `apply_delivery`
+(SB-Chalmers/epsm_core#125); the `platform` extra's Core floor is raised at the
+release. (#117)
+
 # Release 0.13.0 — more ASHRAE 140 cases and shading by fins, reveals and balconies (1 December 2026)
 
 **Buildings with window reveals or balconies now run.** RC 0.12 refused them.
