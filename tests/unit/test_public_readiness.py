@@ -87,11 +87,10 @@ class NoCore(importlib.abc.MetaPathFinder):
         if fullname in {'epsm_core', 'epsm_data'} or fullname.startswith(('epsm_core.', 'epsm_data.')):
             raise ImportError('Core intentionally unavailable')
 sys.meta_path.insert(0, NoCore())
-from epsm_rc import Building5R1C, ParametricBuilding, BuildingTABULA, FootprintImporter
+from epsm_rc import Building5R1C, ParametricBuilding, BuildingTABULA
 assert Building5R1C(floor_area_m2=100).floor_area_m2 == 100
 assert ParametricBuilding().epw_path is None
 assert BuildingTABULA().floor_area_m2 > 0
-assert FootprintImporter is not None
 assert 'epsm_core' not in sys.modules
 """
     result = subprocess.run(
@@ -152,22 +151,3 @@ def test_heating_representation_is_bounded_and_identifies_demand_source():
         model = model_class(building_model=Building5R1C(floor_area_m2=100))
         assert len(repr(model)) <= 160
         assert model.summary()["thermal_model"] == "Building5R1C"
-
-
-@pytest.mark.parametrize("dependency", ["pyproj", "requests", "fiona"])
-def test_missing_gis_dependency_is_actionable(monkeypatch, dependency, tmp_path):
-    from epsm_rc import FootprintImporter
-
-    monkeypatch.setitem(sys.modules, dependency, None)
-    with pytest.raises(ImportError, match=r"epsm_rc\[platform,gis\]"):
-        if dependency == "requests":
-            FootprintImporter.from_osm(way_id=1, num_floors=1, floor_height=3)
-        elif dependency == "fiona":
-            FootprintImporter.from_shapefile(tmp_path / "missing.shp", num_floors=1, floor_height=3)
-        else:
-            FootprintImporter.from_geojson(
-                {"type": "Polygon", "coordinates": [[[0, 0], [10, 0], [10, 5], [0, 5], [0, 0]]]},
-                crs="EPSG:3006",
-                num_floors=1,
-                floor_height=3,
-            )

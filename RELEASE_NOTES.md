@@ -6,6 +6,13 @@ registered under the `epsm_core.engines` entry point. It has `check()`, `run()` 
 `DEFAULT_SETTINGS` (sensible-only airflow with unlimited supply, ground conductance
 multiplier). `simulate_building` and `preflight` are unchanged. (#153)
 
+**Buildings with measured windows now run.** Core's measured window polygons
+(`FacadeSpec.measured_windows`) were refused. RC takes glazed areas from
+Core's element inventory and shading panes from Core's resolved openings, both
+of which carry measured windows, so the refusal is lifted. On a two-storey
+reference house the ratio to EnergyPlus is the same with measured windows
+(0.883) as with generated ones (0.885). (#142)
+
 **Buildings with separately operated zones or a detached unconditioned part
 now run.** RC refused `zone_uses` (other than a conditioned basement's),
 common-space operation and unconditioned above-grade parts. With ISO 52016-1,
@@ -70,24 +77,28 @@ follows the new reveal and balcony contract (#114).
 `smhi2epw.read_epw` instead of `pvlib.iotools.read_epw`, which adds structural
 and physical-range checks and binds the parse to the captured file checksum.
 The simulated fields are identical on the bundled Göteborg EPW.
-`smhi2epw>=1.4.0` joins the `platform` extra. `parse_ground_temperatures` is
-deprecated in favour of `smhi2epw.read_epw_header(path).ground_temperatures`.
+`smhi2epw>=1.4.0` joins the `platform` extra.
 
-**Deprecated, to be removed in 0.15.0.** RC now takes a Core Building and
-returns results; the conveniences that duplicate Core or Data warn with their
-replacement, attributed to the calling line:
-- `create_swedish_villa` and `create_swedish_apartment` (#134): use epsm_data's
-  `Catalogue.load().reduced_order_inputs(archetype_id)` with your own geometry.
-- `FootprintImporter` (#146): use `epsm_core.gis` (`footprint_from_osm`,
-  `footprint_from_geojson`, `footprints_from_geojson`, `footprints_from_file`).
-- `BuildingGeometry` (#144): use `epsm_core.GeometrySpec.from_footprint`,
-  `WindowLayoutSpec`, `FacadeSpec` and `epsm_core.Building`.
+## Renamed or removed
 
-**Removed** (#145): the retired `generate_idf`, `generate_polygon_idf` and
-`BuildingGeometry.get_eplus_surfaces` stubs, which only raised migration errors
-since 0.3.0. EnergyPlus input comes from Core's `EnergyPlusCompiler`.
-`examples/10_osm_neighbourhood_simulation.py` now reads footprints with
-`epsm_core.gis` and runs Core Buildings.
+This release is a clean break: the names below are gone, with no deprecated
+aliases. RC takes a Core Building and returns results; geometry, GIS import,
+presets and weather parsing belong to Core, Data and smhi2epw.
+
+| Removed | Replacement |
+| --- | --- |
+| `epsm_rc.create_swedish_villa` (#134) | `epsm_data.Catalogue.load().reduced_order_inputs(archetype_id)` plus your own geometry |
+| `epsm_rc.create_swedish_apartment` (#134) | as above |
+| `epsm_rc.FootprintImporter`, module `epsm_rc.gis_footprint` (#146) | `epsm_core.gis`: `footprint_from_osm`, `footprint_from_geojson`, `footprints_from_geojson`, `footprints_from_file` |
+| `epsm_rc.BuildingGeometry`, module `epsm_rc.building_geometry` (#144) | `epsm_core.GeometrySpec.from_footprint`, `WindowLayoutSpec`, `FacadeSpec`, `epsm_core.Building` |
+| `epsm_rc.parse_ground_temperatures` (#139) | `smhi2epw.read_epw_header(path).ground_temperatures` |
+| `epsm_rc.generate_idf`, `epsm_rc.parametric.generate_polygon_idf`, `BuildingGeometry.get_eplus_surfaces` (#145) | `epsm_core.EnergyPlusCompiler` or `epsm_rc.prepare_engine_comparison` |
+
+The `gis` extra now only adds `pyproj` for `epsm_core.gis`; `requests` and
+`fiona` are no longer needed. `examples/10_osm_neighbourhood_simulation.py`
+reads footprints with `epsm_core.gis` and runs Core Buildings.
+`ParametricBuilding` keeps its non-rectangular footprints through an internal
+copy of the geometry helper.
 
 # Release 0.13.0 — more ASHRAE 140 cases and shading by fins, reveals and balconies (1 December 2026)
 

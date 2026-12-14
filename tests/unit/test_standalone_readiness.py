@@ -15,7 +15,7 @@
 import numpy as np
 import pytest
 
-from epsm_rc import Building5R1C, create_swedish_apartment, create_swedish_villa
+from epsm_rc import Building5R1C
 from epsm_rc.parametric import ParametricBuilding, get_5r1c_params
 from epsm_rc.tabula import BuildingTABULA, ClimateData
 
@@ -177,12 +177,6 @@ def test_validation_runs_once_and_prepared_kernels_do_not_revalidate(monkeypatch
     calls.clear()
     building.calc_heating_demand(-5)
     assert calls == []
-
-
-@pytest.mark.parametrize("factory", [create_swedish_villa, create_swedish_apartment])
-def test_supplied_noop_factory_flag_warns(factory):
-    with pytest.warns(DeprecationWarning, match="use_config.*no effect"):
-        factory(use_config=False)
 
 
 def test_noop_mass_class_warns_but_explicit_capacity_remains_available():

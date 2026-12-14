@@ -22,31 +22,44 @@ Against EnergyPlus the two models agree within a few percent on heating; see
 
 ```python
 from epsm_core import (
-    Building, Footprint, GeometrySpec, RoofSpec, ScheduleSpec,
-    UnconditionedExchangeSpec, ZoneUseSpec,
+    Building,
+    Footprint,
+    GeometrySpec,
+    RoofSpec,
+    ScheduleSpec,
+    UnconditionedExchangeSpec,
+    ZoneUseSpec,
 )
 from epsm_rc import RCSettings
 
 building = Building(
     preset="illustrative-reference",
     geometry=GeometrySpec.from_footprint(
-        Footprint.rectangle(10, 8), storeys=3, storey_height_m=3,
+        Footprint.rectangle(10, 8),
+        storeys=3,
+        storey_height_m=3,
         roof=RoofSpec(shape="gable", pitch_deg=30),
-        basement_depth_m=2.5, basement_conditioned=True,
+        basement_depth_m=2.5,
+        basement_conditioned=True,
     ),
-    unconditioned_exchange=(UnconditionedExchangeSpec(
-        zone_kind="attic", outdoor_air_ach=0.5,
-        source="declared illustrative attic exchange",
-    ),),
+    unconditioned_exchange=(
+        UnconditionedExchangeSpec(
+            zone_kind="attic",
+            outdoor_air_ach=0.5,
+            source="declared illustrative attic exchange",
+        ),
+    ),
 )
 building.operation = building.operation.updated(
     heating_setpoint=ScheduleSpec.constant(20),
 )
-building.zone_uses = (ZoneUseSpec(
-    zone_kind="basement",
-    use=building.operation.updated(heating_setpoint=ScheduleSpec.constant(18)),
-    source="declared illustrative basement control",
-),)
+building.zone_uses = (
+    ZoneUseSpec(
+        zone_kind="basement",
+        use=building.operation.updated(heating_setpoint=ScheduleSpec.constant(18)),
+        source="declared illustrative basement control",
+    ),
+)
 settings = RCSettings(  # ISO 52016-1 with an unconditioned attic zone (defaults)
     airflow_policy="sensible_only_unlimited_supply",
     ground_policy="conductance_multiplier",
@@ -99,12 +112,18 @@ free-floating zone of the ISO 52016-1 network, one per building part.
 building = Building(
     preset="illustrative-reference",
     geometry=GeometrySpec.from_footprint(
-        Footprint.rectangle(10, 8), storeys=2, storey_height_m=3, basement_depth_m=2.5,
+        Footprint.rectangle(10, 8),
+        storeys=2,
+        storey_height_m=3,
+        basement_depth_m=2.5,
     ),
-    unconditioned_exchange=(UnconditionedExchangeSpec(
-        zone_kind="basement", outdoor_air_ach=0.3,
-        source="declared illustrative basement exchange",
-    ),),
+    unconditioned_exchange=(
+        UnconditionedExchangeSpec(
+            zone_kind="basement",
+            outdoor_air_ach=0.3,
+            source="declared illustrative basement exchange",
+        ),
+    ),
 )
 result = simulate_building(building, weather=weather, settings=settings)
 result.hourly["basement_air_temperature_c"]

@@ -16,7 +16,7 @@ import pytest
 from shapely.affinity import rotate
 from shapely.geometry import Polygon
 
-from epsm_rc.building_geometry import BuildingGeometry
+from epsm_rc._building_geometry import BuildingGeometry
 
 
 @pytest.mark.parametrize("case", ["rectangle", "rotated_concave"])
@@ -130,22 +130,3 @@ def test_missing_core_has_actionable_migration_error(monkeypatch):
     monkeypatch.setitem(sys.modules, "epsm_core", None)
     with pytest.raises(ImportError, match=r"epsm_rc\[platform\]"):
         BuildingGeometry.from_rectangle(20, 10, num_floors=2, floor_height=3)
-
-
-def test_3d_gis_input_cannot_lose_elevation_during_projection():
-    from epsm_rc.gis_footprint import FootprintImporter
-
-    feature = {
-        "type": "Polygon",
-        "coordinates": [
-            [
-                [11.97, 57.70, 3],
-                [11.98, 57.70, 3],
-                [11.98, 57.71, 3],
-                [11.97, 57.71, 3],
-                [11.97, 57.70, 3],
-            ]
-        ],
-    }
-    with pytest.raises(ValueError, match="2.D|two.dimensional"):
-        FootprintImporter.from_geojson(feature, num_floors=2, floor_height=3)
