@@ -30,7 +30,9 @@ binary is part of each calculation's provenance.
 
 ## Installing
 
-A matching wheel needs no Rust toolchain:
+A matching wheel needs no Rust toolchain. Each platform has one stable-ABI
+(`abi3`) wheel, built with PyO3's `abi3-py310` feature, which installs on
+CPython 3.10 and every newer CPython:
 
 ```sh
 python -m pip install /path/to/epsm_rc-<version>-<tag>.whl
@@ -50,8 +52,11 @@ Rust sources, rebuild the installed extension with
 `python -m pip install --force-reinstall --no-deps .`, or install maturin and run
 `maturin develop --release --locked`.
 
-The distribution version is read from `Cargo.toml`. Keep it in step with
-`src/epsm_rc/_version.py` and the root package entry in `Cargo.lock`.
+The distribution version is static in `pyproject.toml` (`[project] version`),
+so metadata tools such as the EPSM platform guard read it without building.
+Keep it equal to `Cargo.toml`, the root package entry in `Cargo.lock` and
+`src/epsm_rc/_version.py`; `tests/unit/test_public_readiness.py` checks that all
+four agree.
 
 ## Layout
 
@@ -82,9 +87,10 @@ cover the accelerated paths. See `benchmarks/README.md` for timing commands.
 When changing input ownership or dispatch, compare end-to-end preparation as
 well as the native loops, and keep forced inlining to measured hot paths.
 
-The native wheel workflow builds manylinux2014 x86_64, macOS arm64 and x86_64,
-and Windows x86_64 wheels and smoke-tests their installation. It uploads
-artifacts for inspection and does not publish a release.
+The native wheel workflow builds one abi3 wheel each for manylinux2014 x86_64,
+macOS arm64 and x86_64, and Windows x86_64, and installs it on CPython
+3.10–3.14. It runs for `v*` tags and manual dispatch only; tagged builds attach
+the wheels to the GitHub release. It does not publish to a package index.
 
 ## Speed
 
