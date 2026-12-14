@@ -72,6 +72,12 @@ Standard's reference programs, not an ASHRAE certification.
 - [Performance and benchmarks](benchmarks/README.md)
 - [Project guide and development](docs/guide.md)
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to make a change. Researchers outside
+the core team who want to contribute: see
+[Contributing as an outside researcher](https://github.com/SB-Chalmers/epsm_development/blob/main/docs/contributing-for-researchers.md).
+
 ## License
 
 EPSM additions use [MIT](LICENSE). Retain the DIBS/IWU and
