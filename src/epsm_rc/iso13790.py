@@ -3092,7 +3092,7 @@ class Building5R1C:
         # Get weather data from EPW (ensure numpy arrays)
         if solar_calc._epw_data is None:
             raise ValueError("EPW data not loaded properly")
-        t_outdoor = np.asarray(solar_calc._epw_data["temp_air"].values)
+        t_outdoor = np.asarray(solar_calc._epw_data["dry_bulb"].values)
 
         # Calculate solar gains using detailed method (pvlib Perez)
         window_areas = self._get_window_areas_by_orientation()

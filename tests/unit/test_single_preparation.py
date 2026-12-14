@@ -20,14 +20,13 @@ import pytest
 from epsm_core import Building, Footprint, GeometrySpec, Weather
 
 from epsm_rc import RCSettings, load_epw, simulate_building
+from epsm_rc import weather as rc_weather
 
 
 @pytest.mark.parametrize("basement", [False, True])
 def test_each_run_prepares_one_snapshot_graph_and_weather(basement, monkeypatch):
     from epsm_core import pipeline
     from epsm_core import resolved as core_resolved
-
-    from epsm_rc import platform
 
     geometry = GeometrySpec.from_footprint(
         Footprint.rectangle(10, 8),
@@ -51,7 +50,7 @@ def test_each_run_prepares_one_snapshot_graph_and_weather(basement, monkeypatch)
 
     count(core_resolved, "resolve_snapshot_inputs", "snapshot_inputs")
     count(pipeline, "resolve_geometry", "geometry")
-    count(platform, "read_epw", "weather")
+    count(rc_weather, "read_captured_epw", "weather")
     before = building.snapshot().sha256
     settings = RCSettings(
         airflow_policy="sensible_only_unlimited_supply",
@@ -85,7 +84,7 @@ def test_unsupported_airflow_fails_before_weather_or_state_creation(monkeypatch,
     def forbidden(*args, **kwargs):
         pytest.fail("Unsupported inputs reached preparation")
 
-    monkeypatch.setattr(platform, "read_epw", forbidden)
+    monkeypatch.setattr(rc_weather, "read_captured_epw", forbidden)
     monkeypatch.setattr(platform, "Building5R1C", forbidden)
     destination = tmp_path / "result"
     with pytest.raises(ValueError, match="airflow"):

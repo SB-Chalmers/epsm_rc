@@ -31,6 +31,14 @@ now names the zones solved, for example
 ISO 52016-1 as the default model (#99, #116), and a Core 0.11.0 readiness test
 follows the new reveal and balcony contract (#114).
 
+**EPW files are read by smhi2epw** (#139). `load_epw`, Building runs and
+`SolarGainsCalculator.from_epw` parse weather with the shared
+`smhi2epw.read_epw` instead of `pvlib.iotools.read_epw`, which adds structural
+and physical-range checks and binds the parse to the captured file checksum.
+The simulated fields are identical on the bundled Göteborg EPW.
+`smhi2epw>=1.4.0` joins the `platform` extra. `parse_ground_temperatures` is
+deprecated in favour of `smhi2epw.read_epw_header(path).ground_temperatures`.
+
 # Release 0.13.0 — more ASHRAE 140 cases and shading by fins, reveals and balconies (1 December 2026)
 
 **Buildings with window reveals or balconies now run.** RC 0.12 refused them.

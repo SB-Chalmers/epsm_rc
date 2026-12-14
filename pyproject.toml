@@ -49,7 +49,7 @@ Repository = "https://github.com/SB-Chalmers/epsm_rc"
 Issues = "https://github.com/SB-Chalmers/epsm_rc/issues"
 
 [project.optional-dependencies]
-platform = ["epsm_core>=0.9.0", "epsm_data>=0.7.0"]
+platform = ["epsm_core>=0.9.0", "epsm_data>=0.7.0", "smhi2epw>=1.4.0"]
 heatpump = [
     "hplib>=1.9",
 ]

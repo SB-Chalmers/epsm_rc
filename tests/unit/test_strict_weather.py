@@ -136,16 +136,16 @@ def test_solar_and_simulation_use_strict_loader(epw_path):
 
 
 def test_solar_parser_cannot_change_captured_weather(epw_path, monkeypatch):
-    from epsm_rc import solar
+    import smhi2epw
 
-    original_parser = solar.read_epw
+    original_parser = smhi2epw.read_epw
 
     def changed_parser(*args, **kwargs):
-        parsed = original_parser(*args, **kwargs)
-        epw_path.write_text(epw_path.read_text().replace("COMMENTS 1", "COMMENTS 1 changed", 1))
-        return parsed
+        # The file changes after Weather captured it and before it is parsed.
+        epw_path.write_text(epw_path.read_text().replace("COMMENTS 1,", "COMMENTS 1,changed ", 1))
+        return original_parser(*args, **kwargs)
 
-    monkeypatch.setattr(solar, "read_epw", changed_parser)
+    monkeypatch.setattr(smhi2epw, "read_epw", changed_parser)
     with pytest.raises(ValueError, match="changed|fingerprint"):
         SolarGainsCalculator.from_epw(epw_path)
 
