@@ -1,5 +1,9 @@
 # Unreleased
 
+**RC's tests check readiness parity with EnergyPlus.** A new test runs Core's
+`epsm_core.parity.readiness_gaps` against `RCEngine`, so a building EnergyPlus
+accepts and RC refuses fails RC CI unless Core documents the case. (#157)
+
 **RC is a Core engine.** `epsm_core.engine("rc")` returns `epsm_rc.engine.RCEngine`,
 registered under the `epsm_core.engines` entry point. It has `check()`, `run()` and
 `assumptions`, like Core's EnergyPlus engine, and works without options using
