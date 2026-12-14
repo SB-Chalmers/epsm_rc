@@ -167,3 +167,84 @@ def test_native_kernel_matches_python_with_beam_column(reference_building, monke
         np.testing.assert_allclose(
             results[True].hourly[name], results[False].hourly[name], rtol=0, atol=1e-9
         )
+
+
+def _two_zone_network(distribution, f_hc_c=1.0):
+    """A main zone over a conditioned basement that has a window."""
+    zones = (ThermalZone("main", 50, 130, control="air"), ThermalZone("basement", 50, 120))
+    elements = (
+        ZoneElement("wall", 40, "opaque", "exterior", "horizontal", 2.0, 150_000, "I"),
+        ZoneElement("roof", 50, "opaque", "exterior", "upwards", 4.0, 30_000, "D"),
+        ZoneElement(
+            "separating floor",
+            50,
+            "opaque",
+            "zone",
+            "downwards",
+            1.0,
+            100_000,
+            "D",
+            zone=0,
+            adjacent_zone=1,
+            adjacent_direction="downwards",
+            surface="floor",
+            adjacent_surface="ceiling",
+        ),
+        ZoneElement(
+            "basement wall", 30, "opaque", "exterior", "horizontal", 2.0, 150_000, "I", zone=1
+        ),
+        ZoneElement("basement window", 4, "window", "exterior", "horizontal", 0.4, 0, "D", zone=1),
+        ZoneElement(
+            "basement floor",
+            50,
+            "opaque",
+            "ground",
+            "downwards",
+            0.1,
+            110_000,
+            "I",
+            boundary_resistance_m2_k_w=25.0,
+            zone=1,
+        ),
+    )
+    return Network52016(elements, zones, solar_distribution=distribution, f_hc_c=f_hc_c)
+
+
+@pytest.mark.parametrize("distribution", ["area_weighted", "beam_to_floor"])
+def test_radiative_hvac_share_reaches_every_face(distribution):
+    """Each conditioned zone's HVAC column sums to one when f_hc_c < 1 (#112)."""
+    network = _two_zone_network(distribution, f_hc_c=0.5)
+    built = network._built
+    hvac = built["hvac"]
+    np.testing.assert_allclose(hvac.sum(axis=0), [1.0, 1.0])
+    # The radiative half is spread over the basement's faces by area.
+    floor_node = built["inner"][5]
+    assert hvac[floor_node, 1] == pytest.approx(0.5 * 50 / (50 + 30 + 4 + 50))
+    assert hvac[1, 1] == pytest.approx(0.5)
+
+
+def test_beam_solar_skips_the_basement_ceiling():
+    """Beam solar in the basement lands on its floor, not on its ceiling (#113)."""
+    network = _two_zone_network("beam_to_floor")
+    built = network._built
+    beam = built["p"][:, -1]
+    ceiling_node = built["outer"][2]  # basement face of the separating floor
+    floor_node = built["inner"][5]
+    assert beam[1] == pytest.approx(F_SOL_C)
+    assert beam[floor_node] == pytest.approx(1 - F_SOL_C)
+    assert beam[ceiling_node] == 0.0
+    # The main zone's beam column still targets its side of the separating floor.
+    main_beam = built["p"][:, -2]
+    assert main_beam[built["inner"][2]] == pytest.approx(1 - F_SOL_C)
+
+
+def test_surface_defaults_follow_direction_and_reject_unknown_roles():
+    floor = ZoneElement(
+        "f", 10, "opaque", "ground", "downwards", 1.0, 0, "D", boundary_resistance_m2_k_w=1.0
+    )
+    roof = ZoneElement("r", 10, "opaque", "exterior", "upwards", 1.0, 0, "D")
+    assert (floor.surface, roof.surface) == ("floor", "ceiling")
+    with pytest.raises(ValueError, match="unknown surface"):
+        ZoneElement("x", 10, "opaque", "exterior", "upwards", 1.0, 0, "D", surface="roof")
+    with pytest.raises(ValueError, match="adjacent surface"):
+        ZoneElement("x", 10, "opaque", "exterior", "upwards", 1.0, 0, "D", adjacent_surface="floor")

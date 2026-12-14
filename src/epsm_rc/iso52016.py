@@ -85,6 +85,10 @@ SOIL_VOLUMETRIC_CAPACITY_J_M3_K = 2.0e6
 MASS_CLASSES = frozenset({"I", "E", "IE", "D", "M"})
 SOLAR_DISTRIBUTIONS = frozenset({"area_weighted", "beam_to_floor"})
 DIRECTIONS = frozenset(H_CI)
+# Geometric role of a surface as seen from the zone it faces. Beam solar targets
+# floors; the role defaults from the heat-flow direction when not given.
+SURFACES = frozenset({"floor", "ceiling", "wall"})
+DEFAULT_SURFACE = {"downwards": "floor", "upwards": "ceiling", "horizontal": "wall"}
 BOUNDARIES = frozenset({"exterior", "ground", "adiabatic", "zone"})
 TIMESTEP_S = 3600.0
 
@@ -165,6 +169,14 @@ class ZoneElement:
         Zone boundary only: index of the zone that the outer surface node faces.
     adjacent_direction : str or None
         Zone boundary only: heat-flow direction at the outer surface.
+    surface : {'floor', 'ceiling', 'wall'} or None
+        Geometric role of the inner surface in its zone. ``None`` derives it from
+        ``direction`` (downwards: floor, upwards: ceiling, horizontal: wall).
+        Only ``beam_to_floor`` solar distribution reads it.
+    adjacent_surface : {'floor', 'ceiling', 'wall'} or None
+        Zone boundary only: geometric role of the outer surface in
+        ``adjacent_zone``. ``None`` derives it from ``adjacent_direction``. Set it
+        where the two differ, such as a basement ceiling with downward heat flow.
     """
 
     name: str
@@ -182,6 +194,8 @@ class ZoneElement:
     zone: int = 0
     adjacent_zone: int | None = None
     adjacent_direction: str | None = None
+    surface: str | None = None
+    adjacent_surface: str | None = None
 
     def __post_init__(self):
         if not np.isfinite(self.area_m2) or self.area_m2 <= 0:
@@ -192,6 +206,10 @@ class ZoneElement:
             raise ValueError(f"{self.name}: unknown boundary {self.boundary!r}")
         if self.direction not in DIRECTIONS:
             raise ValueError(f"{self.name}: unknown direction {self.direction!r}")
+        if self.surface is None:
+            object.__setattr__(self, "surface", DEFAULT_SURFACE[self.direction])
+        elif self.surface not in SURFACES:
+            raise ValueError(f"{self.name}: unknown surface {self.surface!r}")
         if not np.isfinite(self.resistance_m2_k_w) or self.resistance_m2_k_w <= 0:
             raise ValueError(f"{self.name}: construction resistance must be positive")
         if not np.isfinite(self.capacity_j_m2_k) or self.capacity_j_m2_k < 0:
@@ -209,8 +227,16 @@ class ZoneElement:
                 raise ValueError(f"{self.name}: a zone boundary needs a different adjacent zone")
             if self.adjacent_direction not in DIRECTIONS:
                 raise ValueError(f"{self.name}: unknown adjacent direction")
+            if self.adjacent_surface is None:
+                object.__setattr__(
+                    self, "adjacent_surface", DEFAULT_SURFACE[self.adjacent_direction]
+                )
+            elif self.adjacent_surface not in SURFACES:
+                raise ValueError(f"{self.name}: unknown adjacent surface")
         elif self.adjacent_zone is not None:
             raise ValueError(f"{self.name}: only zone boundaries have an adjacent zone")
+        elif self.adjacent_surface is not None:
+            raise ValueError(f"{self.name}: only zone boundaries have an adjacent surface")
 
     @property
     def node_count(self) -> int:
@@ -390,7 +416,7 @@ class Network52016:
         ``area_weighted`` (ISO 52016-1) spreads the radiative part of window
         solar over all faces of the zone by area. ``beam_to_floor`` adds one
         forcing column per zone for transmitted beam radiation, whose radiative
-        part goes to the zone's floor faces (``direction == "downwards"``) by
+        part goes to the zone's floor faces (``surface == "floor"``) by
         area; the per-zone window solar column then carries the rest.
 
     Notes
@@ -467,13 +493,15 @@ class Network52016:
             n += element.node_count
         inner = np.array([o + e.node_count - 1 for o, e in zip(offsets, elements)], dtype=int)
         outer = np.array(offsets, dtype=int)
-        # Surfaces facing each zone: (node, area, direction).
+        # Surfaces facing each zone: (node, area, direction, surface role).
         faces = [[] for _ in zones]
         for element, i_node, o_node in zip(elements, inner, outer):
-            faces[element.zone].append((i_node, element.area_m2, element.direction))
+            faces[element.zone].append(
+                (i_node, element.area_m2, element.direction, element.surface)
+            )
             if element.boundary == "zone":
                 faces[element.adjacent_zone].append(
-                    (o_node, element.area_m2, element.adjacent_direction)
+                    (o_node, element.area_m2, element.adjacent_direction, element.adjacent_surface)
                 )
         capacity = np.zeros(n)
         a = np.zeros((n, n))
@@ -492,10 +520,10 @@ class Network52016:
             p[index, 4 + 3 * index] += self.f_sol_c
             if zone.conditioned:
                 hvac[index, index] = self.f_hc_c
-            nodes = np.array([node for node, _, _ in faces[index]], dtype=int)
-            areas = np.array([area for _, area, _ in faces[index]])
+            nodes = np.array([face[0] for face in faces[index]], dtype=int)
+            areas = np.array([face[1] for face in faces[index]])
             a_tot = areas.sum()
-            for node, area, direction in faces[index]:
+            for node, area, direction, _ in faces[index]:
                 # Convection to the zone air and radiation to its mean radiant temperature.
                 h_ci = H_CI[direction]
                 a[node, node] += area * (h_ci + H_RI)
@@ -506,16 +534,17 @@ class Network52016:
                 share = area / a_tot
                 p[node, 3 + 3 * index] += (1 - self.f_int_c) * share
                 p[node, 4 + 3 * index] += (1 - self.f_sol_c) * share
+                if zone.conditioned:
+                    # Radiative HVAC power is spread over all faces by area.
+                    hvac[node, index] += (1 - self.f_hc_c) * share
             if self.solar_distribution == "beam_to_floor":
                 column = 2 + 3 * z + len(elements) + index
                 p[index, column] += self.f_sol_c
-                floors = [(node, area) for node, area, d in faces[index] if d == "downwards"]
-                targets = floors or [(node, area) for node, area, _ in faces[index]]
+                floors = [(f[0], f[1]) for f in faces[index] if f[3] == "floor"]
+                targets = floors or [(f[0], f[1]) for f in faces[index]]
                 a_target = sum(area for _, area in targets)
                 for node, area in targets:
                     p[node, column] += (1 - self.f_sol_c) * area / a_target
-                if zone.conditioned:
-                    hvac[node, index] += (1 - self.f_hc_c) * share
             operative[index, index] = 0.5
             operative[index, nodes] += 0.5 * areas / a_tot
             if zone.control == "air":
@@ -670,6 +699,7 @@ class Network52016:
                     "kind": e.kind,
                     "boundary": e.boundary,
                     "direction": e.direction,
+                    "surface": e.surface,
                     "resistance_m2_k_w": e.resistance_m2_k_w,
                     "capacity_j_m2_k": e.capacity_j_m2_k,
                     "mass_class": e.mass_class,
