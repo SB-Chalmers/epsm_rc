@@ -14,9 +14,8 @@
 
 import pytest
 
-from epsm_rc import RCSettings, generate_idf
+from epsm_rc import RCSettings
 from epsm_rc._validation import choice, finite, fraction
-from epsm_rc.parametric import generate_polygon_idf
 
 
 @pytest.mark.parametrize(
@@ -89,12 +88,14 @@ def test_wrapped_public_call_names_itself_on_bad_arguments():
         simulate_building(None, weather=None, setings={})
 
 
-@pytest.mark.parametrize("retired", [generate_idf, generate_polygon_idf])
-def test_retired_exports_always_report_their_migration(retired):
-    with pytest.raises(ValueError, match="retired"):
-        retired()
-    with pytest.raises(ValueError, match="retired"):
-        retired("building", "geometry", "out.idf", unexpected=True)
+def test_removed_idf_exports_are_gone():
+    import epsm_rc
+    from epsm_rc import parametric
+
+    for name in ("generate_idf", "generate_polygon_idf"):
+        assert not hasattr(parametric, name)
+    with pytest.raises(AttributeError):
+        epsm_rc.generate_idf  # noqa: B018
 
 
 def test_validation_helpers_return_normalised_values():
@@ -103,3 +104,39 @@ def test_validation_helpers_return_normalised_values():
     assert choice("mode", "a", {"a", "b"}) == "a"
     with pytest.raises(ValueError, match="must be finite, not inf"):
         finite("x", float("inf"))
+
+
+def test_swedish_presets_warn_at_the_caller_and_name_the_data_route():
+    from epsm_rc import create_swedish_apartment, create_swedish_villa
+
+    for factory in (create_swedish_villa, create_swedish_apartment):
+        with pytest.warns(DeprecationWarning, match="reduced_order_inputs.*0.15.0") as record:
+            factory()
+        assert record[0].filename == __file__
+
+
+def test_building_geometry_warns_at_the_caller_and_names_core():
+    pytest.importorskip("epsm_core")
+    from epsm_rc import BuildingGeometry
+
+    with pytest.warns(DeprecationWarning, match="GeometrySpec.from_footprint.*0.15.0") as record:
+        BuildingGeometry.from_rectangle(20, 10, num_floors=2, floor_height=3)
+    assert record[0].filename == __file__
+
+
+def test_footprint_importer_warns_and_names_core_gis():
+    pytest.importorskip("epsm_core")
+    pytest.importorskip("pyproj")
+    from epsm_rc import FootprintImporter
+
+    polygon = {
+        "type": "Feature",
+        "properties": {},
+        "geometry": {
+            "type": "Polygon",
+            "coordinates": [[[0, 0], [10, 0], [10, 5], [0, 5], [0, 0]]],
+        },
+    }
+    with pytest.warns(DeprecationWarning, match="epsm_core.gis.footprint_from_geojson") as record:
+        FootprintImporter.from_geojson(polygon, num_floors=1, floor_height=3, crs="EPSG:3006")
+    assert any(item.filename == __file__ for item in record)
