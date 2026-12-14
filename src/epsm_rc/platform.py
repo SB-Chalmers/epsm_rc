@@ -154,9 +154,10 @@ class RCSettings:
         ISO 52016-1 only; ISO 13790 5R1C has no floor surface and ignores it.
         ``beam_to_floor`` (default) puts the transmitted beam radiation on the
         floor surfaces, as EnergyPlus ``FullExterior`` solar distribution does,
-        and spreads the diffuse and inward-absorbed parts by area. It meets all
-        20 ASHRAE 140 acceptance criteria and agrees slightly better with
-        EnergyPlus in ``benchmarks/iso52016``. ``area_weighted`` (ISO 52016-1
+        and spreads the diffuse and inward-absorbed parts by area. It meets the
+        40 ASHRAE 140 acceptance criteria of the 26-case suite in
+        ``benchmarks/bestest`` and agrees slightly better with EnergyPlus in
+        ``benchmarks/iso52016``. ``area_weighted`` (ISO 52016-1
         as written) spreads all window solar gain over the zone's inside
         surfaces in proportion to area, windows included. The convective
         fraction goes to the air in both. A zone without a floor surface keeps
@@ -273,9 +274,9 @@ class RCSettings:
     and ``iso52016_control_temperature``, ``from_policy`` and the ``policy_version``
     keyword of settings saved by RC 0.11 are deprecated aliases.
     These values describe reduction assumptions rather than material evidence.
-    Main and conditioned basement may have distinct resolved controls. Other
-    mixed uses, unconditioned basements, facade shading details, detailed HVAC and PV remain
-    unsupported.
+    Main and conditioned basement may have distinct resolved controls. Reveals,
+    balconies and side fins are shaded with ``facade_shading_method``. Other
+    mixed uses, unconditioned basements, detailed HVAC and PV remain unsupported.
 
     Examples
     --------
@@ -537,7 +538,8 @@ class RCSettings:
                 "internal_radiation": "area_weighted_mean_radiant_temperature",
                 "occupant_gains": "all_activity_treated_as_sensible",
                 "fan_heat": "omitted",
-                "thermal_domain": "one_conditioned_domain",
+                # Each run replaces this with its zones, e.g. main+basement+1_attic.
+                "thermal_domain": "iso52016_1_zones:main",
                 "boundaries": "core_physical_element_boundaries",
                 "internal_elements": "midplane_split_adiabatic",
                 "initial_temperature": "one_year_warmup_from_first_hour_heating_setpoint",
@@ -1684,9 +1686,29 @@ def _domain_scope(building, spec, domain):
     )
 
 
-def _run_identity(preparation, settings, gain_reduction, domain):
+def _thermal_domain(settings, domain, attic):
+    """Name the zones that one run solves, for the configuration and run identity.
+
+    ISO 52016-1 puts a conditioned basement and each cold attic in one
+    multi-zone network, e.g. ``iso52016_1_zones:main+basement+2_attics``.
+    ISO 13790 5R1C solves one conditioned domain per run; a conditioned
+    basement is a second, coupled run (see :mod:`epsm_rc.domains`).
+    """
+    if settings.thermal_model != ThermalModel.ISO52016_1:
+        return "one_conditioned_domain"
+    zones = ["main"]
+    if domain is not None:
+        zones.append("basement")
+    attics = len(attic.zones) if attic is not None else 0
+    if attics:
+        zones.append(f"{attics}_attic" + ("s" if attics > 1 else ""))
+    return "iso52016_1_zones:" + "+".join(zones)
+
+
+def _run_identity(preparation, settings, gain_reduction, domain, attic=None):
     """Return the effective reduction configuration and its run identity."""
     effective_configuration = settings.effective_configuration()
+    effective_configuration["methods"]["thermal_domain"] = _thermal_domain(settings, domain, attic)
     effective_configuration["gain_reduction"] = gain_reduction
     if not gain_reduction["aggregate_split_applied"]:
         effective_configuration["inactive_coefficients"] = ["convective_internal_gains_fraction"]
@@ -2019,8 +2041,6 @@ def _prepare_domain(preparation, *, domain=None):
         time_axis=preparation.axis,
     )
     self_shadowing = _self_shadowing_capabilities(spec.geometry, settings)
-    effective_configuration, run_id = _run_identity(preparation, settings, gain_reduction, domain)
-    bind_context(run_id=run_id)
     year = spec.climate.calendar_year
     from .attic import reduce_attics
 
@@ -2032,6 +2052,10 @@ def _prepare_domain(preparation, *, domain=None):
         resolved=preparation.resolved,
         enabled=domain is None or domain.name == "main",
     )
+    effective_configuration, run_id = _run_identity(
+        preparation, settings, gain_reduction, domain, attic
+    )
+    bind_context(run_id=run_id)
     optical_models = _angular_optics(scope.elements, settings)
     grouped, constructions, areas = _envelope_groups(scope.elements, attic, settings, domain)
 
