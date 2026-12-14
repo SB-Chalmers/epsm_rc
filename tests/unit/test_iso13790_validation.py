@@ -34,7 +34,6 @@ from epsm_rc.iso13790 import (
     THERMAL_CAPACITANCE,
     Building5R1C,
     BuildingClass,
-    create_swedish_villa,
 )
 
 
@@ -207,10 +206,22 @@ class TestThermalDecayValidation:
         A building starting at 22°C with 0°C outdoor and no heating
         should decay toward 0°C with time constant τ = C/H.
         """
-        building = create_swedish_villa(
-            era="1976_1990",
+        # Two-storey 100 m² light timber house (the former 1976-1990 villa preset).
+        building = Building5R1C(
             floor_area_m2=100,
-            use_config=False,
+            building_class=BuildingClass.LIGHT,
+            wall_area_m2=4 * np.sqrt(50) * 5.0,
+            roof_area_m2=60.0,
+            floor_area_ground_m2=50.0,
+            window_area_m2=15.0,
+            building_height_m=5.0,
+            ach_infiltration=0.15,
+            ach_ventilation=0.5,
+            heat_recovery_efficiency=0.0,
+            u_walls=0.25,
+            u_roof=0.15,
+            u_floor=0.25,
+            u_windows=1.8,
         )
         building.reset(t_initial=22.0)
 

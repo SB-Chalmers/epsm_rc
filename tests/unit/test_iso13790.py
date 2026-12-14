@@ -20,8 +20,6 @@ from epsm_rc.iso13790 import (
     THERMAL_CAPACITANCE,
     Building5R1C,
     BuildingClass,
-    create_swedish_apartment,
-    create_swedish_villa,
 )
 
 
@@ -436,80 +434,6 @@ class TestReset:
         assert building.t_m == 18.0
 
 
-class TestSwedishBuildingFactories:
-    """Tests for Swedish building factory functions."""
-
-    @pytest.mark.parametrize(
-        "era", ["pre_1960", "1960_1975", "1976_1990", "1991_2010", "post_2010"]
-    )
-    def test_create_swedish_villa_all_eras(self, era):
-        """Villa factory works for all eras."""
-        villa = create_swedish_villa(floor_area_m2=150.0, era=era)
-
-        assert villa.floor_area_m2 == 150.0
-        assert villa.u_walls > 0
-        assert villa._c_m > 0
-
-    @pytest.mark.parametrize(
-        "era", ["pre_1960", "1960_1975", "1976_1990", "1991_2010", "post_2010"]
-    )
-    def test_create_swedish_apartment_all_eras(self, era):
-        """Apartment factory works for all eras."""
-        with pytest.warns(DeprecationWarning, match="reduced_order_inputs"):
-            apt = create_swedish_apartment(floor_area_m2=70.0, era=era)
-
-        assert apt.floor_area_m2 == 70.0
-        assert apt.u_walls > 0
-
-    def test_newer_buildings_better_insulated(self):
-        """Newer buildings have lower U-values."""
-        old = create_swedish_villa(era="pre_1960")
-        new = create_swedish_villa(era="post_2010")
-
-        assert new.u_walls < old.u_walls
-        assert new.u_windows < old.u_windows
-
-    def test_apartment_less_external_surface(self):
-        """Apartments have less external surface area."""
-        villa = create_swedish_villa(floor_area_m2=100.0)
-        apt = create_swedish_apartment(floor_area_m2=100.0)
-
-        # Apartment mid-unit has no roof/floor losses
-        assert apt.roof_area_m2 < villa.roof_area_m2
-        assert apt.wall_area_m2 < villa.wall_area_m2
-
-    def test_factory_accepts_overrides(self):
-        """Factory functions accept parameter overrides."""
-        villa = create_swedish_villa(
-            floor_area_m2=200.0,
-            era="1976_1990",
-            u_walls=0.30,  # Override
-            t_set_heating=22.0,  # Override
-        )
-
-        assert villa.floor_area_m2 == 200.0
-        assert villa.u_walls == 0.30
-        assert villa.t_set_heating == 22.0
-
-    def test_villa_heat_loss_realistic(self):
-        """Villa heat loss coefficient in realistic range."""
-        villa = create_swedish_villa(floor_area_m2=150.0, era="1976_1990")
-
-        # Typical range 100-400 W/K for Swedish villa
-        assert 50 < villa.heat_loss_coefficient < 500
-
-    def test_apartment_lower_heat_loss(self):
-        """Apartment has lower heat loss per area than villa."""
-        villa = create_swedish_villa(floor_area_m2=100.0, era="1976_1990")
-        apt = create_swedish_apartment(floor_area_m2=100.0, era="1976_1990")
-
-        # Per-area heat loss
-        villa_specific = villa.heat_loss_coefficient / 100.0
-        apt_specific = apt.heat_loss_coefficient / 100.0
-
-        assert apt_specific < villa_specific
-
-
 class TestHeatLossCoefficient:
     """Tests for overall heat loss coefficient."""
 
@@ -694,52 +618,6 @@ class TestAnnualSimulation:
         assert np.sum(result_high["heating_demand"]) < np.sum(result_low["heating_demand"])
 
 
-class TestSwedishBuildingTypes:
-    """Tests for Swedish building factory functions."""
-
-    def test_create_swedish_villa(self):
-        """Can create Swedish villa with default parameters."""
-        villa = create_swedish_villa()
-
-        assert villa.floor_area_m2 > 0
-        assert villa._h_tr_op > 0
-        assert villa._h_ve > 0
-
-    def test_create_swedish_apartment(self):
-        """Can create Swedish apartment with default parameters."""
-        apt = create_swedish_apartment()
-
-        assert apt.floor_area_m2 > 0
-        assert apt._h_tr_op > 0
-
-    def test_villa_larger_than_apartment(self):
-        """Default villa should be larger than default apartment."""
-        villa = create_swedish_villa()
-        apt = create_swedish_apartment()
-
-        assert villa.floor_area_m2 > apt.floor_area_m2
-
-    def test_villa_era_affects_insulation(self):
-        """Different eras should have different U-values."""
-        old_villa = create_swedish_villa(era="pre_1960")
-        new_villa = create_swedish_villa(era="post_2010")
-
-        # Newer buildings should have better (lower) U-values
-        assert new_villa.u_walls < old_villa.u_walls
-        assert new_villa.u_windows < old_villa.u_windows
-
-    def test_villa_era_heating_demand(self):
-        """Older villas should have higher heating demand."""
-        old_villa = create_swedish_villa(era="pre_1960", floor_area_m2=120)
-        new_villa = create_swedish_villa(era="post_2010", floor_area_m2=120)
-
-        # At same conditions, old villa needs more heating
-        q_old = old_villa.calc_heating_demand(t_out=0.0)
-        q_new = new_villa.calc_heating_demand(t_out=0.0)
-
-        assert q_old > q_new * 1.5  # At least 50% higher
-
-
 class TestThermalMassEffect:
     """Tests for thermal mass (building class) effects."""
 
@@ -799,7 +677,24 @@ class TestSpecificHeatingDemand:
         hours = np.arange(8760)
         temps = 6.0 + 10 * np.cos(2 * np.pi * (hours / 24 - 196) / 365)
 
-        apt = create_swedish_apartment(floor_area_m2=75, era="1991_2010")
+        # 75 m² end-of-row apartment with 1991-2010 insulation and heat recovery.
+        apt = Building5R1C(
+            floor_area_m2=75,
+            building_class=BuildingClass.HEAVY,
+            wall_area_m2=2 * np.sqrt(75) * 2.6,
+            roof_area_m2=15.0,
+            floor_area_ground_m2=15.0,
+            window_area_m2=9.0,
+            building_height_m=2.6,
+            ach_infiltration=0.15,
+            ach_ventilation=0.5,
+            heat_recovery_efficiency=0.7,
+            temp_adj_ground=0.5,
+            u_walls=0.18,
+            u_roof=0.10,
+            u_floor=0.18,
+            u_windows=1.2,
+        )
         result = apt.simulate(t_outdoor=temps)
 
         annual_kwh = np.sum(result["heating_demand"]) / 1000

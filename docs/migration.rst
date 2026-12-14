@@ -8,22 +8,19 @@ ownership and the common full/reduced engine boundary.
 The following interfaces remain during migration. Their removal will be no
 earlier than 0.13.0, with a release note describing the replacement:
 
-* ``create_swedish_villa`` and ``create_swedish_apartment`` (deprecated, removal
-  in 0.15.0) retain historical, unsourced era assumptions. Use epsm_data's
-  ``Catalogue.load().reduced_order_inputs(archetype_id)`` with explicit geometry.
-* ``BuildingGeometry`` (deprecated, removal in 0.15.0) duplicates Core geometry.
-  Use ``epsm_core.GeometrySpec.from_footprint``, ``WindowLayoutSpec``,
-  ``FacadeSpec`` and ``epsm_core.Building``.
-* ``FootprintImporter`` (deprecated, removal in 0.15.0) duplicates
-  ``epsm_core.gis``: ``footprint_from_osm``, ``footprint_from_geojson``,
-  ``footprints_from_geojson`` and ``footprints_from_file``.
 * ``HeatPump`` retains installation-dependent selection and now warns with the
   selected concrete model. Choose ``HeatPumpCarnot`` or ``HeatPumpHPLib`` explicitly.
-* ``use_config`` in the Swedish factories and ``thermal_mass_class`` in historical
-  parametric authoring are compatibility inputs. Prefer explicit numerical inputs.
-* ``generate_idf``, ``generate_polygon_idf`` and ``get_eplus_surfaces`` were
-  removed in 0.14.0. Use Core's ``EnergyPlusCompiler`` or
-  ``prepare_engine_comparison`` with fully authored physical inputs.
+* ``thermal_mass_class`` in historical parametric authoring is a compatibility
+  input. Prefer explicit numerical inputs.
+* Removed in 0.14.0, with no aliases (see the release notes for the full list):
+  ``create_swedish_villa`` and ``create_swedish_apartment`` (use epsm_data's
+  ``Catalogue.load().reduced_order_inputs(archetype_id)`` with explicit geometry);
+  ``BuildingGeometry`` (use ``epsm_core.GeometrySpec.from_footprint``,
+  ``WindowLayoutSpec``, ``FacadeSpec`` and ``epsm_core.Building``);
+  ``FootprintImporter`` (use ``epsm_core.gis``); ``parse_ground_temperatures``
+  (use ``smhi2epw.read_epw_header(path).ground_temperatures``); and
+  ``generate_idf``, ``generate_polygon_idf`` and ``get_eplus_surfaces`` (use
+  Core's ``EnergyPlusCompiler`` or ``prepare_engine_comparison``).
 * ``default_weather`` is a retired migration error. Select a local EPW, captured
   Core Weather or ``load_epw(preset="goteborg")`` explicitly.
 

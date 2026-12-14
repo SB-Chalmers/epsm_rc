@@ -118,13 +118,11 @@ building.geometry = footprint.geometry(storeys=2, storey_height_m=2.7)
 ```
 
 `examples/10_osm_neighbourhood_simulation.py` does this for OpenStreetMap
-footprints. `BuildingGeometry` and `FootprintImporter` still work but are
-deprecated since 0.14.0 and will be removed in 0.15.0; their replacements are
-`epsm_core.GeometrySpec.from_footprint`, `WindowLayoutSpec`, `FacadeSpec` and the
-`epsm_core.gis` readers (`footprint_from_osm`, `footprint_from_geojson`,
-`footprints_from_geojson`, `footprints_from_file`). The retired
-`get_eplus_surfaces()`, `generate_idf()` and `generate_polygon_idf()` were removed
-in 0.14.0; EnergyPlus input comes from Core's `EnergyPlusCompiler`. Historical
+footprints. RC 0.14.0 removed `BuildingGeometry` and `FootprintImporter`; their
+replacements are `epsm_core.GeometrySpec.from_footprint`, `WindowLayoutSpec`,
+`FacadeSpec` and the `epsm_core.gis` readers (`footprint_from_osm`,
+`footprint_from_geojson`, `footprints_from_geojson`, `footprints_from_file`).
+EnergyPlus input comes from Core's `EnergyPlusCompiler`. Historical
 `ParametricBuilding` and `get_5r1c_params()` retain standalone RC conveniences and
 their documented assumptions.
 

@@ -31,7 +31,6 @@ Modules covered:
     12. Dynamic ground coupling (monthly temps)
     13. Heating demand iteration (Eq. C.13)
     14. Internal gains capping
-    15. Factory functions (create_swedish_villa / create_swedish_apartment)
     16. Construction-based thermal mass
 
 Reference:
@@ -54,8 +53,6 @@ from epsm_rc.iso13790 import (
     Construction,
     ConstructionLayer,
     calculate_thermal_mass_from_constructions,
-    create_swedish_apartment,
-    create_swedish_villa,
     estimate_ground_temps_from_air,
 )
 
@@ -933,91 +930,6 @@ class TestInternalGainsCapping:
         """Normal gains (≤ max) should not be modified."""
         b = Building5R1C(floor_area_m2=100, internal_gains_w_per_m2=5.0)
         assert b.internal_gains_w_per_m2 == 5.0
-
-
-# ---------------------------------------------------------------------------
-# 15. Factory functions
-# ---------------------------------------------------------------------------
-class TestFactoryFunctions:
-    """Tests for create_swedish_villa() and create_swedish_apartment()."""
-
-    @pytest.mark.parametrize(
-        "era",
-        [
-            "pre_1960",
-            "1960_1975",
-            "1976_1990",
-            "1991_2010",
-            "post_2010",
-        ],
-    )
-    def test_villa_creates_valid_building(self, era):
-        """Villa factory should produce a functioning Building5R1C."""
-        b = create_swedish_villa(floor_area_m2=150, era=era, use_config=False)
-        assert isinstance(b, Building5R1C)
-        assert b.floor_area_m2 == 150
-        assert b._h_tr_op > 0
-        assert b._h_ve > 0
-
-    @pytest.mark.parametrize(
-        "era",
-        [
-            "pre_1960",
-            "1960_1975",
-            "1976_1990",
-            "1991_2010",
-            "post_2010",
-        ],
-    )
-    def test_apartment_creates_valid_building(self, era):
-        """Apartment factory should produce a functioning Building5R1C."""
-        b = create_swedish_apartment(floor_area_m2=70, era=era, use_config=False)
-        assert isinstance(b, Building5R1C)
-        assert b.floor_area_m2 == 70
-        assert b._h_tr_op > 0
-
-    def test_older_buildings_lossier(self):
-        """Older eras should have higher heat loss coefficients."""
-        old = create_swedish_villa(150, era="pre_1960", use_config=False)
-        new = create_swedish_villa(150, era="post_2010", use_config=False)
-        assert old.heat_loss_coefficient > new.heat_loss_coefficient
-
-    def test_apartment_less_loss_than_villa(self):
-        """Apartments have less envelope → lower HLC per m² than villas."""
-        villa = create_swedish_villa(100, era="1976_1990", use_config=False)
-        apt = create_swedish_apartment(100, era="1976_1990", use_config=False)
-        hlc_villa_per_m2 = villa.heat_loss_coefficient / villa.floor_area_m2
-        hlc_apt_per_m2 = apt.heat_loss_coefficient / apt.floor_area_m2
-        assert hlc_apt_per_m2 < hlc_villa_per_m2
-
-    def test_newer_eras_have_heat_recovery(self):
-        """Post-1990 buildings should have heat recovery."""
-        old = create_swedish_villa(150, era="1976_1990", use_config=False)
-        new = create_swedish_villa(150, era="1991_2010", use_config=False)
-        assert old.heat_recovery_efficiency == 0.0
-        assert new.heat_recovery_efficiency > 0.0
-
-    def test_factory_accepts_overrides(self):
-        """User kwargs should override defaults."""
-        b = create_swedish_villa(
-            150,
-            era="1976_1990",
-            use_config=False,
-            u_walls=0.10,  # Override
-            t_set_heating=22.0,
-        )
-        assert b.u_walls == 0.10
-        assert b.t_set_heating == 22.0
-
-    def test_villa_can_simulate(self):
-        """Factory-created villa should run a simulation without errors."""
-        b = create_swedish_villa(150, era="1976_1990", use_config=False)
-        b.reset(20.0)
-        t_outdoor = np.full(24, -5.0)
-        results = b.simulate(t_outdoor)
-        assert len(results["heating_demand"]) == 24
-        assert all(np.isfinite(results["heating_demand"]))
-        assert all(q >= 0 for q in results["heating_demand"])
 
 
 # ---------------------------------------------------------------------------
