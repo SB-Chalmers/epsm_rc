@@ -7,8 +7,8 @@
 </picture>
 
 Try an hourly building energy calculation with a compact thermal model. EPSM RC
-uses an ISO 13790 5R1C model for standalone experiments or a reduced EPSM Core
-Building. Explicit settings and diagnostics keep the modelling assumptions
+reduces an EPSM Core Building to the ISO 52016-1 hourly method by default; the
+ISO 13790 5R1C model remains available, also for standalone experiments. Explicit settings and diagnostics keep the modelling assumptions
 available alongside the results.
 
 **[Explore the EPSM platform →](https://github.com/SB-Chalmers/epsm/blob/main/docs/platform.md)**
@@ -70,6 +70,14 @@ Standard's reference programs, not an ASHRAE certification.
 - [Agreement with EnergyPlus](docs/energyplus-agreement.md)
 - [Performance and benchmarks](benchmarks/README.md)
 - [Project guide and development](docs/guide.md)
+
+## How to cite
+
+If you use EPSM RC in research, please cite the version you used. GitHub's
+"Cite this repository" button gives the reference from [CITATION.cff](CITATION.cff).
+
+Researchers outside the core team who want to contribute: see
+[Contributing as an outside researcher](https://github.com/SB-Chalmers/epsm_development/blob/main/docs/contributing-for-researchers.md).
 
 ## License
 

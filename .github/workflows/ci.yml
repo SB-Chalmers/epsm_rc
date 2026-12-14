@@ -58,3 +58,7 @@ jobs:
     name: ASHRAE 140
     uses: ./.github/workflows/ashrae140.yml
     secrets: inherit
+  artefacts:
+    uses: SB-Chalmers/epsm_development/.github/workflows/artefact-check.yml@dev
+    with:
+      handbook-ref: dev
