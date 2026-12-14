@@ -2,8 +2,12 @@
 
 Run commands from the repository root unless stated otherwise.
 
-Version **0.10.0**. RC reduces the same physical Building used by Core to an hourly
-ISO 13790 5R1C thermal network. Core owns physical inputs and weather inspection;
+RC reduces the same physical Building used by Core to an hourly thermal network.
+The default is the [ISO 52016-1 node network](iso52016.md), in which a conditioned
+basement and cold attics are zones of one multi-zone model;
+`RCSettings(thermal_model="iso13790_5r1c")` selects the ISO 13790 5R1C model.
+Run `python -c "import epsm_rc; print(epsm_rc.__version__)"` for the installed
+version. Core owns physical inputs and weather inspection;
 RC owns reduction assumptions, the thermal calculation and its result meaning.
 The [compute-efficiency notes](performance.rst) explain prepared execution,
 standalone validation and reproducible performance checks.
@@ -272,8 +276,11 @@ bounded preparation entries without changing the process implementation identity
 
 ### Reduction assumptions
 
-The ordinary 5R1C calculation uses one common temperature domain. A conditioned
-basement uses two coupled domains with separate controls; an explicitly selected
+The default ISO 52016-1 calculation solves the main zone, a conditioned basement
+and each cold attic as zones of one network; the effective configuration names
+them, for example `iso52016_1_zones:main+basement+1_attic`. The 5R1C
+calculation uses one common temperature domain. There, a conditioned basement
+uses two coupled domains with separate controls, and an explicitly selected
 cold-attic buffer adds a finite quasi-steady boundary. Each conditioned domain
 uses area-weighted thermal conductance and the first 0.1 m of construction from
 the room side for effective mass. Explicit `settings` are required; missing

@@ -7,8 +7,9 @@
 </picture>
 
 Try an hourly building energy calculation with a compact thermal model. EPSM RC
-uses an ISO 13790 5R1C model for standalone experiments or a reduced EPSM Core
-Building. Explicit settings and diagnostics keep the modelling assumptions
+reduces an EPSM Core Building to an [ISO 52016-1 hourly node network](docs/iso52016.md)
+by default, with the ISO 13790 5R1C model as an alternative and for standalone
+experiments. Explicit settings and diagnostics keep the modelling assumptions
 available alongside the results.
 
 **[Explore the EPSM platform →](https://github.com/SB-Chalmers/epsm/blob/main/docs/platform.md)**
