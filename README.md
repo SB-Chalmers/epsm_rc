@@ -67,6 +67,7 @@ Standard's reference programs, not an ASHRAE certification.
 - [Standalone numerical API](docs/standalone.rst)
 - [Radiation methods and limits](docs/radiation.md)
 - [ISO 52016-1 hourly model](docs/iso52016.md)
+- [Agreement with EnergyPlus](docs/energyplus-agreement.md)
 - [Performance and benchmarks](benchmarks/README.md)
 - [Project guide and development](docs/guide.md)
 
