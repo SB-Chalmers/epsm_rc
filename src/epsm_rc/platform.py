@@ -904,6 +904,7 @@ def _unconditioned_basement(geometry):
 FACADE_SHADING_RESTRICTION = "epsm_rc does not model explicit facade shading geometry"
 UNCONDITIONED_BASEMENT_RESTRICTION = "epsm_rc cannot aggregate an unconditioned basement"
 UNCONDITIONED_PART_RESTRICTION = "epsm_rc requires conditioned above-grade parts"
+MEASURED_WINDOW_RESTRICTION = "epsm_rc does not read measured windows yet"
 CONTEXT_SHADING_RESTRICTION = "epsm_rc does not model explicit context shading"
 
 
@@ -947,6 +948,9 @@ def _rc_owned_restrictions(building, settings):
         and any(not part.conditioned for part in building.geometry.parts)
     ):
         owned.add(UNCONDITIONED_PART_RESTRICTION)
+    if building.facade is not None and building.facade.measured_windows:
+        # Core's element inventory and resolved openings already carry measured windows.
+        owned.add(MEASURED_WINDOW_RESTRICTION)
     return owned
 
 
