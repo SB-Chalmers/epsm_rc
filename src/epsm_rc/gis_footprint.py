@@ -13,7 +13,9 @@
 # Changelog:
 #   2026-10-20 - Document explicit inputs, units, mutation and I/O boundaries.
 """
-Import building footprints from GIS sources → BuildingGeometry.
+Import building footprints from GIS sources → BuildingGeometry (deprecated).
+
+Deprecated since 0.14.0 in favour of ``epsm_core.gis``; removal in 0.15.0.
 
 Notes
 -----
@@ -259,6 +261,12 @@ def _polygon_to_geometry(
 class FootprintImporter:
     """Read explicit footprint files or a requested OSM object into Core geometry.
 
+    .. deprecated:: 0.14.0
+        Use ``epsm_core.gis``: ``footprint_from_osm``, ``footprint_from_geojson``,
+        ``footprints_from_geojson`` and ``footprints_from_file`` return
+        ``GisFootprint`` objects whose ``geometry()`` gives a Core ``GeometrySpec``.
+        Removal in 0.15.0.
+
     Notes
     -----
     Requires ``epsm_rc[platform,gis]``. GeoJSON dictionaries can be converted offline;
@@ -327,6 +335,12 @@ class FootprintImporter:
                 way_id=90851303, num_floors=2, floor_height=2.5,
             )
         """
+        from ._deprecation import warn_deprecated
+
+        warn_deprecated(
+            "FootprintImporter.from_osm is deprecated; use "
+            "epsm_core.gis.footprint_from_osm(...).geometry(storeys=..., storey_height_m=...)."
+        )
         import re
 
         try:
@@ -514,6 +528,12 @@ class FootprintImporter:
         >>> geometry.footprint_area
         50.0
         """
+        from ._deprecation import warn_deprecated
+
+        warn_deprecated(
+            "FootprintImporter.from_geojson is deprecated; use "
+            "epsm_core.gis.footprint_from_geojson(...).geometry(storeys=..., storey_height_m=...)."
+        )
         if isinstance(source, (str, Path)):
             path = Path(source)
             with open(path) as f:
@@ -597,6 +617,12 @@ class FootprintImporter:
         Reads only an explicit local file when a path is supplied. Performs no network
         access or writes, and does not mutate supplied mappings.
         """
+        from ._deprecation import warn_deprecated
+
+        warn_deprecated(
+            "FootprintImporter.from_geojson_multi is deprecated; use "
+            "epsm_core.gis.footprints_from_geojson(...)."
+        )
         if isinstance(source, (str, Path)):
             with open(Path(source)) as f:
                 data = json.load(f)
@@ -691,6 +717,12 @@ class FootprintImporter:
                 "buildings.shp", fid=0, num_floors=2, floor_height=2.5,
             )
         """
+        from ._deprecation import warn_deprecated
+
+        warn_deprecated(
+            "FootprintImporter.from_shapefile is deprecated; use "
+            "epsm_core.gis.footprints_from_file(...)."
+        )
         try:
             import fiona
         except ImportError as error:

@@ -9,7 +9,7 @@ belongs outside notebook cells. Base numerical examples also support Python 3.10
 | --- | --- |
 | `00_standalone.py` | Synthetic 24-hour thermal calculation and explicit Carnot COP; no Core, weather file or network. Run `python examples/00_standalone.py`. |
 | `09_5r1c_heating_demo.py` | Standalone illustrative 5R1C calculation using the explicitly selected bundled Göteborg EPW; needs `platform,dev` for weather checks and plotting. |
-| `10_osm_neighbourhood_simulation.py` | RC-only GIS example. Inspect its explicit external input/service prerequisites; needs `platform,gis,dev` for reading and plotting. |
+| `10_osm_neighbourhood_simulation.py` | OpenStreetMap footprints read with `epsm_core.gis` and run as Core Buildings. Needs `platform,gis` and network access to the Overpass API. |
 | `11_core_engine_comparison.py` | A captured physical Core Building through both compilers; explicit snapshot, EPW, RC settings and EnergyPlus required. |
 | `12_prepared_radiation.ipynb` | Independent thermal runs, exact preparation-cache equivalence and angular radiation using a named illustrative Building and bundled EPW. |
 | `13_shared_wall_boundaries.ipynb` | Shared wall geometry, adiabatic inventory, outdoor-only windows and boundary diagnostics using bundled weather. |
