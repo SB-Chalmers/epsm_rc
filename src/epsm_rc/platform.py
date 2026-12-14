@@ -905,6 +905,7 @@ FACADE_SHADING_RESTRICTION = "epsm_rc does not model explicit facade shading geo
 UNCONDITIONED_BASEMENT_RESTRICTION = "epsm_rc cannot aggregate an unconditioned basement"
 UNCONDITIONED_PART_RESTRICTION = "epsm_rc requires conditioned above-grade parts"
 MEASURED_WINDOW_RESTRICTION = "epsm_rc does not read measured windows yet"
+CONDITIONED_ATTIC_RESTRICTION = "epsm_rc does not model conditioned attics yet"
 CONTEXT_SHADING_RESTRICTION = "epsm_rc does not model explicit context shading"
 
 
@@ -951,6 +952,12 @@ def _rc_owned_restrictions(building, settings):
     if building.facade is not None and building.facade.measured_windows:
         # Core's element inventory and resolved openings already carry measured windows.
         owned.add(MEASURED_WINDOW_RESTRICTION)
+    if building.geometry is not None and any(
+        building.geometry.roof_for(part).topology == "conditioned_attic"
+        for part in building.geometry.parts
+    ):
+        # The attic room is conditioned space under the roof shell Core resolves.
+        owned.add(CONDITIONED_ATTIC_RESTRICTION)
     return owned
 
 

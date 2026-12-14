@@ -56,8 +56,7 @@ class RCEngine:
     def __init__(self, settings=None, *, preparation_cache=None):
         from .platform import RCSettings, _settings
 
-        self.settings = _settings(RCSettings(**DEFAULT_SETTINGS) if settings is None
-                                  else settings)
+        self.settings = _settings(RCSettings(**DEFAULT_SETTINGS) if settings is None else settings)
         self.preparation_cache = preparation_cache
 
     def __repr__(self):
@@ -130,6 +129,10 @@ class RCEngine:
         """
         from .platform import simulate_building
 
-        return simulate_building(_as_building(building), weather=weather, directory=directory,
-                                 settings=self.settings,
-                                 preparation_cache=self.preparation_cache)
+        return simulate_building(
+            _as_building(building),
+            weather=weather,
+            directory=directory,
+            settings=self.settings,
+            preparation_cache=self.preparation_cache,
+        )

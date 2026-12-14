@@ -150,7 +150,8 @@ def reduce_attics(
         if zone.get("physical_zone_kind") != "attic":
             continue
         if zone["conditioned"]:
-            raise ValueError("Cold attic unexpectedly belongs to conditioned space")
+            # A conditioned attic on another part is heated space, not a buffer.
+            continue
         local_faces = [face for face in surfaces if face["zone"] == name]
         if any(
             face["boundary"] == "Surface"

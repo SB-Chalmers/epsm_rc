@@ -35,8 +35,12 @@ def test_rc_engine_satisfies_the_core_interface_with_default_settings():
     assert rc.name == "epsm_rc"
     assert rc.settings == RCSettings(**DEFAULT_SETTINGS)
     assert "ground policy: conductance_multiplier" in rc.assumptions
-    assert RCEngine(settings=dict(DEFAULT_SETTINGS, thermal_model="iso13790_5r1c")).settings \
-        .thermal_model.value == "iso13790_5r1c"
+    assert (
+        RCEngine(
+            settings=dict(DEFAULT_SETTINGS, thermal_model="iso13790_5r1c")
+        ).settings.thermal_model.value
+        == "iso13790_5r1c"
+    )
 
 
 def test_core_finds_rc_through_its_entry_point():
@@ -64,8 +68,9 @@ def test_run_matches_simulate_building_and_refuses_unready_buildings():
     weather = Weather.from_epw(WEATHER)
     result = rc.run(building, weather=weather)
     direct = simulate_building(building, weather=weather, settings=rc.settings)
-    np.testing.assert_array_equal(result.hourly["space_heating_demand_kwh"],
-                                  direct.hourly["space_heating_demand_kwh"])
+    np.testing.assert_array_equal(
+        result.hourly["space_heating_demand_kwh"], direct.hourly["space_heating_demand_kwh"]
+    )
     assert result.run_id == direct.run_id
     with pytest.raises(ValueError):
         rc.run(Building.empty(), weather=weather)

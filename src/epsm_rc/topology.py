@@ -100,6 +100,8 @@ def _groups(resolved):
         zone = resolved.zones[name]
         kind = zone.get("physical_zone_kind")
         if zone["conditioned"]:
+            # A conditioned attic is a heated room: part of the main space.
+            kind = "main" if kind == "attic" else kind
             key = (kind, True, _signature(zone))
         elif kind == "main":
             key = ("unconditioned", False, json.dumps(list(zone["part_ids"])))

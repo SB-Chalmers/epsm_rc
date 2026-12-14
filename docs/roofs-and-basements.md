@@ -103,6 +103,17 @@ preparation are the same as for 5R1C below; only the thermal coupling differs.
   `interzone_heat_to_main_w` and `interzone_heat_to_basement_w` report the heat
   conducted through the middle of the separating floor.
 
+## Conditioned attics
+
+A heated attic room (`RoofSpec(topology="conditioned_attic")`) is part of the
+main heated space in both thermal models. Core's roof and gable walls are its
+envelope, and its floor area and volume are in Core's conditioned totals.
+There is no attic air node and no attic reduction. With its own `zone_uses`
+entry the attic becomes an [operating zone](operating-zones.md) (ISO 52016-1
+only). On a two-storey reference house with a 35° gable roof in Gothenburg, RC
+gives 0.90 of EnergyPlus annual heating; the same house with a flat roof gives
+0.89.
+
 ## Unconditioned basements
 
 A basement with `basement_conditioned=False` (Core's default) is a
