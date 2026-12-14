@@ -5,6 +5,16 @@
 attic with no outdoor air. RC now does the same and records in
 `attic_reduction` that no exchange was declared. (#156)
 
+**RC's tests check readiness parity with EnergyPlus.** A new test runs Core's
+`epsm_core.parity.readiness_gaps` against `RCEngine`, so a building EnergyPlus
+accepts and RC refuses fails RC CI unless Core documents the case. (#157)
+
+**RC is a Core engine.** `epsm_core.engine("rc")` returns `epsm_rc.engine.RCEngine`,
+registered under the `epsm_core.engines` entry point. It has `check()`, `run()` and
+`assumptions`, like Core's EnergyPlus engine, and works without options using
+`DEFAULT_SETTINGS` (sensible-only airflow with unlimited supply, ground conductance
+multiplier). `simulate_building` and `preflight` are unchanged. (#153)
+
 **Buildings with measured windows now run.** Core's measured window polygons
 (`FacadeSpec.measured_windows`) were refused. RC takes glazed areas from
 Core's element inventory and shading panes from Core's resolved openings, both
