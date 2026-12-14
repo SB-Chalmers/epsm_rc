@@ -1,10 +1,9 @@
 name: Native wheels
 
+# Release tags and manual runs only: pull requests already build and test a
+# Linux wheel in Development checks, and macOS minutes are billed at ten times
+# Linux. Dispatch this workflow by hand before tagging when native code changed.
 on:
-  pull_request:
-    branches: [dev, main]
-    # Prose-only changes cannot affect native builds or wheel contents.
-    paths-ignore: ['**.md', 'docs/**', 'LICENSE']
   push:
     tags: ['v*']
   workflow_dispatch:
@@ -13,8 +12,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: native-wheels-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: native-wheels-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   wheels:
@@ -24,18 +23,14 @@ jobs:
     strategy:
       fail-fast: false
       # One abi3 wheel per platform installs on CPython 3.10 and newer, so each
-      # OS builds once and the wheel is tested on several interpreters. PRs build
-      # Linux, macOS arm64 and Windows and test the oldest and newest Python on
-      # Linux and the newest elsewhere. Billed macOS minutes cost ten times
-      # Linux, so Intel macOS and the middle Python versions run only for manual
-      # and tagged builds.
+      # OS builds once and the wheel is tested on every supported interpreter.
       matrix:
-        os: ${{ github.event_name == 'pull_request' && fromJSON('["ubuntu-24.04", "macos-15", "windows-2022"]') || fromJSON('["ubuntu-24.04", "macos-15", "macos-15-intel", "windows-2022"]') }}
+        os: [ubuntu-24.04, macos-15, macos-15-intel, windows-2022]
     defaults:
       run:
         shell: bash
     env:
-      TEST_PYTHONS: ${{ github.event_name != 'pull_request' && '3.10 3.11 3.12 3.13 3.14' || (startsWith(matrix.os, 'ubuntu') && '3.10 3.14' || '3.14') }}
+      TEST_PYTHONS: '3.10 3.11 3.12 3.13 3.14'
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-python@v5
