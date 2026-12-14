@@ -1,5 +1,11 @@
 # Unreleased
 
+**RC is a Core engine.** `epsm_core.engine("rc")` returns `epsm_rc.engine.RCEngine`,
+registered under the `epsm_core.engines` entry point. It has `check()`, `run()` and
+`assumptions`, like Core's EnergyPlus engine, and works without options using
+`DEFAULT_SETTINGS` (sensible-only airflow with unlimited supply, ground conductance
+multiplier). `simulate_building` and `preflight` are unchanged. (#153)
+
 **Buildings with measured windows now run.** Core's measured window polygons
 (`FacadeSpec.measured_windows`) were refused. RC takes glazed areas from
 Core's element inventory and shading panes from Core's resolved openings, both

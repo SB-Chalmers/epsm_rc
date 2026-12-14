@@ -48,6 +48,9 @@ dependencies = [
 Repository = "https://github.com/SB-Chalmers/epsm_rc"
 Issues = "https://github.com/SB-Chalmers/epsm_rc/issues"
 
+[project.entry-points."epsm_core.engines"]
+epsm_rc = "epsm_rc.engine:RCEngine"
+
 [project.optional-dependencies]
 platform = ["epsm_core>=0.9.0", "epsm_data>=0.7.0", "smhi2epw>=1.4.0"]
 heatpump = [
