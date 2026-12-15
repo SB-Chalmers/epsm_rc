@@ -57,6 +57,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import threading
 import warnings
 from dataclasses import asdict, dataclass, replace
 from datetime import timedelta, timezone
@@ -886,6 +887,21 @@ def _implementation_identity() -> dict:
     return implementation_identity()
 
 
+WEATHER_NAMESPACES = frozenset(
+    {"weather_calendar", "weather_data", "solar_geometry", "plane_irradiance"}
+)
+"""Preparation that depends only on the weather file, calendar, location and settings."""
+
+_DEFAULT_WEATHER_CACHE = PreparationCache(max_entries=64)
+_DEFAULT_WEATHER_LOCK = threading.Lock()
+
+
+def clear_default_weather_cache() -> None:
+    """Drop the weather preparation that runs without a ``PreparationCache`` share."""
+    with _DEFAULT_WEATHER_LOCK:
+        _DEFAULT_WEATHER_CACHE.clear()
+
+
 @dataclass
 class _BuildingPreparation:
     """Owned inputs shared by all domains of one captured building."""
@@ -905,7 +921,16 @@ class _BuildingPreparation:
     def prepared(self, namespace, inputs, compute, *, readonly=False):
         key = (namespace, json.dumps(inputs, sort_keys=True, allow_nan=False), readonly)
         if key not in self.values:
-            if self.cache is None:
+            if self.cache is None and namespace in WEATHER_NAMESPACES:
+                # Without a caller cache, share weather-only preparation across runs in
+                # this process. Keys hold the weather checksum, calendar, climate,
+                # settings and implementation, and values are read-only, so a run
+                # never sees another file's or setting's preparation.
+                with _DEFAULT_WEATHER_LOCK:
+                    value = _DEFAULT_WEATHER_CACHE._get_or_compute_readonly(
+                        namespace, inputs, compute
+                    )
+            elif self.cache is None:
                 value = compute()
             elif readonly:
                 value = self.cache._get_or_compute_readonly(namespace, inputs, compute)

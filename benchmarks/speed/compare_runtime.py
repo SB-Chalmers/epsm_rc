@@ -76,7 +76,8 @@ def _catalogue():
 
 def buildings():
     """Yield (set, identifier, building factory) for every benchmark building."""
-    from epsm_core import Building, Footprint, GeometrySpec, Weather
+    from epsm_core import Building, Footprint, Weather
+    from epsm_core.specs import GeometrySpec
 
     for city, width, depth, storeys in REFERENCE_HOUSES:
         weather = Weather.from_epw(files("epsm_rc") / f"data/epw/{city}.epw")

@@ -31,6 +31,15 @@ with a suggested next step.
 
 ## Other changes
 
+**Runs without a `PreparationCache` reuse parsed weather.** The weather-only
+preparation (calendar check, parsed weather, solar geometry, plane irradiance)
+is shared through a small read-only cache for the process. It is keyed by the
+weather checksum, calendar, climate and settings, as an explicit cache is. A
+loop over buildings on one weather file no longer parses the EPW on every run:
+a reference house goes from 0.57 s to 0.16 s per run, and a catalogue stand-in
+from 0.90 s to 0.45 s. `epsm_rc.platform.clear_default_weather_cache()` empties
+the cache (#193).
+
 **ISO 13370 ground loss now lags outdoor air by the standard's slab phase
 difference, and the slab edge joins the ISO terms, so heating-season ground
 loss falls.** The soil's storage

@@ -17,6 +17,23 @@ from datetime import datetime, timedelta
 import pytest
 
 
+@pytest.fixture(autouse=True)
+def _fresh_default_weather_cache():
+    """Start each test without weather preparation shared from an earlier test.
+
+    Several tests replace a weather or irradiance step to observe or stub it; a
+    value cached by another test would hide that step from them.
+    """
+    try:
+        from epsm_rc.platform import clear_default_weather_cache
+    except ImportError:  # platform extras not installed
+        yield
+        return
+    clear_default_weather_cache()
+    yield
+    clear_default_weather_cache()
+
+
 @pytest.fixture
 def reference_building():
     from epsm_core import Building
