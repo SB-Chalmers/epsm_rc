@@ -18,8 +18,9 @@ truth.
 | Free-floating temperature | Median hourly RMSE 0.84 K, r 0.997 | Stress cases |
 | Annual heating, real Swedish stock | **0.85 × E+ for single-family houses, 0.94 × for multifamily**, lowest in the Advanced state (0.75 and 0.87) | Two catalogue cohorts, before the slab-edge ground (not yet rerun) with multi-part geometry, cold attics, ISO 13370 ground against Kiva |
 | Annual heating, catalogue stand-in cohorts, current default | **Single-family 1.00 × E+, multifamily 0.98 ×**; Advanced 0.99 × and 0.89 × | 144 buildings assembled through the record policy for the same two cohorts and states |
-| Ranking buildings and settings | Spearman 0.95–1.00 per input response | Same two cohorts |
-| Response size | Setpoint and gains close in % terms; added ventilation with high-efficiency recovery about 1.2 × E+ in absolute terms (Advanced) | Same two cohorts |
+| Annual delivered energy, EPSM sample buildings | Baselines within 1 % of E+; renovated states 0 to −6.6 % (most after envelope insulation on the 1950s block); packages rank the same | One 1970s house and two multifamily blocks, three packages: EPSM's quickstart (`scripts/run_examples.py --quickstart` in epsm), 15 December 2026 |
+| Ranking buildings and settings | Spearman 0.95–1.00 per input response | The two real-stock catalogue cohorts |
+| Response size | Setpoint and gains close in % terms; added ventilation with high-efficiency recovery about 1.2 × E+ in absolute terms (Advanced) | The two real-stock catalogue cohorts |
 
 **In short:** on clean, simple geometry RC agrees with EnergyPlus within a few
 per cent on annual heating and cooling. On real catalogue buildings it ranks
