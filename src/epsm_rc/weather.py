@@ -102,7 +102,7 @@ class EPWData:
     Construct a synthetic constant climate without Core or file access.
 
     >>> import numpy as np
-    >>> from epsm_rc import EPWData
+    >>> from epsm_rc.weather import EPWData
     >>> zeros = np.zeros(8760)
     >>> weather = EPWData("synthetic", 57, 12, 20, 1, zeros, zeros, zeros, zeros)
     >>> weather.annual_mean_temp

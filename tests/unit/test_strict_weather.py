@@ -17,7 +17,9 @@ from datetime import date
 import numpy as np
 import pytest
 
-from epsm_rc import Building5R1C, ParametricBuilding, SolarGainsCalculator
+from epsm_rc import Building5R1C
+from epsm_rc.parametric import ParametricBuilding
+from epsm_rc.solar import SolarGainsCalculator
 from epsm_rc.weather import (
     DEFAULT_EPW,
     get_irradiance,

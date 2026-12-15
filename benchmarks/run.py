@@ -35,7 +35,8 @@ from pathlib import Path
 import numpy as np
 from epsm_core import Building, Weather
 
-from epsm_rc import RCSettings, SolarGainsCalculator, simulate_building
+from epsm_rc import RCSettings, simulate_building
+from epsm_rc.solar import SolarGainsCalculator
 
 # Rust's analytical sensitivities need not reproduce Python's trial arithmetic
 # bit for bit. Keep an absolute floor for zero/near-zero demand channels.

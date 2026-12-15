@@ -17,7 +17,8 @@ from importlib.resources import files
 import numpy as np
 import pytest
 
-from epsm_rc import Building5R1C, estimate_ground_temps_from_air
+from epsm_rc import Building5R1C
+from epsm_rc.iso13790 import estimate_ground_temps_from_air
 
 
 def standalone(native, **parameters):

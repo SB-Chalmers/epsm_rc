@@ -72,6 +72,13 @@ class EngineComparison:
     energyplus_model_path: str
     manifest_path: str
 
+    def __repr__(self):
+        return (
+            f"EngineComparison(building={self.building_snapshot_sha256[:12]!r}, "
+            f"rc_run={str(self.rc_result.run_id)[:16]!r}; try .rc_result.table(), "
+            "then run EnergyPlus on .energyplus_model_path)"
+        )
+
 
 def prepare_engine_comparison(
     building: Building,

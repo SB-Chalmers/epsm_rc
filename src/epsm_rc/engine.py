@@ -84,7 +84,12 @@ class RCEngine:
         self.preparation_cache = preparation_cache
 
     def __repr__(self):
-        return f"RCEngine(settings={self.settings!r})"
+        settings = self.settings
+        return (
+            f"RCEngine(model={settings.thermal_model.value!r}, "
+            f"ground={settings.ground_policy.value!r}, "
+            f"airflow={settings.airflow_policy.value!r}; try .check(building), then .run())"
+        )
 
     @property
     def assumptions(self):

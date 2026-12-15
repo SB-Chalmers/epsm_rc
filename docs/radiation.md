@@ -35,7 +35,7 @@ below. Reveal, fin and balcony shading remain unsupported.
 ## Reproducibility and migration
 
 Two settings select the solar treatment. Their options are the enums
-`epsm_rc.SolarTime` and `epsm_rc.WindowOptics`; plain strings are accepted.
+`epsm_rc.options.SolarTime` and `epsm_rc.options.WindowOptics`; plain strings are accepted.
 
 - `solar_time="midpoint"` (default) evaluates the sun position at interval start
   plus 30 minutes, retaining the original hour-start result labels.

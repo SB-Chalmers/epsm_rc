@@ -87,7 +87,9 @@ class NoCore(importlib.abc.MetaPathFinder):
         if fullname in {'epsm_core', 'epsm_data'} or fullname.startswith(('epsm_core.', 'epsm_data.')):
             raise ImportError('Core intentionally unavailable')
 sys.meta_path.insert(0, NoCore())
-from epsm_rc import Building5R1C, ParametricBuilding, BuildingTABULA
+from epsm_rc import Building5R1C
+from epsm_rc.parametric import ParametricBuilding
+from epsm_rc.tabula import BuildingTABULA
 assert Building5R1C(floor_area_m2=100).floor_area_m2 == 100
 assert ParametricBuilding().epw_path is None
 assert BuildingTABULA().floor_area_m2 > 0
@@ -151,3 +153,33 @@ def test_heating_representation_is_bounded_and_identifies_demand_source():
         model = model_class(building_model=Building5R1C(floor_area_m2=100))
         assert len(repr(model)) <= 160
         assert model.summary()["thermal_model"] == "Building5R1C"
+
+
+def test_top_level_is_the_short_agreed_list():
+    import epsm_rc
+
+    assert sorted(epsm_rc.__all__) == sorted(
+        [
+            "RCEngine",
+            "RCSettings",
+            "simulate_building",
+            "preflight",
+            "output_capabilities",
+            "PreparationCache",
+            "Building5R1C",
+            "EngineComparison",
+            "prepare_engine_comparison",
+        ]
+    )
+    for moved in ("ThermalModel", "load_epw", "BuildingTABULA", "Construction"):
+        assert not hasattr(epsm_rc, moved)
+
+
+def test_engine_printout_is_short_and_suggests_a_next_step():
+    pytest = __import__("pytest")
+    pytest.importorskip("epsm_core")
+    from epsm_rc import RCEngine
+
+    text = repr(RCEngine())
+    assert len(text) <= 160 and "\n" not in text
+    assert ".check(building)" in text and "iso13370" in text

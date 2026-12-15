@@ -333,7 +333,7 @@ class BuildingTABULA:
 
     Examples
     --------
-    >>> from epsm_rc import BuildingTABULA, ClimateData
+    >>> from epsm_rc.tabula import BuildingTABULA, ClimateData
     >>> building = BuildingTABULA(
     ...     floor_area_m2=125,
     ...     u_wall=0.60, u_roof=0.40, u_floor=0.40, u_window=2.80,
@@ -480,7 +480,7 @@ class BuildingTABULA:
 
         Examples
         --------
-        >>> from epsm_rc import BuildingTABULA
+        >>> from epsm_rc.tabula import BuildingTABULA
         >>> BuildingTABULA(floor_area_m2=100).summary()["floor_area_m2"]
         100
         """

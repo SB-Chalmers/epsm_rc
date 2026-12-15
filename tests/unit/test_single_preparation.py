@@ -19,8 +19,9 @@ import numpy as np
 import pytest
 from epsm_core import Building, Footprint, GeometrySpec, Weather
 
-from epsm_rc import RCSettings, load_epw, simulate_building
+from epsm_rc import RCSettings, simulate_building
 from epsm_rc import weather as rc_weather
+from epsm_rc.weather import load_epw
 
 
 @pytest.mark.parametrize("basement", [False, True])
