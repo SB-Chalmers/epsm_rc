@@ -261,3 +261,20 @@ def test_external_lag_delays_the_outdoor_term_and_keeps_the_annual_loss():
 def test_invalid_external_lag_rejected(lag):
     with pytest.raises(ValueError, match="external_lag_months"):
         monthly_ground_heat_flows(coefficients(), (5,) * 12, (20,) * 12, external_lag_months=lag)
+
+
+def test_slab_phase_difference_follows_the_iso_expression():
+    from math import log
+
+    from epsm_rc.ground import external_phase_lag_months
+
+    bare = coefficients()
+    insulated = coefficients(floor_resistance_m2k_w=5.0)
+    for model in (bare, insulated):
+        expected = 1.5 - 0.42 * log(
+            model.penetration_depth_m / (model.equivalent_floor_thickness_m + 1.0)
+        )
+        assert external_phase_lag_months(model) == pytest.approx(expected)
+    # An uninsulated slab lags about a month; insulation slows its response.
+    assert 0.8 < external_phase_lag_months(bare) < 1.5
+    assert external_phase_lag_months(insulated) > external_phase_lag_months(bare)

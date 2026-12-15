@@ -76,12 +76,21 @@ Phase lag
 The soil stores heat, so the ground loss lags outdoor air. EnergyPlus Kiva's
 monthly floor loss on catalogue slabs peaks in March, one to two months after
 the coldest month, and stays high into early summer. RC delays the external
-periodic term by one month (``epsm_rc.platform.GROUND_EXTERNAL_LAG_MONTHS``;
-``external_lag_months`` in ``epsm_rc.ground.monthly_ground_heat_flows``). The
-annual loss does not change; heating-season loss falls. For a single-family
-stand-in in the Advanced state, RC's October–April floor and edge loss moves
-from 1684 kWh to about 1590 kWh, against Kiva's 1496 kWh (#180). The internal
-term has no lag; with a constant setpoint it carries nothing.
+periodic term of a slab on ground by the ISO 13370 phase difference
+
+.. math::
+
+   \beta = 1.5 - 0.42 \ln \frac{\delta}{d_t + 1} \quad \text{months},
+
+from the periodic penetration depth :math:`\delta` and the equivalent floor
+thickness :math:`d_t` (``epsm_rc.ground.external_phase_lag_months``; applied
+through ``external_lag_months`` in ``monthly_ground_heat_flows``). It is about
+one month for an uninsulated slab and about two for the insulated catalogue
+slabs. It is not fitted to EnergyPlus. The annual loss does not change;
+heating-season loss falls. Basements keep the unlagged forcing. The internal
+term has no lag; with a constant setpoint it carries nothing. The expression
+was taken from secondary descriptions of the standard's monthly method and is
+still to be checked against the ISO 13370 text (#180).
 
 The section is steady and two-dimensional. It has no solar gain on the ground
 and no corner effect. Basements get no edge term; their walls are in the ISO
@@ -100,15 +109,15 @@ buildings, RC ISO 52016-1 with this ground policy:
    * - Gothenburg, 10 m × 8 m, 1 storey
      - 0.85
      - 1.08
-     - 1.01
+     - 0.98
    * - 2 storeys
      - 0.91
      - 1.05
-     - 1.01
+     - 0.99
    * - 3 storeys
      - 0.94
      - 1.05
-     - 1.01
+     - 0.99
    * - 6 storeys
      - 0.98
      - 1.04
@@ -116,19 +125,19 @@ buildings, RC ISO 52016-1 with this ground policy:
    * - Gothenburg, 20 m × 16 m, 1 storey
      - 0.87
      - 1.02
-     - 0.98
+     - 0.96
    * - Gothenburg, 6 m × 6 m, 2 storeys
      - 0.91
      - 1.08
-     - 1.03
+     - 1.00
    * - Gothenburg, 40 m × 12 m, 3 storeys
      - 0.93
      - 1.00
-     - 0.97
+     - 0.96
    * - Kiruna, 10 m × 8 m, 1 storey
      - 0.89
      - 1.09
-     - 1.04
+     - 1.03
    * - Kiruna, 10 m × 8 m, 3 storeys
      - 0.98
      - 1.07
@@ -136,14 +145,14 @@ buildings, RC ISO 52016-1 with this ground policy:
    * - Malmö, 10 m × 8 m, 2 storeys
      - 0.93
      - 1.08
-     - 1.04
+     - 1.02
    * - Stockholm, 20 m × 16 m, 1 storey
      - 0.90
      - 1.06
-     - 1.01
+     - 0.99
 
 The mean absolute difference falls from 8 % without the edge to 5.5 % with
-it, and to 2.4 % with the edge in the ISO terms, the one-month lag and
+it, and to 2.0 % with the edge in the ISO terms, the ISO phase lag and
 the same-hour heat-recovery rule (#176, #180; RC and EnergyPlus 24.2 rerun 15 December 2026). The paragraph
 below describes the "with edge" column. RC is now a few per
 cent above EnergyPlus where it was below, and the two tallest cases are

@@ -1,8 +1,8 @@
 {
   "single_family_2006_2021/all": {
     "rc_default": {
-      "total": 1.0331928857164923,
-      "median": 1.033826363986659,
+      "total": 0.9987074099285904,
+      "median": 0.9947688545737599,
       "cases": 48,
       "within_20_percent": 48
     },
@@ -14,8 +14,8 @@
   },
   "single_family_2006_2021/existing": {
     "rc_default": {
-      "total": 1.034350955501456,
-      "median": 1.0342282125453144,
+      "total": 1.0020035928931519,
+      "median": 0.9976093500919371,
       "cases": 16,
       "within_20_percent": 16
     },
@@ -27,8 +27,8 @@
   },
   "single_family_2006_2021/standard": {
     "rc_default": {
-      "total": 1.029762005151576,
-      "median": 1.0306905221113545,
+      "total": 1.002663510787191,
+      "median": 1.0018183431422174,
       "cases": 16,
       "within_20_percent": 16
     },
@@ -40,8 +40,8 @@
   },
   "single_family_2006_2021/advanced": {
     "rc_default": {
-      "total": 1.038118280460632,
-      "median": 1.0392815144576493,
+      "total": 0.9855012606119723,
+      "median": 0.9847469623689306,
       "cases": 16,
       "within_20_percent": 16
     },
@@ -53,8 +53,8 @@
   },
   "multi_family_1986_1995/all": {
     "rc_default": {
-      "total": 0.9920112742913768,
-      "median": 0.9801891549455296,
+      "total": 0.9836960442677817,
+      "median": 0.9734936633162954,
       "cases": 96,
       "within_20_percent": 96
     },
@@ -66,8 +66,8 @@
   },
   "multi_family_1986_1995/existing": {
     "rc_default": {
-      "total": 1.0116943582271494,
-      "median": 1.011049528007136,
+      "total": 1.0063259019353932,
+      "median": 1.0059209369194686,
       "cases": 32,
       "within_20_percent": 32
     },
@@ -79,8 +79,8 @@
   },
   "multi_family_1986_1995/standard": {
     "rc_default": {
-      "total": 0.9806215505851904,
-      "median": 0.9801891549455296,
+      "total": 0.9738509147630737,
+      "median": 0.9734936633162954,
       "cases": 32,
       "within_20_percent": 32
     },
@@ -92,8 +92,8 @@
   },
   "multi_family_1986_1995/advanced": {
     "rc_default": {
-      "total": 0.9219333373894699,
-      "median": 0.9246821068211442,
+      "total": 0.8851337438968151,
+      "median": 0.8886165348450938,
       "cases": 32,
       "within_20_percent": 32
     },

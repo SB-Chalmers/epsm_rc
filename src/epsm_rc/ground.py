@@ -50,7 +50,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import exp, fsum, isfinite, log1p, pi, sqrt
+from math import exp, fsum, isfinite, log, log1p, pi, sqrt
 
 
 @dataclass(frozen=True)
@@ -269,6 +269,20 @@ def _months(name: str, values: Sequence[float]) -> tuple[float, ...]:
     if len(result) != 12 or not all(isfinite(value) for value in result):
         raise ValueError(f"{name} must contain 12 finite numbers")
     return result
+
+
+def external_phase_lag_months(coefficients: GroundCoefficients) -> float:
+    """Return the lag (months) of the external periodic ground term behind outdoor air.
+
+    ISO 13370 phase difference for a slab on ground,
+    ``beta = 1.5 - 0.42 ln(delta / (d_t + 1))``, from the periodic penetration
+    depth ``delta`` and the equivalent floor thickness ``d_t`` (both in m).
+    About one month for an uninsulated slab; more for an insulated one, whose
+    loss is slower to follow outdoor air. Not below zero.
+    """
+    delta = coefficients.penetration_depth_m
+    thickness = coefficients.equivalent_floor_thickness_m
+    return max(0.0, 1.5 - 0.42 * log(delta / (thickness + 1.0)))
 
 
 def monthly_ground_heat_flows(

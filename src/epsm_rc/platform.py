@@ -753,7 +753,7 @@ def _iso13370_reduction(
     prescribed soil boundary. Existing prescribed boundaries take precedence in
     ``_ground_reduction`` and retain their original raw assembly conductance.
     """
-    from .ground import monthly_ground_temperatures
+    from .ground import external_phase_lag_months, monthly_ground_temperatures
     from .ground_inputs import resolve_ground_inputs
 
     if building is None or spec is None or resolved is None:
@@ -768,7 +768,7 @@ def _iso13370_reduction(
         thermal_bridge_method="Core equivalent material resistance before ground calculation",
         forcing_limitations=[
             "Monthly annual-periodic approximation; not a detailed hourly soil solver",
-            "External periodic term lagged one month; internal phase offset omitted",
+            "External periodic term lagged by the ISO 13370 slab phase difference; internal phase offset omitted",
             "Monthly indoor reference is the supplied heating-setpoint average",
             "Within-month indoor changes and free-floating temperatures retain 5R1C coupling",
             "Slab-edge loss joins the ISO 13370 terms and the same monthly ground environment",
@@ -828,32 +828,25 @@ def _iso13370_reduction(
         # from its heat balance against the heated space above, is the reference.
         indoor_monthly = reference(coefficients, outdoor_monthly, indoor_monthly, weights, months)
         report["monthly_indoor_reference_basis"] = "unheated_basement_heat_balance"
+    # Basements keep the unlagged forcing; the ISO slab phase applies to slabs.
+    lag = 0.0 if coefficients.basement_depth_m else external_phase_lag_months(coefficients)
     ground = tuple(
         monthly_ground_temperatures(
             forcing_coefficients,
             outdoor_monthly,
             indoor_monthly,
             month_weights=weights,
-            external_lag_months=GROUND_EXTERNAL_LAG_MONTHS,
+            external_lag_months=lag,
         )
     )
     report.update(
-        external_lag_months=GROUND_EXTERNAL_LAG_MONTHS,
+        external_lag_months=lag,
         monthly_temperatures_c=ground,
         monthly_outdoor_reference_c=outdoor_monthly,
         monthly_indoor_reference_c=indoor_monthly,
         month_weights_hours=weights,
     )
     return ground, 1.0, report
-
-
-GROUND_EXTERNAL_LAG_MONTHS = 1.0
-"""Lag (months) of the ISO 13370 external periodic ground term behind outdoor air.
-
-One month matches the monthly floor loss EnergyPlus Kiva gives for catalogue
-single-family and multifamily slabs, which peaks one to two months after the
-coldest outdoor month (#180).
-"""
 
 
 SELF_SHADING_METHODS = (
