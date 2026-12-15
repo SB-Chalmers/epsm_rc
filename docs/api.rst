@@ -37,7 +37,7 @@ unlimited supply, ground conductance multiplier) and lists them in
        result = rc.run(building, weather="weather.epw")
 
 .. autoclass:: epsm_rc.engine.RCEngine
-   :members: check, run, assumptions
+   :members: check, run
 
 Outputs
 -------
