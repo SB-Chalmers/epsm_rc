@@ -176,7 +176,8 @@ def test_trial_shortcut_does_not_change_standalone_or_window_opening(
 def test_batch_retains_exact_results_after_building_and_result_edits(reference_building, policy):
     from importlib.resources import files
 
-    from epsm_core import ScheduleSpec, Weather
+    from epsm_core import Weather
+    from epsm_core.specs import ScheduleSpec
 
     from epsm_rc import RCSettings, simulate_building
 

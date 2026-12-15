@@ -101,7 +101,7 @@ def window_areas(building, weather, settings):
 
 def run_case(task):
     climate, (archetype, state), form, orientation, shape, directory, energyplus = task
-    from epsm import Weather
+    from epsm_core import Weather
     from epsm_core.settings import CompilerSettings, HourlyOutputRequest
 
     from epsm_rc import simulate_building

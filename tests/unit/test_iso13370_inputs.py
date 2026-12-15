@@ -31,8 +31,9 @@ def settings(**changes):
 
 
 def capture(synthetic_weather, *, basement=0, conditioned=True, rotation=0, building=None):
-    from epsm_core import Building, Footprint, GeometrySpec, UnconditionedExchangeSpec, Weather
+    from epsm_core import Building, Footprint, Weather
     from epsm_core.resolved import resolve_snapshot_inputs
+    from epsm_core.specs import GeometrySpec, UnconditionedExchangeSpec
 
     if building is None:
         geometry = GeometrySpec.from_footprint(
@@ -179,7 +180,8 @@ def test_unconditioned_basement_and_second_soil_boundary_are_rejected(synthetic_
 
 def multipart_house(synthetic_weather, footprints, *, basement=0):
     """Reference house whose ground floor is the given footprints, in local metres."""
-    from epsm_core import BuildingPart, Footprint
+    from epsm_core import Footprint
+    from epsm_core.specs import BuildingPart
 
     building, _, _ = capture(synthetic_weather, basement=basement)
     first = building.geometry.parts[0]

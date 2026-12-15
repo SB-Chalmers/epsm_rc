@@ -53,7 +53,7 @@ def output_capabilities(building=None, *, settings=None):
         ``simulate_building``; the standalone weather API has its own ordinary-
         year restriction and is never selected by this discovery call.
     """
-    from epsm_core import delivery_output_capabilities
+    from epsm_core.outputs import delivery_output_capabilities
 
     from .platform import RCSettings
 

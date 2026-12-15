@@ -49,14 +49,8 @@ def test_public_cold_attic_uses_finite_buffer_and_retains_explicit_exchange(
 ):
     if shape == "hip":
         pytest.importorskip("py_straight_skeleton", reason="hip roofs need epsm_core[geometry]")
-    from epsm_core import (
-        Building,
-        Footprint,
-        GeometrySpec,
-        RoofSpec,
-        UnconditionedExchangeSpec,
-        Weather,
-    )
+    from epsm_core import Building, Footprint, Weather
+    from epsm_core.specs import GeometrySpec, RoofSpec, UnconditionedExchangeSpec
 
     from epsm_rc import RCSettings, simulate_building
 
@@ -98,7 +92,8 @@ def test_public_cold_attic_uses_finite_buffer_and_retains_explicit_exchange(
 
 
 def test_cold_attic_cannot_bypass_policy_and_takes_no_exchange_when_undeclared(synthetic_weather):
-    from epsm_core import Building, RoofSpec, UnconditionedExchangeSpec, Weather
+    from epsm_core import Building, Weather
+    from epsm_core.specs import RoofSpec, UnconditionedExchangeSpec
 
     from epsm_rc import RCSettings, simulate_building
 
@@ -136,7 +131,8 @@ def test_cold_attic_cannot_bypass_policy_and_takes_no_exchange_when_undeclared(s
 
 
 def test_cold_attic_zone_runs_without_declared_exchange(synthetic_weather):
-    from epsm_core import Building, RoofSpec, UnconditionedExchangeSpec, Weather
+    from epsm_core import Building, Weather
+    from epsm_core.specs import RoofSpec, UnconditionedExchangeSpec
 
     from epsm_rc import RCSettings, preflight, simulate_building
 
@@ -162,15 +158,8 @@ def test_cold_attic_zone_runs_without_declared_exchange(synthetic_weather):
 def test_vertical_attic_interface_to_taller_main_space_remains_explicitly_unsupported(
     synthetic_weather,
 ):
-    from epsm_core import (
-        Building,
-        BuildingPart,
-        Footprint,
-        GeometrySpec,
-        RoofSpec,
-        UnconditionedExchangeSpec,
-        Weather,
-    )
+    from epsm_core import Building, Footprint, Weather
+    from epsm_core.specs import BuildingPart, GeometrySpec, RoofSpec, UnconditionedExchangeSpec
 
     from epsm_rc import RCSettings, simulate_building
 
@@ -211,14 +200,12 @@ def test_vertical_attic_interface_to_taller_main_space_remains_explicitly_unsupp
 
 def test_internal_attic_wall_storage_is_omitted_when_attics_share_one_zone(synthetic_weather):
     import numpy as np
-    from epsm_core import (
-        Building,
+    from epsm_core import Building, Footprint, Weather
+    from epsm_core.specs import (
         BuildingPart,
-        Footprint,
         GeometrySpec,
         RoofSpec,
         UnconditionedExchangeSpec,
-        Weather,
         ZoningSpec,
     )
 

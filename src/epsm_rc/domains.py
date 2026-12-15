@@ -46,7 +46,7 @@ from ._results import add_delivery
 
 def select_domains(building, resolved, settings):
     """Select exactly main and basement, retaining all declared controls and areas."""
-    from epsm_core import AirflowSpec, UseSpec
+    from epsm_core.specs import AirflowSpec, UseSpec
 
     grouped = {"main": [], "basement": []}
     for zone in resolved.zones.values():

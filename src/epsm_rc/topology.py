@@ -146,7 +146,7 @@ def select_topology(building, spec, resolved, settings):
     ----------
     building : epsm_core.Building
         Physical elements and constructions.
-    spec : epsm_core.BuildingSpec
+    spec : epsm_core.specs.BuildingSpec
         Resolved inputs of the same building.
     resolved : epsm_core.resolved.ResolvedBuildingInput
         Core's zones, surfaces, openings and internal mass.
@@ -164,7 +164,7 @@ def select_topology(building, spec, resolved, settings):
     ValueError
         The building needs several operating zones and the thermal model is 5R1C.
     """
-    from epsm_core import AirflowSpec, UseSpec
+    from epsm_core.specs import AirflowSpec, UseSpec
 
     if is_simple(resolved):
         return None

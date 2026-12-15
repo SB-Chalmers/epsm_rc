@@ -61,7 +61,7 @@ Seasonal and geometry conveniences
 
 TABULA is a separate seasonal method with its own explicit assumptions; it is not
 an hourly Core Building adapter. Geometry and GIS footprints come from Core
-(``epsm_core.GeometrySpec`` and ``epsm_core.gis``).
+(``epsm_core.specs.GeometrySpec`` and ``epsm_core.gis``).
 
 .. autoclass:: epsm_rc.tabula.BuildingTABULA
    :members: calc_annual_heating_demand

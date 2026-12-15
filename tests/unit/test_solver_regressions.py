@@ -77,7 +77,7 @@ def test_platform_zero_infiltration_without_supply_matches_small_infiltration():
     for ach in (0.0, 1e-6):
         building = core.Building(preset="illustrative-reference")
         building.hvac = building.hvac.with_changes(
-            airflow=core.AirflowSpec(
+            airflow=core.specs.AirflowSpec(
                 topology="S",
                 envelope_infiltration_ach=ach,
                 mechanical_vent_l_s_m2=0.0,

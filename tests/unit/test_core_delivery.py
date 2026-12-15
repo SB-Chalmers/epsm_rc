@@ -21,17 +21,9 @@ core = pytest.importorskip("epsm_core")
 if not hasattr(core, "apply_delivery"):
     pytest.skip("needs Core with apply_delivery", allow_module_level=True)
 
-from epsm_core import (  # noqa: E402
-    Building,
-    DeliverySpec,
-    Footprint,
-    FVPSpec,
-    GeometrySpec,
-    PVSpec,
-    RenewablesSpec,
-    Weather,
-    delivery_output_capabilities,
-)
+from epsm_core import Building, Footprint, Weather  # noqa: E402
+from epsm_core.outputs import delivery_output_capabilities  # noqa: E402
+from epsm_core.specs import DeliverySpec, FVPSpec, GeometrySpec, PVSpec, RenewablesSpec  # noqa: E402
 
 from epsm_rc import RCSettings, simulate_building  # noqa: E402
 

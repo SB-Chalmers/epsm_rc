@@ -46,7 +46,7 @@ DEPTHS_M = (0.0, 0.5, 1.0)
 
 def run_case(task):
     climate, (archetype, state), form, depth, directory, energyplus = task
-    from epsm import Weather
+    from epsm_core import Weather
     from epsm_core.specs.facade import OverhangSpec
 
     case = f"{climate}-{archetype}-{form}-overhang{depth:.1f}"

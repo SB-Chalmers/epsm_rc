@@ -130,7 +130,7 @@ def test_monthly_ground_forcing_uses_actual_leap_year_hours(monkeypatch):
     from types import SimpleNamespace
 
     import pandas as pd
-    from epsm_core import ScheduleSpec
+    from epsm_core.specs import ScheduleSpec
 
     from epsm_rc import ground_inputs, platform
 
@@ -194,7 +194,8 @@ def test_ground_assumptions_do_not_reuse_stale_cached_models(reference_building,
     [("l_shape", 48.0), ("house_28235f44", 57.377)],
 )
 def test_multipart_houses_simulate_on_one_iso_slab(synthetic_weather, model, house, perimeter):
-    from epsm_core import Building, BuildingPart, Footprint, GeometrySpec, Weather
+    from epsm_core import Building, Footprint, Weather
+    from epsm_core.specs import BuildingPart, GeometrySpec
 
     from .test_iso13370_inputs import HOUSE_28235F44, MAIN, rectangle
 

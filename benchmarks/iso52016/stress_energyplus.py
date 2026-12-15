@@ -152,7 +152,7 @@ def _temperature_metrics(model, reference):
 
 def run_case(task):
     climate, (archetype, state), form, orientation, mode, directory, energyplus, reuse = task
-    from epsm import Weather
+    from epsm_core import Weather
 
     case = f"{climate}-{archetype}-{form}-{orientation:03d}-{mode}"
     weather = Weather.from_epw(weather_path(climate, energyplus), calendar_year=YEAR)

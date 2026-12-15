@@ -17,7 +17,8 @@ from importlib.resources import files
 
 import numpy as np
 import pytest
-from epsm_core import Building, Footprint, GeometrySpec, Weather
+from epsm_core import Building, Footprint, Weather
+from epsm_core.specs import GeometrySpec
 
 from epsm_rc import RCSettings, simulate_building
 from epsm_rc import weather as rc_weather

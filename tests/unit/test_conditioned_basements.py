@@ -16,7 +16,8 @@ from importlib.resources import files
 
 import numpy as np
 import pytest
-from epsm_core import Building, BuildingPart, Footprint, GeometrySpec, Weather
+from epsm_core import Building, Footprint, Weather
+from epsm_core.specs import BuildingPart, GeometrySpec
 
 from epsm_rc import RCSettings, simulate_building
 
@@ -129,7 +130,7 @@ def test_adjacent_conditioned_basements_count_shared_material_once():
 def test_distinct_basement_controls_survive_domain_preparation_and_cached_resumption(
     synthetic_weather,
 ):
-    from epsm_core import ScheduleSpec, ZoneUseSpec
+    from epsm_core.specs import ScheduleSpec, ZoneUseSpec
 
     from epsm_rc import PreparationCache
 
@@ -193,7 +194,7 @@ def test_distinct_basement_controls_survive_domain_preparation_and_cached_resump
 def test_coupled_basement_preserves_leap_day_and_zone_reference_areas(tmp_path, synthetic_weather):
     from datetime import datetime, timedelta
 
-    from epsm_core import ScheduleSpec, ZoneUseSpec
+    from epsm_core.specs import ScheduleSpec, ZoneUseSpec
 
     lines = synthetic_weather.read_text().splitlines()
     header, template = lines[:8], lines[8].split(",")

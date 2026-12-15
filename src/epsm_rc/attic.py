@@ -126,7 +126,7 @@ def reduce_attics(
         exchange = exchanges[0]
     else:
         # Core compiles an attic without a declared exchange with no outdoor air.
-        from epsm_core import UnconditionedExchangeSpec
+        from epsm_core.specs import UnconditionedExchangeSpec
 
         exchange = UnconditionedExchangeSpec(
             zone_kind="attic",

@@ -16,14 +16,8 @@ from importlib.resources import files
 
 import numpy as np
 import pytest
-from epsm_core import (
-    Building,
-    BuildingPart,
-    Footprint,
-    GeometrySpec,
-    UnconditionedExchangeSpec,
-    Weather,
-)
+from epsm_core import Building, Footprint, Weather
+from epsm_core.specs import BuildingPart, GeometrySpec, UnconditionedExchangeSpec
 
 from epsm_rc import RCSettings, output_capabilities, preflight, simulate_building
 from epsm_rc.ground import GroundCoefficients, unheated_basement_temperatures

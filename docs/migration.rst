@@ -15,7 +15,7 @@ earlier than 0.13.0, with a release note describing the replacement:
 * Removed in 0.14.0, with no aliases (see the release notes for the full list):
   ``create_swedish_villa`` and ``create_swedish_apartment`` (use epsm_data's
   ``Catalogue.load().reduced_order_inputs(archetype_id)`` with explicit geometry);
-  ``BuildingGeometry`` (use ``epsm_core.GeometrySpec.from_footprint``,
+  ``BuildingGeometry`` (use ``epsm_core.specs.GeometrySpec.from_footprint``,
   ``WindowLayoutSpec``, ``FacadeSpec`` and ``epsm_core.Building``);
   ``FootprintImporter`` (use ``epsm_core.gis``); ``parse_ground_temperatures``
   (use ``smhi2epw.read_epw_header(path).ground_temperatures``); and

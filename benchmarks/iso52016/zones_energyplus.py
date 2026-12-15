@@ -49,8 +49,8 @@ SENSIBLE = "Zone Ideal Loads Supply Air Sensible Cooling Energy"
 
 def make_building(archetype, state, topology, mode):
     from epsm import Building
-    from epsm_core import (
-        Footprint,
+    from epsm_core import Footprint
+    from epsm_core.specs import (
         GeometrySpec,
         RoofSpec,
         ScheduleSpec,
@@ -160,7 +160,7 @@ def rc_zones(result):
 
 def run_case(task):
     climate, (archetype, state), topology, mode, directory, energyplus = task
-    from epsm import Weather
+    from epsm_core import Weather
 
     case = f"{climate}-{archetype}-{topology}-{mode}"
     weather = Weather.from_epw(weather_path(climate, energyplus), calendar_year=YEAR)

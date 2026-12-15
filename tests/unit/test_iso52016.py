@@ -399,9 +399,8 @@ def test_zone_boundary_requires_an_adjacent_zone():
 
 
 def _zoned_building(basement=True, attic=True):
-    from epsm_core import (
-        Building,
-        Footprint,
+    from epsm_core import Building, Footprint
+    from epsm_core.specs import (
         GeometrySpec,
         RoofSpec,
         ScheduleSpec,

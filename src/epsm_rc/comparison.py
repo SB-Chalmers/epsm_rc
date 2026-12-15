@@ -108,7 +108,7 @@ def prepare_engine_comparison(
         EnergyPlus 24.2 executable with adjacent ``Energy+.schema.epJSON``.
         Core uses ``ENERGYPLUS_EXE`` then PATH if omitted. Initialization runs
         ``--version`` and reads the executable/schema; no annual engine run occurs.
-    compiler_settings : epsm_core.CompilerSettings or None
+    compiler_settings : epsm_core.settings.CompilerSettings or None
         Explicit compiler controls, or Core's recorded baseline defaults.
 
     Returns
@@ -139,7 +139,8 @@ def prepare_engine_comparison(
     if not isinstance(settings, RCSettings):
         raise TypeError("rc_settings must be RCSettings or a settings dictionary")
     try:
-        from epsm_core import Building, EnergyPlusCompiler, Weather
+        from epsm_core import Building, Weather
+        from epsm_core.compiler import EnergyPlusCompiler
     except ImportError as error:
         raise ImportError(
             "Install epsm_rc[platform] with coordinated Core/Data versions"

@@ -111,7 +111,7 @@ def reduce_basements(
     ----------
     building : epsm_core.Building
         Physical elements and constructions.
-    spec : epsm_core.BuildingSpec
+    spec : epsm_core.specs.BuildingSpec
         Resolved inputs of the same building.
     settings : RCSettings
         Reduction policies; the thermal model must be ISO 52016-1.
