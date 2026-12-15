@@ -1,6 +1,72 @@
 Compute efficiency
 ==================
 
+RC and EnergyPlus on the same buildings
+---------------------------------------
+
+.. figure:: assets/rc-energyplus-runtime.png
+   :alt: Seconds per building for one annual run. EnergyPlus 24.2 takes a median
+      of 3.7 s for reference houses and 7.3 s for catalogue stand-ins. RC with
+      the Python kernel takes 2.2 and 2.7 s. RC with the Rust kernel takes 0.4
+      and 0.7 s.
+
+   Seconds for one annual run per building, one building at a time on one
+   core. A dot is the median and a line runs from the fastest to the slowest
+   building.
+
+RC with its Rust kernel runs an annual simulation about ten times faster than
+EnergyPlus on the same Core building: a median of 9× on 11 reference houses and
+10× on 21 catalogue stand-ins (3–16× across buildings). Without the Rust
+extension, the pure-Python kernel takes 2–3 s per building, still faster than
+EnergyPlus but about 4× slower than Rust. Both kernels give the same annual
+heating to within 1e-10 kWh.
+
+.. list-table:: Seconds per annual run, median (range)
+   :header-rows: 1
+
+   * - Buildings
+     - n
+     - EnergyPlus 24.2
+     - RC, Rust, first call
+     - RC, Rust, repeat
+     - RC, Python
+   * - Reference houses
+     - 11
+     - 3.66 (2.84–7.07)
+     - 0.44 (0.40–0.84)
+     - 0.43 (0.40–0.46)
+     - 2.23 (2.08–2.53)
+   * - Catalogue stand-ins
+     - 21
+     - 7.32 (4.80–10.37)
+     - 0.71 (0.60–0.93)
+     - 0.73 (0.59–1.07)
+     - 2.72 (2.28–3.24)
+
+What the times include. EnergyPlus time covers writing the model, running
+EnergyPlus 24.2 (hourly Kiva ground, six zone timesteps an hour) and reading the
+results back. RC's first call includes preparing the building. The Python call
+runs after the Rust calls and may reuse their preparation, so the Python column
+measures the kernel rather than the whole route. Measured on 15 December 2026
+on a 2.3 GHz Intel Xeon cloud machine with Python 3.13 (RC dev after #180).
+The buildings are the reference houses from :doc:`ground` and every seventh
+stand-in from ``benchmarks/catalogue``.
+
+The gap is narrower than "seconds against minutes" because these buildings are
+small and simple. Speed is not the only difference: RC runs in-process, needs no
+EnergyPlus installation and writes no files, so it fits inside search and
+screening loops over many variants of a building.
+
+Rerun with::
+
+    python benchmarks/speed/compare_runtime.py --directory outputs/speed \
+        --energyplus /path/to/energyplus --figure docs/assets/rc-energyplus-runtime.png
+
+The results behind this section are in ``benchmarks/speed/results``.
+
+RC 0.8.1 optimisation
+---------------------
+
 RC 0.8.1 reduces Python dispatch and scalar-comparison overhead in prepared
 annual calculations. The physical equations, timestep, control trials and
 floating-point operation order are unchanged. The measurements below use Core

@@ -84,3 +84,10 @@ before/after pairs for each of the six fixtures and a conditioned basement kept
 end-to-end median paired timings within 0.3% of baseline. Scalar heating-demand
 calls stayed within 1%. These local measurements are evidence for the change,
 not portable timing thresholds.
+
+## RC and EnergyPlus runtime
+
+`speed/compare_runtime.py` times one annual run per building through
+EnergyPlus 24.2 and RC (Rust and Python kernels) on the reference houses and a
+sample of catalogue stand-ins. The figures and the table are in
+`docs/performance.rst`, and the raw results are in `speed/results/`.
