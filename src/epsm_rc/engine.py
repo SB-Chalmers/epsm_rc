@@ -88,8 +88,7 @@ class RCEngine:
         return (
             f"RCEngine(model={settings.thermal_model.value!r}, "
             f"ground={settings.ground_policy.value!r}, "
-            f"airflow={settings.airflow_policy.value!r}; "
-            "try engine.check(building), then engine.run(building, weather))"
+            f"airflow={settings.airflow_policy.value!r}; try .check(building), then .run())"
         )
 
     @property

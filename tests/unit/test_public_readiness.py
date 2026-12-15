@@ -182,4 +182,4 @@ def test_engine_printout_is_short_and_suggests_a_next_step():
 
     text = repr(RCEngine())
     assert len(text) <= 160 and "\n" not in text
-    assert "engine.check(building)" in text and "iso13370" in text
+    assert ".check(building)" in text and "iso13370" in text
