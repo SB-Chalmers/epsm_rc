@@ -50,7 +50,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import exp, fsum, isfinite, log1p, pi, sqrt
+from math import exp, fsum, isfinite, log, log1p, pi, sqrt
 
 
 @dataclass(frozen=True)
@@ -271,18 +271,39 @@ def _months(name: str, values: Sequence[float]) -> tuple[float, ...]:
     return result
 
 
+def external_phase_lag_months(coefficients: GroundCoefficients) -> float:
+    """Return the lag (months) of the external periodic ground term behind outdoor air.
+
+    ISO 13370 phase difference for a slab on ground,
+    ``beta = 1.5 - 0.42 ln(delta / (d_t + 1))``, from the periodic penetration
+    depth ``delta`` and the equivalent floor thickness ``d_t`` (both in m).
+    About one month for an uninsulated slab; more for an insulated one, whose
+    loss is slower to follow outdoor air. Not below zero.
+    """
+    delta = coefficients.penetration_depth_m
+    thickness = coefficients.equivalent_floor_thickness_m
+    return max(0.0, 1.5 - 0.42 * log(delta / (thickness + 1.0)))
+
+
 def monthly_ground_heat_flows(
     coefficients: GroundCoefficients,
     outdoor_monthly_temperatures_c: Sequence[float],
     indoor_monthly_temperatures_c: Sequence[float],
     month_weights: Sequence[float] | None = None,
+    external_lag_months: float = 0.0,
 ) -> tuple[float, ...]:
-    """Return 12 monthly mean heat losses (W), with phase differences omitted.
+    """Return 12 monthly mean heat losses (W).
 
     Uses ISO 13370:2017 C.4. ``month_weights`` should be actual hours in each
     month of the weather calendar. Equal-month weighting is used only when
     weights are omitted. Annual means and periodic deviations use the same
     weights, preserving the annual mean heat-flow identity.
+
+    ``external_lag_months`` delays the external periodic term: month ``m``
+    uses the outdoor deviation of month ``m - lag``, interpolated linearly
+    between months for a fractional lag. The soil's heat capacity makes the
+    ground loss lag outdoor air. Default: 0.0, no lag. The internal term has no
+    lag. A lag leaves the annual mean loss unchanged.
     """
     outdoor = _months("outdoor_monthly_temperatures_c", outdoor_monthly_temperatures_c)
     indoor = _months("indoor_monthly_temperatures_c", indoor_monthly_temperatures_c)
@@ -293,11 +314,19 @@ def monthly_ground_heat_flows(
     mean_outdoor = fsum(t * w for t, w in zip(outdoor, weights)) / total_weight
     mean_indoor = fsum(t * w for t, w in zip(indoor, weights)) / total_weight
     annual = coefficients.steady_conductance_w_k * (mean_indoor - mean_outdoor)
+    lag = float(external_lag_months)
+    if not isfinite(lag) or lag < 0 or lag >= 12:
+        raise ValueError("external_lag_months must be a finite number in [0, 12)")
+    whole, part = int(lag), lag - int(lag)
+    lagged = tuple(
+        (1 - part) * outdoor[(month - whole) % 12] + part * outdoor[(month - whole - 1) % 12]
+        for month in range(12)
+    )
     return tuple(
         annual
         + coefficients.periodic_internal_w_k * (ti - mean_indoor)
         - coefficients.periodic_external_w_k * (te - mean_outdoor)
-        for ti, te in zip(indoor, outdoor)
+        for ti, te in zip(indoor, lagged)
     )
 
 
@@ -306,6 +335,7 @@ def monthly_ground_temperatures(
     outdoor_monthly_temperatures_c: Sequence[float],
     indoor_monthly_temperatures_c: Sequence[float],
     month_weights: Sequence[float] | None = None,
+    external_lag_months: float = 0.0,
 ) -> tuple[float, ...]:
     """Equivalent monthly environments matching the declared reference flux.
 
@@ -314,10 +344,11 @@ def monthly_ground_temperatures(
     solver, not the Annex F dynamic method or physical interface temperatures.
     Free-floating or intermittent indoor temperatures need special caution:
     their instantaneous coupling is H_g, not the periodic internal coefficient.
+    ``external_lag_months`` is passed to :func:`monthly_ground_heat_flows`.
     """
     indoor = _months("indoor_monthly_temperatures_c", indoor_monthly_temperatures_c)
     flows = monthly_ground_heat_flows(
-        coefficients, outdoor_monthly_temperatures_c, indoor, month_weights
+        coefficients, outdoor_monthly_temperatures_c, indoor, month_weights, external_lag_months
     )
     return tuple(
         temperature - flow / coefficients.steady_conductance_w_k

@@ -238,3 +238,43 @@ def test_invalid_monthly_temperatures_rejected(invalid):
 def test_nonpositive_month_weights_rejected():
     with pytest.raises(ValueError, match="positive"):
         monthly_ground_temperatures(coefficients(), [10] * 12, [20] * 12, [0] * 12)
+
+
+def test_external_lag_delays_the_outdoor_term_and_keeps_the_annual_loss():
+    model = coefficients()
+    outdoor = (-2, -1, 3, 7, 12, 16, 18, 17, 12, 7, 2, -1)
+    indoor = (20,) * 12
+    plain = monthly_ground_heat_flows(model, outdoor, indoor)
+    lagged = monthly_ground_heat_flows(model, outdoor, indoor, external_lag_months=1.0)
+    # A one-month lag gives each month the previous month's flow (constant indoor).
+    assert lagged == pytest.approx(plain[-1:] + plain[:-1])
+    assert fsum(lagged) == pytest.approx(fsum(plain))
+    half = monthly_ground_heat_flows(model, outdoor, indoor, external_lag_months=0.5)
+    assert half == pytest.approx([(a + b) / 2 for a, b in zip(plain, lagged)])
+    # The coldest month's loss now peaks a month later.
+    assert lagged.index(max(lagged)) == (plain.index(max(plain)) + 1) % 12
+    temperatures = monthly_ground_temperatures(model, outdoor, indoor, external_lag_months=1.0)
+    assert [model.steady_conductance_w_k * (20 - t) for t in temperatures] == pytest.approx(lagged)
+
+
+@pytest.mark.parametrize("lag", [-0.5, 12.0, float("nan")])
+def test_invalid_external_lag_rejected(lag):
+    with pytest.raises(ValueError, match="external_lag_months"):
+        monthly_ground_heat_flows(coefficients(), (5,) * 12, (20,) * 12, external_lag_months=lag)
+
+
+def test_slab_phase_difference_follows_the_iso_expression():
+    from math import log
+
+    from epsm_rc.ground import external_phase_lag_months
+
+    bare = coefficients()
+    insulated = coefficients(floor_resistance_m2k_w=5.0)
+    for model in (bare, insulated):
+        expected = 1.5 - 0.42 * log(
+            model.penetration_depth_m / (model.equivalent_floor_thickness_m + 1.0)
+        )
+        assert external_phase_lag_months(model) == pytest.approx(expected)
+    # An uninsulated slab lags about a month; insulation slows its response.
+    assert 0.8 < external_phase_lag_months(bare) < 1.5
+    assert external_phase_lag_months(insulated) > external_phase_lag_months(bare)

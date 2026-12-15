@@ -1,8 +1,8 @@
 {
   "single_family_2006_2021/all": {
     "rc_default": {
-      "total": 1.0710761840512426,
-      "median": 1.0764994631361338,
+      "total": 0.9987074099285904,
+      "median": 0.9947688545737599,
       "cases": 48,
       "within_20_percent": 48
     },
@@ -14,8 +14,8 @@
   },
   "single_family_2006_2021/existing": {
     "rc_default": {
-      "total": 1.0707597385064862,
-      "median": 1.0753133380828193,
+      "total": 1.0020035928931519,
+      "median": 0.9976093500919371,
       "cases": 16,
       "within_20_percent": 16
     },
@@ -27,8 +27,8 @@
   },
   "single_family_2006_2021/standard": {
     "rc_default": {
-      "total": 1.0604646630145065,
-      "median": 1.0636389434903932,
+      "total": 1.002663510787191,
+      "median": 1.0018183431422174,
       "cases": 16,
       "within_20_percent": 16
     },
@@ -40,8 +40,8 @@
   },
   "single_family_2006_2021/advanced": {
     "rc_default": {
-      "total": 1.092645293709741,
-      "median": 1.0960855610523623,
+      "total": 0.9855012606119723,
+      "median": 0.9847469623689306,
       "cases": 16,
       "within_20_percent": 16
     },
@@ -53,8 +53,8 @@
   },
   "multi_family_1986_1995/all": {
     "rc_default": {
-      "total": 1.0044683493529678,
-      "median": 0.9897725014570399,
+      "total": 0.9836960442677817,
+      "median": 0.9734936633162954,
       "cases": 96,
       "within_20_percent": 96
     },
@@ -66,8 +66,8 @@
   },
   "multi_family_1986_1995/existing": {
     "rc_default": {
-      "total": 1.0216151491496754,
-      "median": 1.0207705754509488,
+      "total": 1.0063259019353932,
+      "median": 1.0059209369194686,
       "cases": 32,
       "within_20_percent": 32
     },
@@ -79,8 +79,8 @@
   },
   "multi_family_1986_1995/standard": {
     "rc_default": {
-      "total": 0.9891969794735003,
-      "median": 0.9889679178029331,
+      "total": 0.9738509147630737,
+      "median": 0.9734936633162954,
       "cases": 32,
       "within_20_percent": 32
     },
@@ -92,8 +92,8 @@
   },
   "multi_family_1986_1995/advanced": {
     "rc_default": {
-      "total": 0.9730377010862094,
-      "median": 0.9745204960381666,
+      "total": 0.8851337438968151,
+      "median": 0.8886165348450938,
       "cases": 32,
       "within_20_percent": 32
     },
