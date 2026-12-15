@@ -59,8 +59,8 @@ class TestLoadEPW:
         assert epw1.temp_c is epw2.temp_c  # Immutable buffers are safely shared
 
     def test_missing_file_raises(self):
-        """Missing file should raise FileNotFoundError."""
-        with pytest.raises(FileNotFoundError):
+        """A missing file fails with an error that names the path."""
+        with pytest.raises((FileNotFoundError, ValueError), match="nonexistent"):
             load_epw("/nonexistent/path.epw")
 
     def _create_minimal_epw(self) -> str:

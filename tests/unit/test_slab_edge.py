@@ -52,13 +52,38 @@ def test_concrete_edge_bridges_the_floor_insulation():
     assert psi(4.444, wall_conductivity_w_mk=0.04) < 0.5 * reference
 
 
+def test_declared_foundation_wall_replaces_the_default_block():
+    plain = _floor_u(SOIL, 4.444, 0.3 + SOIL * (0.17 + 0.15 / 1.4 + 0.15 / 0.04 + 0.04))
+
+    def psi(**options):
+        return slab_edge_psi_w_mk(4.444, plain, REFERENCE_SLAB, SOIL, **options)
+
+    default = psi()
+    # The default block as one declared layer is the same section.
+    assert psi(wall_layers=[(0.3, 1.95)]) == pytest.approx(default, rel=1e-9)
+    # An insulated edge beam (ubem_v1 single-family: concrete with 100 mm EPS outside,
+    # 0.3 m below the slab) closes about half the bridge; the extra depth helps too.
+    shallow = psi(wall_layers=[(0.15, 1.4), (0.1, 0.036)])
+    beam = psi(wall_layers=[(0.15, 1.4), (0.1, 0.036)], wall_depth_below_slab_m=0.3)
+    assert beam < shallow < 0.65 * default
+    assert beam == pytest.approx(0.21, abs=0.02)
+    # A deeper uninsulated block barely changes the edge.
+    assert psi(wall_depth_below_slab_m=0.3) == pytest.approx(default, abs=0.01)
+
+
 def test_invalid_edge_inputs_are_rejected():
     with pytest.raises(ValueError, match="positive"):
         edge_heat_flow_w_mk(2.0, [], SOIL)
     with pytest.raises(ValueError, match="positive"):
         edge_heat_flow_w_mk(2.0, [(0.1, 0.0)], SOIL)
-    with pytest.raises(ValueError, match="thicker"):
+    with pytest.raises(ValueError, match="deeper"):
         edge_heat_flow_w_mk(2.0, [(50.0, 1.0)], SOIL)
+    with pytest.raises(ValueError, match="positive"):
+        edge_heat_flow_w_mk(2.0, [(0.1, 1.0)], SOIL, wall_layers=[])
+    with pytest.raises(ValueError, match="positive"):
+        edge_heat_flow_w_mk(2.0, [(0.1, 1.0)], SOIL, wall_depth_below_slab_m=-0.1)
+    with pytest.raises(ValueError, match="deeper"):
+        edge_heat_flow_w_mk(2.0, [(0.1, 1.0)], SOIL, wall_depth_below_slab_m=45.0)
 
 
 def house(**geometry):

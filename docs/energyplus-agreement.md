@@ -16,7 +16,8 @@ truth.
 | Annual heating, varied climates and forms | Total 1.05 × E+, median case 1.03, 54 of 68 cases within ±20 % | Six climates, three archetypes, two forms |
 | Annual sensible cooling | Total 1.00 × E+ (stress cases); 1.2–1.6 × on the Gothenburg set, where cooling is below 1 kWh/m² | Sensible coil energy only; RC has no latent load |
 | Free-floating temperature | Median hourly RMSE 0.84 K, r 0.997 | Stress cases |
-| Annual heating, real Swedish stock | **0.85 × E+ for single-family houses, 0.94 × for multifamily**, lowest in the Advanced state (0.75 and 0.87) | Two catalogue cohorts with multi-part geometry, cold attics, ISO 13370 ground against Kiva |
+| Annual heating, real Swedish stock | **0.85 × E+ for single-family houses, 0.94 × for multifamily**, lowest in the Advanced state (0.75 and 0.87) | Two catalogue cohorts, before the slab-edge ground (not yet rerun) with multi-part geometry, cold attics, ISO 13370 ground against Kiva |
+| Annual heating, catalogue stand-in cohorts, current default | **Single-family 1.10 × E+, multifamily 1.02 ×**; Advanced 1.15 × and 1.16 × | 144 buildings assembled through the record policy for the same two cohorts and states |
 | Ranking buildings and settings | Spearman 0.95–1.00 per input response | Same two cohorts |
 | Response size | Setpoint and gains close in % terms; added ventilation with high-efficiency recovery about 1.2 × E+ in absolute terms (Advanced) | Same two cohorts |
 
@@ -24,8 +25,11 @@ truth.
 per cent on annual heating and cooling. On real catalogue buildings it ranks
 buildings and settings much as EnergyPlus does, but its annual heating is
 biased low, by up to a quarter in efficient, high-recovery buildings, and the
-bias varies with building type and state. A single correction factor cannot
-remove it. Use RC for screening, ranking and sensitivity; confirm absolute
+bias varies with building type and state. With the slab-edge ground now the
+default, the catalogue stand-ins move to EnergyPlus's level or above it:
+multifamily 1.02 ×, newer single-family houses 1.10 ×, and about 1.15 × for both
+in the Advanced state (#176). A single correction factor cannot remove the
+spread. Use RC for screening, ranking and sensitivity; confirm absolute
 levels and close decisions with EnergyPlus until the work in #104 lands.
 
 ## Scope
@@ -52,8 +56,8 @@ What it does not cover:
   ISO 13370 alone does not (#100). RC now adds that edge loss (#163; see
   [ground heat transfer](ground.rst)): on simple slab-on-ground buildings the
   ratio moves from 0.85–0.98 to 1.00–1.09 (mean absolute difference 8 % to
-  5.5 %). The cohort figures on this page
-  predate that change and have not been rerun.
+  5.5 %). The real-stock cohort figures below predate that change. The
+  stand-in cohorts show its effect on catalogue buildings.
 - Overhangs: RC's heating response to an overhang is about 1.5–1.7 × that of
   EnergyPlus (#101).
 
@@ -110,8 +114,45 @@ house. The findings are recorded in #102 and #104:
 - After #103, a few multi-part buildings still do not run in RC (heated
   basements under several parts, shared walls); EnergyPlus runs them.
 
-Per-building tables are kept with the study team. The standing benchmark that
+These figures predate the slab-edge ground (#163, #167). Rerunning the real
+stock needs the national building database, so it is listed in #171. Per-building tables are kept with the study team. The standing benchmark that
 #104 asks for will make these figures reproducible from the repository.
+
+### Catalogue stand-in cohorts (current default)
+
+`benchmarks/catalogue/compare_energyplus.py` stands in for the two cohorts
+above and can be rerun from the repository (#171). It assembles 144 buildings
+from footprints through EPSM's `ubem_v1` record policy, the route register
+records take: single-family houses built in 2008 and 2016 (one and two storeys,
+cold attic) and multifamily blocks built in 1988 and 1993 (three and four
+storeys, flat roof or cold attic). Each footprint is a plain or L-shaped
+rectangle in two orientations, and each building is run in the Existing,
+Standard and Advanced states with Gothenburg 2023 weather. RC runs with
+`RCEngine`'s default and, for comparison, with the conductance multiplier
+everywhere. `results/summary.md` holds the run (RC 0.13.0 dev, EnergyPlus 24.2,
+15 December 2026; RC rerun with the declared foundation wall, #172):
+
+| Cohort | All | Existing | Standard | Advanced | Multiplier, all |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Single-family (48 cases) | 1.10 | 1.09 | 1.07 | 1.15 | 0.87 |
+| Multifamily (96 cases) | 1.02 | 1.02 | 0.99 | 1.16 | 0.97 |
+
+- With the multiplier, the stand-ins reproduce the real-stock pattern
+  (single-family 0.87 against 0.85, multifamily 0.97 against 0.94, lowest in
+  the Advanced single-family state). That suggests they are a fair proxy.
+- Single-family: the ubem_v1 policy gives these houses an insulated slab-edge
+  beam, a declared foundation wall. Since #172 the ISO 13370 ground takes it
+  (no case falls back to the multiplier), and the cohort moves from 0.87 to
+  1.10 × EnergyPlus; every case is within ±20 %.
+- Multifamily: the edge-aware ground lifts the cohort to EnergyPlus's level,
+  and every case is within ±20 %.
+- Both cohorts overshoot by about 15 % in the Advanced state (#176). For one
+  single-family Advanced house, RC's annual floor and edge loss is within 6 %
+  of Kiva's (2150 against 2030 kWh), but RC's follows outdoor air with no lag,
+  while Kiva's peaks in March and stays high into summer. Over October–April
+  RC loses about 190 kWh more through the ground, roughly half of its 345 kWh
+  overshoot. The rest is outside the ground, in line with the per-storey gap
+  in #166.
 
 ## Using RC meanwhile
 
