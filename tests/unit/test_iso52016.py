@@ -224,6 +224,58 @@ def test_recovery_bypass_only_removes_recovery(reference_building):
         assert old <= new <= 1.1 * old
 
 
+def test_recovery_mode_is_taken_within_the_hour(reference_building, monkeypatch):
+    """An hour that needs heat with the exchanger bypassed recovers in that same hour.
+
+    EnergyPlus ideal loads decide recovery from the current hour's load. A rule
+    lagged by one hour switches recovery off after an hour that recovery alone
+    held at the setpoint, and then heats; this test fails for such a rule.
+    """
+    core = pytest.importorskip("epsm_core")
+    from epsm_rc import _iso52016_platform as adapter
+    from epsm_rc import simulate_building
+
+    weather = core.Weather.from_epw(files("epsm_rc").joinpath("data/epw/goteborg.epw"))
+    settings = RCSettings(
+        airflow_policy="sensible_only_unlimited_supply", ground_policy="conductance_multiplier"
+    )
+    original_build = adapter.build_network
+    calls = []
+
+    def build(parts):
+        built = original_build(parts)
+        network = built[0]
+        step = network.step
+
+        def recorded(state, forcing, h_ve, *rest):
+            result = step(state, forcing, h_ve, *rest)
+            calls.append((float(state[0]), float(forcing[0]), float(h_ve[0]), float(result[1][0])))
+            return result
+
+        network.step = recorded
+        return built
+
+    monkeypatch.setattr(adapter, "build_network", build)
+    monkeypatch.setattr(adapter, "_native_kernel", lambda: None)
+    simulate_building(reference_building, weather=weather, settings=settings)
+    # Group the calls of each hour: the bypassed solve, then the recovering one if any.
+    hours, index = [], 0
+    while index < len(calls):
+        first = calls[index]
+        second = calls[index + 1] if index + 1 < len(calls) else None
+        if second is not None and second[:2] == first[:2] and second[2] < first[2]:
+            hours.append((first, second))
+            index += 2
+        else:
+            hours.append((first, None))
+            index += 1
+    needing = [(f, r) for f, r in hours if f[3] > 1e-3 and f[1] < f[0] - 1e-6]
+    assert needing, "the reference year has hours that need heat"
+    assert all(recovered is not None for _, recovered in needing)
+    # Hours that need nothing with the exchanger bypassed keep it bypassed.
+    assert any(recovered is None and f[3] == 0.0 for f, recovered in hours)
+
+
 def test_native_kernel_matches_python_recurrence(reference_building, monkeypatch):
     core = pytest.importorskip("epsm_core")
     from epsm_rc import _iso52016_platform as adapter

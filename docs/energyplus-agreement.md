@@ -12,12 +12,12 @@ truth.
 | Use | Agreement | Holds for |
 | --- | --- | --- |
 | Standard fabric tests | 40 of 40 ASHRAE 140-2020 Addendum b acceptance criteria met (EnergyPlus itself meets 39) | Single-zone fabric cases 600–950 |
-| Annual heating, simple buildings | Total 0.94–0.97 × E+, 38 of 38 cases within ±20 % | Illustrative-reference geometry, seven archetypes, three fabric states, Gothenburg |
-| Annual heating, varied climates and forms | Total 1.05 × E+, median case 1.03, 54 of 68 cases within ±20 % | Six climates, three archetypes, two forms |
-| Annual sensible cooling | Total 1.00 × E+ (stress cases); 1.2–1.6 × on the Gothenburg set, where cooling is below 1 kWh/m² | Sensible coil energy only; RC has no latent load |
+| Annual heating, simple buildings | Total 0.97–1.01 × E+, 38 of 38 cases within ±20 % | Illustrative-reference geometry, seven archetypes, three fabric states, Gothenburg |
+| Annual heating, varied climates and forms | Total 1.08 × E+, median case 1.06, 52 of 66 cases within ±20 % | Six climates, three archetypes, two forms |
+| Annual sensible cooling | Total 1.00 × E+ (stress cases, 58 of 63 within ±20 %) | Sensible coil energy only; RC has no latent load |
 | Free-floating temperature | Median hourly RMSE 0.84 K, r 0.997 | Stress cases |
 | Annual heating, real Swedish stock | **0.85 × E+ for single-family houses, 0.94 × for multifamily**, lowest in the Advanced state (0.75 and 0.87) | Two catalogue cohorts, before the slab-edge ground (not yet rerun) with multi-part geometry, cold attics, ISO 13370 ground against Kiva |
-| Annual heating, catalogue stand-in cohorts, current default | **Single-family 1.10 × E+, multifamily 1.02 ×**; Advanced 1.15 × and 1.16 × | 144 buildings assembled through the record policy for the same two cohorts and states |
+| Annual heating, catalogue stand-in cohorts, current default | **Single-family 1.07 × E+, multifamily 1.00 ×**; Advanced 1.09 × and 0.97 × | 144 buildings assembled through the record policy for the same two cohorts and states |
 | Ranking buildings and settings | Spearman 0.95–1.00 per input response | Same two cohorts |
 | Response size | Setpoint and gains close in % terms; added ventilation with high-efficiency recovery about 1.2 × E+ in absolute terms (Advanced) | Same two cohorts |
 
@@ -26,10 +26,10 @@ per cent on annual heating and cooling. On real catalogue buildings it ranks
 buildings and settings much as EnergyPlus does, but its annual heating is
 biased low, by up to a quarter in efficient, high-recovery buildings, and the
 bias varies with building type and state. With the slab-edge ground now the
-default, the catalogue stand-ins move to EnergyPlus's level or above it:
-multifamily 1.02 ×, newer single-family houses 1.10 ×, and about 1.15 × for both
-in the Advanced state (#176). A single correction factor cannot remove the
-spread. Use RC for screening, ranking and sensitivity; confirm absolute
+default and heat recovery decided within the hour as EnergyPlus does (#176),
+the catalogue stand-ins sit at EnergyPlus's level: multifamily 1.00 × (Advanced
+0.97 ×) and newer single-family houses 1.07 × (Advanced 1.09 ×). The real-stock
+figures have not been rerun. Use RC for screening, ranking and sensitivity; confirm absolute
 levels and close decisions with EnergyPlus until the work in #104 lands.
 
 ## Scope
@@ -76,19 +76,21 @@ check, so a change that breaks a criterion fails before release.
 
 `benchmarks/iso52016/compare_energyplus.py`: 38 buildings from the parameters
 EPSM Studio exposes (seven archetypes, three fabric states, two orientations),
-Gothenburg weather. `results/summary.md` predates the current defaults and
-reports ISO 52016-1 variants with recovery `when_beneficial`: heating totals
-0.94–0.97 × E+, 38 of 38 cases within ±20 %, hourly r 0.98. Cooling is small in
-this climate (under 1 kWh/m² per building type), so its ratios of 1.2–1.6 rest
-on little energy.
+Gothenburg weather. `results/summary.md` (rerun 15 December 2026 with the
+same-hour recovery rule, #176) reports ISO 52016-1 variants with recovery
+`when_beneficial`: heating totals 0.97–1.01 × E+, 38 of 38 cases within ±20 %,
+hourly r 0.98–0.99.
 
 ### Stress cases
 
 `benchmarks/iso52016/stress_energyplus.py`: 144 cases in six climates
 (Gothenburg, Kiruna, Malmö, Chicago, Golden, Tampa), three archetypes and two
-forms, conditioned and free-floating. `results/stress_summary.md`: heating
-total 1.05 × E+ (median case 1.03, 54 of 68 within ±20 %), sensible cooling
-1.00 × (30 of 48 within ±20 %), free-floating median RMSE 0.84 K. Overhang,
+forms, conditioned and free-floating. `results/stress_summary.md` (rerun
+15 December 2026): heating total 1.08 × E+ (median case 1.06, 52 of 66 within
+±20 %), sensible cooling 1.00 × (58 of 63 within ±20 %), free-floating median
+RMSE 0.87 K. Both reruns also carry the changes since the last run (Core dev
+and the slab-edge ground), so the change from the earlier figures is not the
+recovery rule alone. Overhang,
 self-shading and multi-zone results are in the same folder.
 
 ### Catalogue cohorts
@@ -130,12 +132,13 @@ rectangle in two orientations, and each building is run in the Existing,
 Standard and Advanced states with Gothenburg 2023 weather. RC runs with
 `RCEngine`'s default and, for comparison, with the conductance multiplier
 everywhere. `results/summary.md` holds the run (RC 0.13.0 dev, EnergyPlus 24.2,
-15 December 2026; RC rerun with the declared foundation wall, #172):
+15 December 2026; RC rerun with the declared foundation wall, #172, and the
+same-hour recovery rule, #176):
 
 | Cohort | All | Existing | Standard | Advanced | Multiplier, all |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Single-family (48 cases) | 1.10 | 1.09 | 1.07 | 1.15 | 0.87 |
-| Multifamily (96 cases) | 1.02 | 1.02 | 0.99 | 1.16 | 0.97 |
+| Single-family (48 cases) | 1.07 | 1.07 | 1.06 | 1.09 | 0.84 |
+| Multifamily (96 cases) | 1.00 | 1.02 | 0.99 | 0.97 | 0.96 |
 
 - With the multiplier, the stand-ins reproduce the real-stock pattern
   (single-family 0.87 against 0.85, multifamily 0.97 against 0.94, lowest in
@@ -143,16 +146,21 @@ everywhere. `results/summary.md` holds the run (RC 0.13.0 dev, EnergyPlus 24.2,
 - Single-family: the ubem_v1 policy gives these houses an insulated slab-edge
   beam, a declared foundation wall. Since #172 the ISO 13370 ground takes it
   (no case falls back to the multiplier), and the cohort moves from 0.87 to
-  1.10 × EnergyPlus; every case is within ±20 %.
+  1.07 × EnergyPlus; every case is within ±20 %.
 - Multifamily: the edge-aware ground lifts the cohort to EnergyPlus's level,
   and every case is within ±20 %.
-- Both cohorts overshoot by about 15 % in the Advanced state (#176). For one
+- Both cohorts overshot by about 15 % in the Advanced state. Most of it was heat
+  recovery: RC took the recovery mode from the previous hour, so after an hour
+  that recovery alone held at the setpoint it bypassed the exchanger and then
+  heated. With the EnergyPlus same-hour rule (#176) multifamily Advanced moves
+  from 1.16 to 0.97 × and single-family Advanced from 1.15 to 1.09 ×. Without
+  recovery the multifamily block was already at 0.97 ×. For one
   single-family Advanced house, RC's annual floor and edge loss is within 6 %
   of Kiva's (2150 against 2030 kWh), but RC's follows outdoor air with no lag,
   while Kiva's peaks in March and stays high into summer. Over October–April
-  RC loses about 190 kWh more through the ground, roughly half of its 345 kWh
-  overshoot. The rest is outside the ground, in line with the per-storey gap
-  in #166.
+  RC loses about 190 kWh more through the ground, most of what remains of the
+  single-family overshoot after the recovery fix; the rest is in line with the
+  per-storey gap in #166.
 
 ## Using RC meanwhile
 

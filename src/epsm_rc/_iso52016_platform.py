@@ -816,37 +816,55 @@ def _run_python(network, domains, matrix, attic_h_ve, links, warmup_passes):
     zero = np.zeros(count)
     limits = [(domain.heating_limits_w, domain.cooling_limits_w) for domain in domains]
     limits += [(zero, zero)] * (z - d)
-    state, last = None, np.zeros(z)
+    state = None
     for _ in range(warmup_passes + 1):
         power, air, operative = (np.zeros((count, z)) for _ in range(3))
         probe = np.zeros(count)
         for hour in range(count):
-            h_ve = np.zeros(z)
+            h_bypass, h_recovery = np.zeros(z), np.zeros(z)
+            optional = np.zeros(z, dtype=bool)
             set_h, set_c = np.zeros(z), np.zeros(z)
             for index, domain in enumerate(domains):
-                model = domain.forcing.model
+                forcing, model = domain.forcing, domain.forcing.model
                 if state is not None:
                     model.t_air = float(state[index])
-                model._last_hvac_power = float(last[index])
-                domain.forcing.at(hour)
-                h_ve[index] = model._h_ve
+                forcing.at(hour)
+                if forcing.recovery_bypass:
+                    model.heat_recovery_efficiency = 0.0
+                    model._update_ventilation_coefficient()
+                    h_bypass[index] = model._h_ve
+                    model.heat_recovery_efficiency = forcing.recovery_effectiveness
+                    model._update_ventilation_coefficient()
+                    h_recovery[index] = model._h_ve
+                    optional[index] = True
+                else:
+                    h_bypass[index] = h_recovery[index] = model._h_ve
                 set_h[index], set_c[index] = model.t_set_heating, model.t_set_cooling
             set_h[d:], set_c[d:] = set_h[0], set_c[0]
             for offset, series in enumerate(attic_h_ve):
-                h_ve[d + offset] = series[hour]
+                h_bypass[d + offset] = h_recovery[d + offset] = series[hour]
             if state is None:
                 state = network.initial_state(set_h[0])
-            state, power[hour], air[hour], operative[hour] = network.step(
-                state,
-                matrix[hour],
-                h_ve,
-                set_h,
-                set_c,
-                np.array([limit[0][hour] for limit in limits]),
-                np.array([limit[1][hour] for limit in limits]),
-            )
+            heat = np.array([limit[0][hour] for limit in limits])
+            cool = np.array([limit[1][hour] for limit in limits])
+            # Recovery acts only when it reduces the load (EnergyPlus ideal loads):
+            # solve the hour with the exchanger bypassed; a zone that then needs
+            # heating with colder outdoor air, or cooling with warmer, recovers.
+            # The tolerances match the Rust kernel's.
+            outdoor = float(matrix[hour][0])
+            step = network.step(state, matrix[hour], h_bypass, set_h, set_c, heat, cool)
+            h_ve = h_bypass.copy()
+            for index in np.flatnonzero(optional):
+                bypass_power, bypass_air = step[1][index], step[2][index]
+                t_air = float(state[index])
+                heating = bypass_power > 1e-3 or bypass_air < set_h[index] - 1e-6
+                cooling = bypass_power < -1e-3 or bypass_air > set_c[index] + 1e-6
+                if (heating and outdoor < t_air - 1e-6) or (cooling and outdoor > t_air + 1e-6):
+                    h_ve[index] = h_recovery[index]
+            if not np.array_equal(h_ve, h_bypass):
+                step = network.step(state, matrix[hour], h_ve, set_h, set_c, heat, cool)
+            state, power[hour], air[hour], operative[hour] = step
             probe[hour] = float(conductance @ (state[nodes_a] - state[nodes_b]))
-            last = power[hour]
     return power, air, operative, probe
 
 
