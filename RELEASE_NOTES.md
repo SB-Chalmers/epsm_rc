@@ -1,3 +1,7 @@
+# Unreleased (after the year-end release)
+
+- Overhangs shade the Perez sky as EnergyPlus does: the circumsolar part takes the beam factor, the horizon band is kept and only the isotropic part takes the sky-diffuse factor. RC's heating response to an overhang moves from 1.6 × to about 1.25 × EnergyPlus's on the 54-case benchmark (cooling 0.9 ×). Plane irradiance from the Perez model now also carries `poa_circumsolar` and `poa_horizon`. (#101)
+
 # Unreleased
 
 ## Publishing to PyPI
