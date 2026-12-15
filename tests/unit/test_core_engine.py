@@ -34,7 +34,12 @@ def test_rc_engine_satisfies_the_core_interface_with_default_settings():
     assert isinstance(rc, Engine)
     assert rc.name == "epsm_rc"
     assert rc.settings == RCSettings(**DEFAULT_SETTINGS)
-    assert "ground policy: conductance_multiplier" in rc.assumptions
+    assert rc.settings.ground_policy.value == "iso13370_periodic_approximation"
+    assert any(
+        line.startswith("ground policy: iso13370_periodic_approximation (conductance_multiplier")
+        for line in rc.assumptions
+    )
+    assert RCEngine(settings=DEFAULT_SETTINGS).fallback_settings is None
     assert (
         RCEngine(
             settings=dict(DEFAULT_SETTINGS, thermal_model="iso13790_5r1c")
@@ -74,3 +79,27 @@ def test_run_matches_simulate_building_and_refuses_unready_buildings():
     assert result.run_id == direct.run_id
     with pytest.raises(ValueError):
         rc.run(Building.empty(), weather=weather)
+
+
+def test_default_engine_falls_back_where_iso13370_cannot_resolve_the_foundation():
+    weather = Weather.from_epw(WEATHER)
+    slab = Building(preset="illustrative-reference")
+    plinth = Building(preset="illustrative-reference")
+    plinth.foundation = plinth.foundation.model_copy(update={"wall_height_above_grade_m": 0.3})
+
+    rc = RCEngine()
+    usual = rc.run(slab, weather=weather)
+    assert usual.diagnostics["ground_reduction"]["effective_method"] == (
+        "iso13370_periodic_approximation"
+    )
+    assert usual.diagnostics["ground_reduction"]["slab_edge_conductance_w_k"] > 0
+
+    assert rc.check(plinth, weather=weather)
+    fallback = rc.run(plinth, weather=weather)
+    assert fallback.diagnostics["ground_reduction"]["effective_method"] == "conductance_multiplier"
+
+    # Explicit settings are a choice: no silent replacement.
+    explicit = RCEngine(settings=DEFAULT_SETTINGS)
+    assert not explicit.check(plinth, weather=weather)
+    with pytest.raises(ValueError, match="ISO ?13370"):
+        explicit.run(plinth, weather=weather)

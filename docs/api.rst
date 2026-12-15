@@ -24,8 +24,12 @@ With the ``platform`` extra installed, ``epsm_core.engine("rc")`` returns an
 ``RCEngine``. It has the same ``name``, ``assumptions``, ``check()`` and ``run()``
 as Core's EnergyPlus engine, so code that runs buildings can switch engines by
 name. Without settings it uses ``DEFAULT_SETTINGS`` (sensible-only airflow with
-unlimited supply, ground conductance multiplier) and lists them in
-``assumptions``. ``check()`` returns a Core ``Readiness`` built from
+unlimited supply, ISO 13370 ground with the slab-edge loss and a 0.3 m wall at
+grade) and lists them in ``assumptions``. Where ISO 13370 cannot resolve a
+foundation (for example party walls or a plinth), the default engine uses
+``FALLBACK_SETTINGS`` (the ground conductance multiplier) instead of refusing
+the building; ``diagnostics["ground_reduction"]["effective_method"]`` names the
+method used. An engine created with explicit settings never replaces them. ``check()`` returns a Core ``Readiness`` built from
 ``preflight``; it reports weather as missing only when weather is given and invalid.
 
 .. code-block:: python

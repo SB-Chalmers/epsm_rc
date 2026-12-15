@@ -1,5 +1,15 @@
 # Unreleased
 
+**`RCEngine` now uses ISO 13370 ground with the slab-edge loss by default, so
+its heating results rise.** Without settings the engine used a fixed 0.5
+ground multiplier, which left it up to 15 % below EnergyPlus on low buildings.
+`DEFAULT_SETTINGS` now selects `iso13370_periodic_approximation` with a 0.3 m
+wall at grade. Where ISO 13370 cannot resolve a foundation, the default engine
+falls back to the multiplier (`FALLBACK_SETTINGS`) instead of refusing the
+building, and `diagnostics["ground_reduction"]["effective_method"]` names the
+method used. Engines created with explicit settings, `simulate_building` and
+`preflight` are unchanged. (#167)
+
 **ISO 13370 ground now includes the slab-edge loss, so heating results rise.**
 RC's annual heating was up to 15 % below EnergyPlus on low buildings because
 Kiva models the uninsulated slab edge of Core's default foundation and the ISO
