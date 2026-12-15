@@ -295,11 +295,90 @@ fn solve_thermostats(
     }
 }
 
+/// One hour's solution for given ventilation conductances: the free state `y`, the
+/// HVAC responses and the thermostat powers. The new state is `y + response · power`.
+#[allow(clippy::too_many_arguments)]
+fn solve_hour(
+    net: &Network52016,
+    state: &[f64],
+    row: &[f64],
+    theta_e: f64,
+    h_ve: &[f64],
+    set_h: &[f64],
+    set_c: &[f64],
+    heat: &[f64],
+    cool: &[f64],
+    weighted: &mut [f64],
+    y: &mut [f64],
+    response: &mut [f64],
+    free_t: &mut [f64],
+    gain: &mut [f64],
+    power: &mut [f64],
+) -> Result<(), String> {
+    let (n, z, k) = (net.n, net.z, net.k);
+    for i in 0..n {
+        weighted[i] = net.c_dt[i] * state[i];
+        let mut coupling = 0.0;
+        for (a, h) in net.m_air[i * z..(i + 1) * z].iter().zip(h_ve) {
+            coupling += a * (h * theta_e);
+        }
+        y[i] = coupling;
+    }
+    matvec_add(&net.m, n, n, weighted, y);
+    matvec_add(&net.mp, n, k, row, y);
+
+    // Woodbury: S = I + D M_aa; free = y − M_a S⁻¹ D y_a; R = M_h − M_a S⁻¹ D M_h,a.
+    let mut s = vec![0.0; z * z];
+    let mut rhs = vec![0.0; z * (1 + z)];
+    for i in 0..z {
+        for j in 0..z {
+            s[i * z + j] = if i == j { 1.0 } else { 0.0 } + h_ve[i] * net.m_air[i * z + j];
+        }
+        rhs[i * (1 + z)] = h_ve[i] * y[i];
+        for j in 0..z {
+            rhs[i * (1 + z) + 1 + j] = h_ve[i] * net.m_hvac[i * z + j];
+        }
+    }
+    solve_small(&mut s, &mut rhs, z, 1 + z)?;
+    for i in 0..n {
+        let mut free_correction = 0.0;
+        for j in 0..z {
+            free_correction += net.m_air[i * z + j] * rhs[j * (1 + z)];
+        }
+        y[i] -= free_correction;
+        for c in 0..z {
+            let mut correction = 0.0;
+            for j in 0..z {
+                correction += net.m_air[i * z + j] * rhs[j * (1 + z) + 1 + c];
+            }
+            response[i * z + c] = net.m_hvac[i * z + c] - correction;
+        }
+    }
+    for r in 0..z {
+        let weights = &net.control[r * n..(r + 1) * n];
+        let mut value = 0.0;
+        for i in 0..n {
+            value += weights[i] * y[i];
+        }
+        free_t[r] = value;
+        for c in 0..z {
+            let mut value = 0.0;
+            for i in 0..n {
+                value += weights[i] * response[i * z + c];
+            }
+            gain[r * z + c] = value;
+        }
+    }
+    solve_thermostats(free_t, gain, set_h, set_c, heat, cool, power)
+}
+
 /// Run the hourly recurrence and return the last pass.
 ///
-/// Each hour, per zone: infiltration from the previous air temperature; heat
-/// recovery active only when it reduces the load if `recovery_bypass` (same
-/// rule and tolerances as [`crate::domain::DomainArrays::apply_at`]). Then the
+/// Each hour, per zone: infiltration from the previous air temperature; with
+/// `recovery_bypass`, the hour is solved with the exchanger bypassed and solved
+/// again with recovery in zones that then need heating with colder outdoor air
+/// or cooling with warmer (same rule and tolerances as the Python recurrence in
+/// `epsm_rc._iso52016_platform`). Each solution is the
 /// free state y = M (C/Δt θ + P f + U D θ_e) and the HVAC responses, both
 /// corrected for H_ve by the Woodbury identity, and the consistent thermostat
 /// powers. `forcing` is row-major hours × k; `links` are (node a, node b, W/K).
@@ -316,8 +395,9 @@ pub fn run(
     let mut weighted = vec![0.0; n];
     let mut y = vec![0.0; n];
     let mut response = vec![0.0; n * z];
-    let mut last = vec![0.0; z];
     let mut h_ve = vec![0.0; z];
+    let (mut h_bypass, mut h_recovery) = (vec![0.0; z], vec![0.0; z]);
+    let mut optional = vec![false; z];
     let mut power = vec![0.0; z];
     let mut free_t = vec![0.0; z];
     let mut gain = vec![0.0; z * z];
@@ -338,8 +418,8 @@ pub fn run(
                 set_c[i] = zone.set_cooling[hour];
                 heat[i] = zone.heat_limit[hour];
                 cool[i] = zone.cool_limit[hour];
-                h_ve[i] = match &zone.airflow {
-                    Airflow::Fixed(series) => series[hour],
+                let (bypassed, recovered, optional_recovery) = match &zone.airflow {
+                    Airflow::Fixed(series) => (series[hour], series[hour], false),
                     Airflow::Forcing {
                         wind,
                         infiltration,
@@ -359,78 +439,77 @@ pub fn run(
                         if !ach.is_finite() || ach < 0.0 {
                             return Err("Hourly infiltration must be finite and nonnegative".into());
                         }
-                        let eta = if *recovery_bypass {
-                            let heating = last[i] > 1e-3 || t_air <= set_h[i] + 1e-6;
-                            let cooling = last[i] < -1e-3 || t_air >= set_c[i] - 1e-6;
-                            let active = (heating && theta_e < t_air - 1e-6)
-                                || (cooling && theta_e > t_air + 1e-6);
-                            if active {
-                                *recovery_effectiveness
-                            } else {
-                                0.0
-                            }
+                        let unit = air_capacity_j_m3_k * volume_m3 / 3600.0;
+                        let recovered =
+                            unit * (ach + ventilation[hour] * (1.0 - *recovery_effectiveness));
+                        if *recovery_bypass {
+                            (unit * (ach + ventilation[hour]), recovered, true)
                         } else {
-                            *recovery_effectiveness
-                        };
-                        let effective = ach + ventilation[hour] * (1.0 - eta);
-                        air_capacity_j_m3_k * volume_m3 * effective / 3600.0
+                            (recovered, recovered, false)
+                        }
                     }
                 };
+                h_bypass[i] = bypassed;
+                h_recovery[i] = recovered;
+                optional[i] = optional_recovery;
             }
-            for i in 0..n {
-                weighted[i] = net.c_dt[i] * state[i];
-                let mut coupling = 0.0;
-                for (a, h) in net.m_air[i * z..(i + 1) * z].iter().zip(&h_ve) {
-                    coupling += a * (h * theta_e);
-                }
-                y[i] = coupling;
-            }
-            matvec_add(&net.m, n, n, &weighted, &mut y);
-            matvec_add(&net.mp, n, k, row, &mut y);
-
-            // Woodbury: S = I + D M_aa; free = y − M_a S⁻¹ D y_a; R = M_h − M_a S⁻¹ D M_h,a.
-            let mut s = vec![0.0; z * z];
-            let mut rhs = vec![0.0; z * (1 + z)];
+            // Recovery acts only when it reduces the load (EnergyPlus ideal loads): the
+            // hour is first solved with the exchanger bypassed; a zone that then needs
+            // heating with colder outdoor air, or cooling with warmer, recovers.
+            h_ve.copy_from_slice(&h_bypass);
+            solve_hour(
+                net,
+                &state,
+                row,
+                theta_e,
+                &h_ve,
+                &set_h,
+                &set_c,
+                &heat,
+                &cool,
+                &mut weighted,
+                &mut y,
+                &mut response,
+                &mut free_t,
+                &mut gain,
+                &mut power,
+            )?;
+            let mut changed = false;
             for i in 0..z {
-                for j in 0..z {
-                    s[i * z + j] = if i == j { 1.0 } else { 0.0 } + h_ve[i] * net.m_air[i * z + j];
+                if !optional[i] {
+                    continue;
                 }
-                rhs[i * (1 + z)] = h_ve[i] * y[i];
-                for j in 0..z {
-                    rhs[i * (1 + z) + 1 + j] = h_ve[i] * net.m_hvac[i * z + j];
-                }
-            }
-            solve_small(&mut s, &mut rhs, z, 1 + z)?;
-            for i in 0..n {
-                let mut free_correction = 0.0;
-                for j in 0..z {
-                    free_correction += net.m_air[i * z + j] * rhs[j * (1 + z)];
-                }
-                y[i] -= free_correction;
+                let mut air = y[i];
                 for c in 0..z {
-                    let mut correction = 0.0;
-                    for j in 0..z {
-                        correction += net.m_air[i * z + j] * rhs[j * (1 + z) + 1 + c];
-                    }
-                    response[i * z + c] = net.m_hvac[i * z + c] - correction;
+                    air += response[i * z + c] * power[c];
+                }
+                let t_air = state[i];
+                let heating = power[i] > 1e-3 || air < set_h[i] - 1e-6;
+                let cooling = power[i] < -1e-3 || air > set_c[i] + 1e-6;
+                if (heating && theta_e < t_air - 1e-6) || (cooling && theta_e > t_air + 1e-6) {
+                    h_ve[i] = h_recovery[i];
+                    changed = true;
                 }
             }
-            for r in 0..z {
-                let weights = &net.control[r * n..(r + 1) * n];
-                let mut value = 0.0;
-                for i in 0..n {
-                    value += weights[i] * y[i];
-                }
-                free_t[r] = value;
-                for c in 0..z {
-                    let mut value = 0.0;
-                    for i in 0..n {
-                        value += weights[i] * response[i * z + c];
-                    }
-                    gain[r * z + c] = value;
-                }
+            if changed {
+                solve_hour(
+                    net,
+                    &state,
+                    row,
+                    theta_e,
+                    &h_ve,
+                    &set_h,
+                    &set_c,
+                    &heat,
+                    &cool,
+                    &mut weighted,
+                    &mut y,
+                    &mut response,
+                    &mut free_t,
+                    &mut gain,
+                    &mut power,
+                )?;
             }
-            solve_thermostats(&free_t, &gain, &set_h, &set_c, &heat, &cool, &mut power)?;
             for i in 0..n {
                 let mut value = y[i];
                 for c in 0..z {
@@ -454,7 +533,6 @@ pub fn run(
                 out.power[hour * z + r] = power[r];
                 out.air[hour * z + r] = state[r];
                 out.operative[hour * z + r] = value;
-                last[r] = power[r];
             }
             out.probe[hour] = probe;
         }

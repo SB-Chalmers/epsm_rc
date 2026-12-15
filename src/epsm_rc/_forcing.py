@@ -169,11 +169,14 @@ class HourlyInputs:
         if self.recovery_bypass:
             # Recovery acts only when it reduces the load (the EnergyPlus ideal-loads
             # rule): in heating mode with colder outdoor air, or cooling mode with
-            # warmer. The mode is judged one hour lagged, from the previous hour's
+            # warmer. Here, for 5R1C, the mode is judged one hour lagged, from the
+            # previous hour's
             # HVAC power or its air temperature against the setpoints, so a zone
             # that needs heat but has none available still counts as heating.
             # Tolerances keep the decision identical in the Python and Rust loops
-            # when the air sits on a setpoint to rounding precision.
+            # when the air sits on a setpoint to rounding precision. ISO 52016-1
+            # replaces this decision with the same-hour rule in
+            # _iso52016_platform._run_python and the Rust kernel.
             last = getattr(model, "_last_hvac_power", 0.0)
             heating = last > 1e-3 or model.t_air <= float(self.heating_setpoints[hour]) + 1e-6
             cooling = last < -1e-3 or model.t_air >= float(self.cooling_setpoints[hour]) - 1e-6

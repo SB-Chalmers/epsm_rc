@@ -23,6 +23,17 @@ with a suggested next step.
 
 ## Other changes
 
+**ISO 52016-1 now decides heat recovery within the hour, as EnergyPlus ideal loads
+do, so heating falls in low-load buildings with high-efficiency recovery.** With
+`heat_recovery="when_beneficial"` (default), recovery is used only in heating or
+cooling mode. The mode used to come from the previous hour, so after an hour that
+recovery alone held at the setpoint, recovery switched off and the zone was
+heated. Now each hour is solved with the exchanger bypassed, and a zone that would
+then need heating (or cooling) recovers in that hour, the EnergyPlus rule. In the
+catalogue stand-ins, multifamily blocks in the Advanced state move from 1.16 to
+0.97 × EnergyPlus and single-family houses from 1.15 to 1.09 ×; buildings without
+recovery do not change. 5R1C keeps the one-hour lag. (#176)
+
 **ISO 13370 ground now takes a declared foundation wall, so newer single-family
 houses no longer fall back to the conductance multiplier.** EPSM's `ubem_v1`
 record policy gives single-family houses with an insulated slab an insulated

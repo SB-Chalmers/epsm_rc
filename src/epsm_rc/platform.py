@@ -152,8 +152,10 @@ class RCSettings:
     heat_recovery : HeatRecovery or str
         ``when_beneficial`` (default) recovers sensible heat only when it reduces
         the load: in heating mode with outdoor air colder than the zone, or
-        cooling mode with outdoor air warmer. The mode comes from the previous
-        hour's HVAC power or air temperature against the setpoints. Other hours
+        cooling mode with outdoor air warmer. ISO 52016-1 takes the mode within
+        the hour, as EnergyPlus ideal loads do (the hour solved with the
+        exchanger bypassed); 5R1C takes it from the previous hour's HVAC power
+        or air temperature against the setpoints. Other hours
         bypass the exchanger, so summer ventilation cools freely, as EnergyPlus
         ideal loads do. ``always`` recovers in every hour.
     interior_solar_distribution : InteriorSolarDistribution or str
