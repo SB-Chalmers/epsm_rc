@@ -56,6 +56,16 @@ slab (150 mm concrete on 150 mm insulation) :math:`\Psi` is 0.47 W/(m·K),
 about as much heat as the floor itself loses on a 10 m by 8 m house. The value
 and its inputs are in ``diagnostics["ground_reduction"]["slab_edge"]``.
 
+When Core declares the foundation wall (``FoundationSpec.footing_wall``, with
+``wall_depth_below_slab_m``), the section uses that wall instead of the default
+block: its layers from the slab outwards, as wide as their total thickness and
+reaching that far below the slab, as in Kiva. EPSM's ``ubem_v1`` record policy
+gives single-family houses an insulated edge beam of this kind (100 mm of the
+slab insulation outside the slab concrete, 0.3 m below the slab); it lowers
+:math:`\Psi` for the reference slab from 0.47 to about 0.21 W/(m·K). The ISO
+13370 floor terms do not change. A declared wall under a basement and a
+footing block (``footing_material``) are refused.
+
 The section is steady and two-dimensional. It has no solar gain on the ground
 and no corner effect. Basements get no edge term; their walls are in the ISO
 13370 coefficients. The ``conductance_multiplier`` policy is unchanged.

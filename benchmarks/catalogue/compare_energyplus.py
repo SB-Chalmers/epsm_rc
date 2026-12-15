@@ -23,6 +23,12 @@ Usage::
         --energyplus /path/to/energyplus --workers 4
     python benchmarks/catalogue/compare_energyplus.py --summarise outputs/catalogue
 
+After an RC-only change, ``--reuse-energyplus`` takes each case's EnergyPlus
+heating from an earlier ``results.json`` and reruns RC alone::
+
+    python benchmarks/catalogue/compare_energyplus.py --directory outputs/rerun \
+        --reuse-energyplus benchmarks/catalogue/results/results.json --workers 4
+
 Needs epsm (with ``record_assembly``), epsm_db and EnergyPlus 24.2.
 """
 
@@ -156,7 +162,7 @@ def make_building(case, weather):
 
 
 def run_case(task):
-    case, directory, energyplus = task
+    case, directory, energyplus, reused = task
     import numpy as np
     from epsm import Weather
 
@@ -170,16 +176,22 @@ def run_case(task):
     except (TypeError, ValueError) as error:
         return {**row, "status": "not assembled", "reason": str(error)[:300]}
     row["area_m2"] = float(building.to_spec(weather).load_reference_area_m2 or 0) or None
-    try:
-        eplus = building.simulate(
-            engine="energyplus",
-            weather=weather,
-            energyplus=energyplus,
-            directory=Path(directory) / "energyplus" / identifier,
-        ).energy
-    except Exception as error:  # noqa: BLE001 - keep the case and its reason
-        return {**row, "status": "energyplus failed", "reason": str(error)[:300]}
-    reference = float(np.sum(eplus.hourly["space_heating_demand_kwh"]))
+    if reused is not None:
+        earlier = reused.get(identifier, {})
+        if "energyplus_heating_kwh" not in earlier:
+            return {**row, "status": "energyplus failed", "reason": "no earlier EnergyPlus result"}
+        reference = float(earlier["energyplus_heating_kwh"])
+    else:
+        try:
+            eplus = building.simulate(
+                engine="energyplus",
+                weather=weather,
+                energyplus=energyplus,
+                directory=Path(directory) / "energyplus" / identifier,
+            ).energy
+        except Exception as error:  # noqa: BLE001 - keep the case and its reason
+            return {**row, "status": "energyplus failed", "reason": str(error)[:300]}
+        reference = float(np.sum(eplus.hourly["space_heating_demand_kwh"]))
     row["energyplus_heating_kwh"] = reference
     for label, engine in (
         ("rc_default", RCEngine()),
@@ -278,15 +290,24 @@ def main():
     parser.add_argument("--energyplus")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--summarise", metavar="DIRECTORY")
+    parser.add_argument(
+        "--reuse-energyplus",
+        metavar="RESULTS",
+        help="take EnergyPlus heating from an earlier results.json and rerun RC only",
+    )
     args = parser.parse_args()
     if args.summarise:
         summarise(args.summarise)
         return
-    if not args.directory or not args.energyplus:
-        parser.error("--directory and --energyplus are required to run the cases")
+    if not args.directory or not (args.energyplus or args.reuse_energyplus):
+        parser.error("--directory and --energyplus (or --reuse-energyplus) are required")
+    reused = None
+    if args.reuse_energyplus:
+        rows = json.loads(Path(args.reuse_energyplus).read_text())
+        reused = {row["case"]: row for row in rows}
     directory = Path(args.directory)
     directory.mkdir(parents=True, exist_ok=False)
-    tasks = [(case, str(directory), args.energyplus) for case in cases()]
+    tasks = [(case, str(directory), args.energyplus, reused) for case in cases()]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         rows = list(pool.map(run_case, tasks))
     (directory / "results.json").write_text(json.dumps(rows, indent=2) + "\n")

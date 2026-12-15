@@ -23,6 +23,17 @@ with a suggested next step.
 
 ## Other changes
 
+**ISO 13370 ground now takes a declared foundation wall, so newer single-family
+houses no longer fall back to the conductance multiplier.** EPSM's `ubem_v1`
+record policy gives single-family houses with an insulated slab an insulated
+edge beam: Core's `FoundationSpec.footing_wall` with a depth below the slab. RC
+refused it and used the multiplier. The slab-edge section now takes the declared
+wall's layers and depth, as EnergyPlus Kiva does, and the ISO 13370 floor terms
+are unchanged. For a 150 mm concrete slab on insulation the edge transmittance
+falls from 0.47 to about 0.21 W/(m·K) with that beam. In the catalogue
+stand-ins, single-family heating moves from 0.87 to 1.10 × EnergyPlus. A
+declared wall under a basement and footing blocks are still refused. (#172)
+
 **`RCEngine` now uses ISO 13370 ground with the slab-edge loss by default, so
 its heating results rise.** Without settings the engine used a fixed 0.5
 ground multiplier, which left it up to 15 % below EnergyPlus on low buildings.

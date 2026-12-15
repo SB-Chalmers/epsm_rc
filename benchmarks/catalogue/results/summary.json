@@ -1,10 +1,10 @@
 {
   "single_family_2006_2021/all": {
     "rc_default": {
-      "total": 0.8749571515423548,
-      "median": 0.8695773838541645,
+      "total": 1.0959024322391506,
+      "median": 1.1039252326652758,
       "cases": 48,
-      "within_20_percent": 36
+      "within_20_percent": 48
     },
     "rc_multiplier": {
       "total": 0.8749571515423548,
@@ -14,10 +14,10 @@
   },
   "single_family_2006_2021/existing": {
     "rc_default": {
-      "total": 0.8802620088890382,
-      "median": 0.8695773838541645,
+      "total": 1.0924509486916547,
+      "median": 1.1039252326652758,
       "cases": 16,
-      "within_20_percent": 12
+      "within_20_percent": 16
     },
     "rc_multiplier": {
       "total": 0.8802620088890382,
@@ -27,8 +27,8 @@
   },
   "single_family_2006_2021/standard": {
     "rc_default": {
-      "total": 0.8903149074585432,
-      "median": 0.8823643345530723,
+      "total": 1.0737134961204042,
+      "median": 1.0760311994398322,
       "cases": 16,
       "within_20_percent": 16
     },
@@ -40,10 +40,10 @@
   },
   "single_family_2006_2021/advanced": {
     "rc_default": {
-      "total": 0.8358640945630548,
-      "median": 0.8238283114349669,
+      "total": 1.1455376455811999,
+      "median": 1.143306728604164,
       "cases": 16,
-      "within_20_percent": 8
+      "within_20_percent": 16
     },
     "rc_multiplier": {
       "total": 0.8358640945630548,
