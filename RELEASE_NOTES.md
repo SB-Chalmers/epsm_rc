@@ -1,3 +1,7 @@
+# Unreleased (after the year-end release)
+
+- ISO 52016-1: windows behind overhangs, reveals, fins or balconies lose less heat to the night sky, because the devices hide part of the sky; the window's sky view factor is scaled by the share of sky the devices leave. In ASHRAE 140 Case 630 the heating added by the overhang and fins falls from 0.46 to 0.41 MWh (EnergyPlus 0.26). (#206)
+
 # Unreleased
 
 ## Publishing to PyPI

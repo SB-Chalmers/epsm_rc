@@ -235,6 +235,10 @@ the product of separate factors, which would count the shared corner twice.
   front of the pane, weighted by their cosine to the pane and their solid angle.
   The pane keeps that share of its isotropic sky view factor.
 - Ground-reflected radiation and opaque walls are unchanged, as for overhangs.
+- Long-wave sky loss (ISO 52016-1): a shaded window's sky view factor is
+  scaled by the same sky view share, because the hidden part of the sky is
+  replaced by devices near outdoor air temperature. Overhangs use their
+  sky-diffuse factor in the same way (#206).
 
 A polygon that could only shade the pane at incidence angles beyond 85° (its
 vertical gap above the head or lateral gap beyond the side exceeds its depth
