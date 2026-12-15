@@ -869,12 +869,12 @@ class Building5R1C:
     #
     # Proper options:
     # 1. Use E+ Slab/Basement preprocessor (Bahnfleth 1989, Clements 2004)
-    # 2. Use these Swedish defaults (estimated for conditioned buildings):
-    #    [4.0, 3.5, 4.0, 6.0, 9.0, 12.0, 14.5, 14.0, 12.0, 9.0, 6.0, 4.5]
+    # 2. Use the Swedish defaults for conditioned buildings,
+    #    SWEDISH_DEFAULT_GROUND_TEMPS, which ``None`` selects
     # 3. Use simplified rule: annual_mean_air_temp ± 2-3°C damped seasonal variation
     #
-    # Swedish defaults below represent ground under heated slab-on-grade building,
-    # accounting for thermal pillow effect where building warms soil in winter.
+    # The Swedish defaults represent ground under a heated slab-on-grade building,
+    # accounting for the thermal pillow effect where the building warms soil in winter.
     ground_temps_monthly: Optional[List[float]] = None
 
     # Thermal bridge surcharge [W/(m^2.K)]
