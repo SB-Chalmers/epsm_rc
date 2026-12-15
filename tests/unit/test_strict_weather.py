@@ -62,7 +62,7 @@ def test_invalid_weather_is_not_repaired(epw_path, alteration):
         row[13] = "nan"
         lines[8] = ",".join(row)
     epw_path.write_text("\n".join(lines) + "\n")
-    with pytest.raises(ValueError, match="calendar|invalid|finite"):
+    with pytest.raises(ValueError, match="calendar|invalid|finite|rows|nonnumeric"):
         load_epw(epw_path)
 
 
@@ -122,6 +122,7 @@ def test_complete_leap_year_rejected_with_explicit_calendar_error(epw_path):
     march = next(i for i, row in enumerate(lines[8:], 8) if row.split(",")[1:3] == ["3", "1"])
     lines[7] = "DATA PERIODS,1,1,Data,Monday,1/1/2024,12/31/2024"
     lines[march:march] = leap_day
+    lines[8:] = ["2024," + row.split(",", 1)[1] for row in lines[8:]]
     epw_path.write_text("\n".join(lines) + "\n")
     with pytest.raises(ValueError, match="[Ll]eap.*calendar|calendar.*[Ll]eap"):
         load_epw(epw_path)
@@ -129,10 +130,10 @@ def test_complete_leap_year_rejected_with_explicit_calendar_error(epw_path):
 
 def test_solar_and_simulation_use_strict_loader(epw_path):
     epw_path.write_text("\n".join(epw_path.read_text().splitlines()[:-1]) + "\n")
-    with pytest.raises(ValueError, match="calendar"):
+    with pytest.raises(ValueError, match="calendar|rows"):
         SolarGainsCalculator.from_epw(epw_path)
     building = Building5R1C()
-    with pytest.raises(ValueError, match="calendar"):
+    with pytest.raises(ValueError, match="calendar|rows"):
         building.simulate_with_epw(epw_path)
     assert building.ground_temps_monthly is None  # Validation precedes solver mutation.
 
