@@ -13,6 +13,7 @@
 """Preparation reuse must never reuse a thermal state or conceal input edits."""
 
 from contextlib import nullcontext
+from dataclasses import replace
 from importlib.resources import files
 
 import numpy as np
@@ -21,6 +22,7 @@ from epsm_core import Weather
 from epsm_core.specs import ScheduleSpec
 
 from epsm_rc import PreparationCache, RCSettings, simulate_building
+from epsm_rc.options import SolarTime
 
 
 def settings():
@@ -117,3 +119,36 @@ def test_identity_is_reported_without_discarding_identical_weather(
         )
     assert second.run_id != first.run_id
     assert cache.misses >= misses
+
+
+def test_runs_without_a_cache_share_weather_preparation(reference_building, synthetic_weather):
+    from epsm_rc import platform
+
+    weather = Weather.from_epw(files("epsm_rc").joinpath("data/epw/goteborg.epw"))
+    shared = platform._DEFAULT_WEATHER_CACHE
+    platform.clear_default_weather_cache()
+    cold = simulate_building(reference_building, weather=weather, settings=settings())
+    misses = shared.misses
+    assert misses >= 3  # calendar, weather arrays and solar geometry
+    warm = simulate_building(reference_building, weather=weather, settings=settings())
+    assert_same(cold, warm)
+    assert shared.misses == misses and shared.hits >= 3
+
+    # Another weather file, or a setting the solar geometry depends on, misses.
+    other = Weather.from_epw(synthetic_weather)
+    simulate_building(reference_building, weather=other, settings=settings())
+    assert shared.misses > misses
+    misses = shared.misses
+    midpoint = replace(settings(), solar_time=SolarTime.MIDPOINT)
+    simulate_building(reference_building, weather=weather, settings=midpoint)
+    assert shared.misses > misses
+
+    # Values are read-only, so a run cannot change what the next one sees.
+    for value in shared._entries.values():
+        for array in value.values() if hasattr(value, "values") else value:
+            if isinstance(array, np.ndarray):
+                assert not array.flags.writeable
+
+    platform.clear_default_weather_cache()
+    assert len(shared) == 0
+    assert_same(cold, simulate_building(reference_building, weather=weather, settings=settings()))

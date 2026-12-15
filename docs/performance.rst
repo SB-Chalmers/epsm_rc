@@ -57,6 +57,35 @@ small and simple. Speed is not the only difference: RC runs in-process, needs no
 EnergyPlus installation and writes no files, so it fits inside search and
 screening loops over many variants of a building.
 
+Repeat runs on the same weather
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The weather-only steps are the calendar check, the parsed EPW, solar geometry
+and plane irradiance. They depend only on the weather file, its calendar year,
+the location and the settings. Since #193, runs that pass no
+``PreparationCache`` share them through a small read-only cache for the process,
+with the same keys an explicit cache uses. Each run still checks the weather
+bytes against the captured checksum. Median seconds per run in a loop over the
+same buildings, Rust kernel:
+
+.. list-table:: Repeat runs without a caller cache
+   :header-rows: 1
+
+   * - Buildings
+     - Before
+     - After
+   * - Reference houses (11)
+     - 0.57
+     - 0.16
+   * - Catalogue stand-ins (21)
+     - 0.90
+     - 0.45
+
+The first run on a weather file still parses it. smhi2epw's faster ``read_epw``
+(smhi2epw#58) cuts that parse from about 0.18 s to 0.07 s per read. After both
+changes, the hourly solve is about half of a stand-in run. Most of the rest is
+Core resolving the building (about 0.24 s for a stand-in), which RC does not own.
+
 Rerun with::
 
     python benchmarks/speed/compare_runtime.py --directory outputs/speed \
