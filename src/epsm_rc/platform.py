@@ -1510,9 +1510,21 @@ def _facade_detail_shading(preparation):
 
 
 def _prepare_radiation(
-    preparation, model, elements, attic, areas, optical_models, element_irradiance=None
+    preparation,
+    model,
+    elements,
+    attic,
+    areas,
+    optical_models,
+    element_irradiance=None,
+    irradiance_only=(),
 ):
-    """Prepare solar and sky forcing using the building's captured weather buffers."""
+    """Prepare solar and sky forcing using the building's captured weather buffers.
+
+    ``irradiance_only`` holds outdoor elements of other zones (an unconditioned
+    basement's walls above grade): their plane irradiance goes into
+    ``element_irradiance`` but adds nothing to this domain's solar gains.
+    """
     from epsm_core.bridges import thermal_bridge_uplifts
     from epsm_core.geometry import facade_catalog
 
@@ -1603,13 +1615,16 @@ def _prepare_radiation(
     # Windows of one glazing on one facade share incidence angles and optical
     # properties, so each (orientation, glazing) pair is evaluated once.
     window_optics = {}
-    for element in elements:
+    owned = {element.identifier for element in elements}
+    for element in (*elements, *irradiance_only):
         if element.identifier in attic.shell_element_ids:
             continue
         role = element.role.value
         if element.boundary != "Outdoors":
             continue
-        if role not in {"WINDOW", "ROOF", "TOP_FLOOR"} and not role.startswith("EXT_WALL"):
+        if role not in {"WINDOW", "ROOF", "TOP_FLOOR", "BASEMENT_WALL"} and not role.startswith(
+            "EXT_WALL"
+        ):
             continue
         roof = role in {"ROOF", "TOP_FLOOR"}
         azimuth = 180 if roof else facades[element.facade_id].azimuth_deg
@@ -1662,6 +1677,8 @@ def _prepare_radiation(
         poa = channels["poa_global"]
         if element_irradiance is not None and role != "WINDOW":
             element_irradiance[element.identifier] = poa
+        if element.identifier not in owned:
+            continue
         if role == "WINDOW":
             if settings.window_optics == WindowOptics.CONSTANT_SHGC:
                 factor = (
@@ -2233,7 +2250,19 @@ def _prepare_domain(preparation, *, domain=None):
         overhang_shading,
         facade_shading,
     ) = _prepare_radiation(
-        preparation, model, scope.elements, attic, areas, optical_models, element_irradiance
+        preparation,
+        model,
+        scope.elements,
+        attic,
+        areas,
+        optical_models,
+        element_irradiance,
+        irradiance_only=tuple(
+            element
+            for zone in (basement.zones if basement is not None and iso52016_model else ())
+            for element in zone["elements"]
+            if element.boundary == "Outdoors"
+        ),
     )
     model.t_m = model.t_air = model.t_s = float(heat_set[0])
     reduction = DomainReduction(
