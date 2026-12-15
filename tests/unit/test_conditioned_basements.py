@@ -172,7 +172,12 @@ def test_distinct_basement_controls_survive_domain_preparation_and_cached_resump
         np.testing.assert_array_equal(results[0].hourly[key], results[1].hourly[key])
     result = results[0]
     np.testing.assert_allclose(result.hourly["main_indoor_temperature_c"], 20, atol=1e-7)
-    np.testing.assert_allclose(result.hourly["basement_indoor_temperature_c"], 18, atol=1e-7)
+    # Heated to 18 °C. Since epsm_core#158 the floor above is internal, so the 20 °C
+    # storey above can warm the basement past its setpoint (no cooling), but never
+    # above the storey that warms it.
+    basement = result.hourly["basement_indoor_temperature_c"]
+    assert basement.min() >= 18 - 1e-7
+    assert (basement <= result.hourly["main_indoor_temperature_c"] + 1e-7).all()
     np.testing.assert_array_equal(
         result.hourly["interzone_heat_to_main_w"], -result.hourly["interzone_heat_to_basement_w"]
     )
