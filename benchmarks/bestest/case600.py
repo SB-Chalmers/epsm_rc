@@ -182,7 +182,9 @@ def make_building():
         Single-zone Case 600 with layered constructions, south glazing,
         infiltration, constant gains and the 20/27 °C thermostat.
     """
-    from epsm_core import Building, Footprint, GeometrySpec, HVACSystem, ScheduleSpec
+    from epsm_core import Building, Footprint
+    from epsm_core.building import HVACSystem
+    from epsm_core.specs import GeometrySpec, ScheduleSpec
     from epsm_core.specs.facade import FacadeOverride
     from epsm_core.specs.physics import (
         AirflowSpec,
@@ -190,7 +192,7 @@ def make_building():
         GainPartitionSpec,
         GroundTemperatureSpec,
     )
-    from epsm_data import construction_set_from_dict, construction_set_to_dict
+    from epsm_data.catalogue import construction_set_from_dict, construction_set_to_dict
 
     geometry = GeometrySpec.from_footprint(
         Footprint.rectangle(FLOOR_LENGTH_M, FLOOR_WIDTH_M), storeys=1, storey_height_m=HEIGHT_M

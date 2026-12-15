@@ -423,7 +423,8 @@ def make_building(case):
     the roof. The slab lies below the 0.2 m sill and only screens the window
     from ground-reflected radiation, which neither RC nor EnergyPlus shades.
     """
-    from epsm_core import HVACSystem, ScheduleSpec
+    from epsm_core.building import HVACSystem
+    from epsm_core.specs import ScheduleSpec
     from epsm_core.specs.facade import (
         BalconySpec,
         FacadeOverride,
@@ -431,7 +432,7 @@ def make_building(case):
         WindowLayoutSpec,
     )
     from epsm_core.specs.physics import AirflowSpec
-    from epsm_data import construction_set_from_dict, construction_set_to_dict
+    from epsm_data.catalogue import construction_set_from_dict, construction_set_to_dict
 
     building = base.make_building()
     building.identifier = f"bestest-{case.name.lower()}"

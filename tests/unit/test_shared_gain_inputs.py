@@ -16,7 +16,8 @@ from importlib.resources import files
 
 import numpy as np
 import pytest
-from epsm_core import GainPartitionSpec, ScheduleSpec, Weather
+from epsm_core import Weather
+from epsm_core.specs import GainPartitionSpec, ScheduleSpec
 
 from epsm_rc import RCSettings, simulate_building
 

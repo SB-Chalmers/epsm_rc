@@ -16,15 +16,13 @@ from importlib.resources import files
 
 import numpy as np
 import pytest
-from epsm_core import (
-    Building,
+from epsm_core import Building, Footprint, Weather
+from epsm_core.specs import (
     BuildingPart,
-    Footprint,
     GeometrySpec,
     RoofSpec,
     ScheduleSpec,
     UnconditionedExchangeSpec,
-    Weather,
     ZoneUseSpec,
     ZoningSpec,
 )

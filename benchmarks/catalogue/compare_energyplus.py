@@ -164,7 +164,7 @@ def make_building(case, weather):
 def run_case(task):
     case, directory, energyplus, reused = task
     import numpy as np
-    from epsm import Weather
+    from epsm_core import Weather
 
     from epsm_rc.engine import FALLBACK_SETTINGS, RCEngine
 

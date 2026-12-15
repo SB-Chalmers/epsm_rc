@@ -19,7 +19,9 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from epsm_core import Building, CompilerSettings, HourlyOutputRequest, Weather, run_building
+from epsm_core import Building, Weather
+from epsm_core.building_adapter import run_building
+from epsm_core.settings import CompilerSettings, HourlyOutputRequest
 
 from epsm_rc import RCSettings, simulate_building
 

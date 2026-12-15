@@ -196,7 +196,7 @@ def _metrics(candidate, reference):
 
 def run_case(task):
     archetype, state, orientation, directory, energyplus = task
-    from epsm import Weather
+    from epsm_core import Weather
 
     case = f"{archetype}-{state}-{orientation:03d}"
     weather = Weather.from_epw(files("epsm_rc") / "data/epw/goteborg.epw", calendar_year=YEAR)

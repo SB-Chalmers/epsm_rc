@@ -30,7 +30,7 @@ def test_legacy_areas_facades_and_windows_match_core(case, monkeypatch):
         if case == "rectangle"
         else rotate(Polygon([(0, 0), (20, 0), (20, 10), (10, 10), (10, 20), (0, 20)]), 33)
     )
-    native = core.GeometrySpec.from_footprint(polygon, storeys=2, storey_height_m=3)
+    native = core.specs.GeometrySpec.from_footprint(polygon, storeys=2, storey_height_m=3)
     catalog_calls, window_calls = [], []
     original_catalog, original_windows = core_geometry.facade_catalog, facades.window_rectangles
 
@@ -59,7 +59,7 @@ def test_legacy_areas_facades_and_windows_match_core(case, monkeypatch):
     wrapper.set_wwr_per_segment(selected)
     params = wrapper.get_5r1c_params()
     assert window_calls
-    glazing = core.GlazingSpec(
+    glazing = core.specs.GlazingSpec(
         u_value_w_m2k=1.2,
         solar_heat_gain_coefficient=0.4,
         visible_transmittance=0.5,

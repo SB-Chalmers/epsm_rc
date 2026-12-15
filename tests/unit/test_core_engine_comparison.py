@@ -43,7 +43,9 @@ def authored_fixture(case):
         if case == "rectangle"
         else Polygon([(0, 0), (20, 0), (20, 10), (10, 10), (10, 20), (0, 20)])
     )
-    building.geometry = core.GeometrySpec.from_footprint(polygon, storeys=1, storey_height_m=3)
+    building.geometry = core.specs.GeometrySpec.from_footprint(
+        polygon, storeys=1, storey_height_m=3
+    )
     # Supply unmistakable physical values by replacing immutable fixture leaves.
     selected = dict(building.construction_set.elements)
     wall_role = next(role for role in selected if role.value == "EXT_WALL")
@@ -74,8 +76,8 @@ def authored_fixture(case):
     selected[window_role] = replace(selected[window_role], u_value=1.37, shgc=0.44, vt=0.6)
     building.construction_set = replace(building.construction_set, elements=selected)
     building.operation = building.operation.updated(
-        heating_setpoint=core.ScheduleSpec.constant(19.5),
-        cooling_setpoint=core.ScheduleSpec.constant(29.0),
+        heating_setpoint=core.specs.ScheduleSpec.constant(19.5),
+        cooling_setpoint=core.specs.ScheduleSpec.constant(29.0),
     )
     building.facade = building.facade.updated(default_wwr=0.12)
     return building

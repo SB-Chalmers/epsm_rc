@@ -17,17 +17,15 @@ from pathlib import Path
 
 import numpy as np
 import pytest
-from epsm_core import (
-    Building,
-    Footprint,
+from epsm_core import Building, Footprint, Weather
+from epsm_core.building_adapter import run_building
+from epsm_core.specs import (
     FoundationSpec,
     GainPartitionSpec,
     GeometrySpec,
     GroundTemperatureSpec,
     PartyWall,
     ScheduleSpec,
-    Weather,
-    run_building,
 )
 
 from epsm_rc import RCSettings, simulate_building
@@ -194,7 +192,7 @@ def test_conditioned_basement_and_finite_attic_share_physical_controls_in_real_e
     tmp_path,
     synthetic_weather,
 ):
-    from epsm_core import RoofSpec, UnconditionedExchangeSpec, ZoneUseSpec
+    from epsm_core.specs import RoofSpec, UnconditionedExchangeSpec, ZoneUseSpec
 
     engine = os.environ.get("ENERGYPLUS_EXE")
     if not engine or not Path(engine).is_file():

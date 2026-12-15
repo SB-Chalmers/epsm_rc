@@ -212,7 +212,7 @@ def test_cache_reuses_geometry_across_operations_weather_and_invalidates_context
     synthetic_weather,
     monkeypatch,
 ):
-    from epsm_core import ScheduleSpec
+    from epsm_core.specs import ScheduleSpec
 
     from epsm_rc import shading
 
@@ -280,7 +280,8 @@ def test_resolved_scene_rotation_preserves_relative_horizon_angles(
 
 @pytest.mark.parametrize("shape", ["flat", "gable", "mono_pitch"])
 def test_cold_attic_shell_receives_horizon_shading(shape):
-    from epsm_core import Building, GeometrySpec, RoofSpec, UnconditionedExchangeSpec
+    from epsm_core import Building
+    from epsm_core.specs import GeometrySpec, RoofSpec, UnconditionedExchangeSpec
 
     building = Building(
         preset="illustrative-reference",

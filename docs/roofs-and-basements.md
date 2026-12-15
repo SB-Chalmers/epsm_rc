@@ -21,15 +21,8 @@ Against EnergyPlus the two models agree within a few percent on heating; see
 `benchmarks/iso52016/results/zones_summary.md` for zone temperatures and cooling.
 
 ```python
-from epsm_core import (
-    Building,
-    Footprint,
-    GeometrySpec,
-    RoofSpec,
-    ScheduleSpec,
-    UnconditionedExchangeSpec,
-    ZoneUseSpec,
-)
+from epsm_core import Building, Footprint
+from epsm_core.specs import GeometrySpec, RoofSpec, ScheduleSpec, UnconditionedExchangeSpec, ZoneUseSpec
 from epsm_rc import RCSettings
 
 building = Building(

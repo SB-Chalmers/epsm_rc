@@ -16,18 +16,16 @@ import os
 from pathlib import Path
 
 import pytest
-from epsm_core import (
-    Building,
-    Footprint,
+from epsm_core import Building, Footprint, Weather
+from epsm_core.building_adapter import run_building
+from epsm_core.specs import (
     FoundationSpec,
     GeometrySpec,
     GroundTemperatureSpec,
     RoofSpec,
     ScheduleSpec,
     UnconditionedExchangeSpec,
-    Weather,
     ZoneUseSpec,
-    run_building,
 )
 
 from epsm_rc import RCSettings, simulate_building

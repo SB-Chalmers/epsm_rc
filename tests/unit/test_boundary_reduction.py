@@ -16,7 +16,8 @@ from importlib.resources import files
 
 import numpy as np
 import pytest
-from epsm_core import Building, BuildingPart, Footprint, GeometrySpec, PartyWall, Weather
+from epsm_core import Building, Footprint, Weather
+from epsm_core.specs import BuildingPart, GeometrySpec, PartyWall
 
 from epsm_rc import PreparationCache, RCSettings, simulate_building
 

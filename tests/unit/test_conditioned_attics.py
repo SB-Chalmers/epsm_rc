@@ -15,7 +15,8 @@
 from importlib.resources import files
 
 import pytest
-from epsm_core import Building, Footprint, GeometrySpec, RoofSpec, Weather
+from epsm_core import Building, Footprint, Weather
+from epsm_core.specs import GeometrySpec, RoofSpec
 
 from epsm_rc import RCSettings, preflight, simulate_building
 
@@ -75,7 +76,7 @@ def test_conditioned_attic_is_heated_space(weather, thermal_model):
 
 
 def test_conditioned_attic_with_conditioned_basement_and_zone_use(weather):
-    from epsm_core import ScheduleSpec, ZoneUseSpec
+    from epsm_core.specs import ScheduleSpec, ZoneUseSpec
 
     both = building(HEATED_ATTIC, basement_depth_m=2.5, basement_conditioned=True)
     assert preflight(both, weather=weather, settings=settings())["ready"]

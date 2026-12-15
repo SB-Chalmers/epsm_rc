@@ -108,12 +108,12 @@ def test_public_core_adapter_uses_same_recovery_with_unrecovered_natural_flow(
     from epsm_rc import RCSettings, platform
 
     building = core.Building(preset="illustrative-reference")
-    building.geometry = core.GeometrySpec.from_footprint(
+    building.geometry = core.specs.GeometrySpec.from_footprint(
         Polygon([(0, 0), (12, 0), (12, 10), (0, 10)]),
         storeys=1,
         storey_height_m=2.5,
     )
-    airflow = core.AirflowSpec(
+    airflow = core.specs.AirflowSpec(
         topology=topology,
         envelope_infiltration_ach=0.2,
         natural_exchange_ach=natural,

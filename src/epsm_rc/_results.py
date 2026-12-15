@@ -231,7 +231,7 @@ def add_delivery(result, spec, domains, indoor_temperatures):
     result : epsm_core.results.SimulationResult
         Whole-building RC result with hourly space-heating and DHW demand in kWh.
         Updated in place and returned.
-    spec : epsm_core.BuildingSpec
+    spec : epsm_core.specs.BuildingSpec
         Validated building input that declares delivery and PV systems.
     domains : sequence of PreparedDomain
         Every solved conditioned domain, each with its load reference area in

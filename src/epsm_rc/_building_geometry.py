@@ -15,7 +15,7 @@
 """Footprint geometry for ParametricBuilding, backed by Core geometry.
 
 Internal since 0.14.0: the public ``BuildingGeometry`` was removed. Author
-geometry with Core (``epsm_core.GeometrySpec.from_footprint``,
+geometry with Core (``epsm_core.specs.GeometrySpec.from_footprint``,
 ``WindowLayoutSpec``, ``FacadeSpec`` and ``Building``) and read GIS footprints
 with ``epsm_core.gis``. ``ParametricBuilding`` keeps using this class for its
 non-rectangular footprints.
@@ -28,26 +28,38 @@ import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
-from types import ModuleType
+from types import SimpleNamespace
 from typing import TYPE_CHECKING
 
 from shapely.affinity import rotate, translate
 from shapely.geometry import MultiPolygon, Polygon
 
 if TYPE_CHECKING:
-    from epsm_core import Building, FacadeSpec, GeometrySpec, GlazingSpec, WindowLayoutSpec
+    from epsm_core import Building
     from epsm_core.geometry import FacadeInfo
+    from epsm_core.specs import FacadeSpec, GeometrySpec, GlazingSpec, WindowLayoutSpec
 
 
-def _core() -> ModuleType:
+def _core() -> SimpleNamespace:
     """Load the coordinated Core API without making the base RC import depend on it."""
     try:
         import epsm_core
+        from epsm_core import specs
 
-        if not hasattr(epsm_core, "GeometrySpec") or not hasattr(epsm_core, "Building"):
-            raise ImportError("The installed Core version lacks the shared authoring API")
-        return epsm_core
-    except ImportError as error:
+        names = (
+            "FacadeOverride",
+            "FacadeSpec",
+            "Footprint",
+            "GeometrySpec",
+            "GlazingSpec",
+            "ProvenanceSpec",
+            "SourceRecord",
+            "WindowLayoutSpec",
+        )
+        return SimpleNamespace(
+            Building=epsm_core.Building, **{name: getattr(specs, name) for name in names}
+        )
+    except (ImportError, AttributeError) as error:
         raise ImportError(
             "BuildingGeometry now delegates to epsm_core. Install epsm_rc[platform] "
             "with coordinated Core/Data versions; use Core GeometrySpec and FacadeSpec "
@@ -755,12 +767,12 @@ class BuildingGeometry:
 
         Parameters
         ----------
-        glazing : epsm_core.GlazingSpec or dict
+        glazing : epsm_core.specs.GlazingSpec or dict
             Explicit whole-window glazing properties; no U-value or SHGC is inferred.
 
         Returns
         -------
-        epsm_core.FacadeSpec
+        epsm_core.specs.FacadeSpec
             New facade carrying selected ratios and the explicit window layout.
 
         Raises
@@ -805,15 +817,15 @@ class BuildingGeometry:
 
         Parameters
         ----------
-        glazing : epsm_core.GlazingSpec or dict, optional
+        glazing : epsm_core.specs.GlazingSpec or dict, optional
             Required when transferring any selected WWR; no glazing is inferred.
         construction_set : epsm_core.ConstructionSet, optional
             Explicit constructions, retained on the new draft.
         hvac : epsm_core.HVACSpec, optional
             Explicit systems and airflow; omission remains visible in readiness.
-        operation : epsm_core.UseSpec, optional
+        operation : epsm_core.specs.UseSpec, optional
             Explicit operating assumptions; omission remains missing.
-        provenance : epsm_core.ProvenanceSpec or dict, optional
+        provenance : epsm_core.specs.ProvenanceSpec or dict, optional
             Supplied source records, augmented with selected GIS height evidence.
 
         Returns

@@ -64,7 +64,7 @@ def patched(model, native):
 
 
 def main():
-    from epsm import Weather
+    from epsm_core import Weather
 
     from epsm_rc import simulate_building
 

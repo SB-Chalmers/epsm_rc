@@ -47,7 +47,7 @@ def weather():
 
 def authored_building(case, building):
     core = pytest.importorskip("epsm_core")
-    building.geometry = core.GeometrySpec.from_footprint(
+    building.geometry = core.specs.GeometrySpec.from_footprint(
         geometry_fixture(case),
         storeys=1,
         storey_height_m=3,
