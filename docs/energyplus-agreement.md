@@ -17,7 +17,7 @@ truth.
 | Annual sensible cooling | Total 1.00 × E+ (stress cases, 58 of 63 within ±20 %) | Sensible coil energy only; RC has no latent load |
 | Free-floating temperature | Median hourly RMSE 0.84 K, r 0.997 | Stress cases |
 | Annual heating, real Swedish stock | **0.85 × E+ for single-family houses, 0.94 × for multifamily**, lowest in the Advanced state (0.75 and 0.87) | Two catalogue cohorts, before the slab-edge ground (not yet rerun) with multi-part geometry, cold attics, ISO 13370 ground against Kiva |
-| Annual heating, catalogue stand-in cohorts, current default | **Single-family 1.07 × E+, multifamily 1.00 ×**; Advanced 1.09 × and 0.97 × | 144 buildings assembled through the record policy for the same two cohorts and states |
+| Annual heating, catalogue stand-in cohorts, current default | **Single-family 1.03 × E+, multifamily 0.99 ×**; Advanced 1.04 × and 0.92 × | 144 buildings assembled through the record policy for the same two cohorts and states |
 | Ranking buildings and settings | Spearman 0.95–1.00 per input response | Same two cohorts |
 | Response size | Setpoint and gains close in % terms; added ventilation with high-efficiency recovery about 1.2 × E+ in absolute terms (Advanced) | Same two cohorts |
 
@@ -27,8 +27,9 @@ buildings and settings much as EnergyPlus does, but its annual heating is
 biased low, by up to a quarter in efficient, high-recovery buildings, and the
 bias varies with building type and state. With the slab-edge ground now the
 default and heat recovery decided within the hour as EnergyPlus does (#176),
-the catalogue stand-ins sit at EnergyPlus's level: multifamily 1.00 × (Advanced
-0.97 ×) and newer single-family houses 1.07 × (Advanced 1.09 ×). The real-stock
+and the ground loss lagged behind outdoor air (#180), the catalogue stand-ins
+sit at EnergyPlus's level: multifamily 0.99 × (Advanced 0.92 ×) and newer
+single-family houses 1.03 × (Advanced 1.04 ×). The real-stock
 figures have not been rerun. Use RC for screening, ranking and sensitivity; confirm absolute
 levels and close decisions with EnergyPlus until the work in #104 lands.
 
@@ -132,13 +133,13 @@ rectangle in two orientations, and each building is run in the Existing,
 Standard and Advanced states with Gothenburg 2023 weather. RC runs with
 `RCEngine`'s default and, for comparison, with the conductance multiplier
 everywhere. `results/summary.md` holds the run (RC 0.13.0 dev, EnergyPlus 24.2,
-15 December 2026; RC rerun with the declared foundation wall, #172, and the
-same-hour recovery rule, #176):
+15 December 2026; RC rerun with the declared foundation wall, #172, the
+same-hour recovery rule, #176, and the lagged ground loss, #180):
 
 | Cohort | All | Existing | Standard | Advanced | Multiplier, all |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Single-family (48 cases) | 1.07 | 1.07 | 1.06 | 1.09 | 0.84 |
-| Multifamily (96 cases) | 1.00 | 1.02 | 0.99 | 0.97 | 0.96 |
+| Single-family (48 cases) | 1.03 | 1.03 | 1.03 | 1.04 | 0.84 |
+| Multifamily (96 cases) | 0.99 | 1.01 | 0.98 | 0.92 | 0.96 |
 
 - With the multiplier, the stand-ins reproduce the real-stock pattern
   (single-family 0.87 against 0.85, multifamily 0.97 against 0.94, lowest in
@@ -146,7 +147,7 @@ same-hour recovery rule, #176):
 - Single-family: the ubem_v1 policy gives these houses an insulated slab-edge
   beam, a declared foundation wall. Since #172 the ISO 13370 ground takes it
   (no case falls back to the multiplier), and the cohort moves from 0.87 to
-  1.07 × EnergyPlus; every case is within ±20 %.
+  1.03 × EnergyPlus; every case is within ±20 %.
 - Multifamily: the edge-aware ground lifts the cohort to EnergyPlus's level,
   and every case is within ±20 %.
 - Both cohorts overshot by about 15 % in the Advanced state. Most of it was heat
@@ -158,9 +159,13 @@ same-hour recovery rule, #176):
   single-family Advanced house, RC's annual floor and edge loss is within 6 %
   of Kiva's (2150 against 2030 kWh), but RC's follows outdoor air with no lag,
   while Kiva's peaks in March and stays high into summer. Over October–April
-  RC loses about 190 kWh more through the ground, most of what remains of the
-  single-family overshoot after the recovery fix; the rest is in line with the
-  per-storey gap in #166.
+  RC lost about 190 kWh more through the ground. The edge now joins the ISO
+  13370 terms and the external term lags one month (#180), which brings the
+  cohort from 1.07 to 1.03 ×.
+- Multifamily Advanced is 0.92 × with the lag. For one multifamily block Kiva's
+  annual floor loss is about 10 % above RC's (11 200 against 10 100 kWh); without
+  the lag that shortfall was hidden by RC's heating-season timing. A large slab
+  losing more in Kiva than in ISO 13370 is the next thing to check.
 
 ## Using RC meanwhile
 

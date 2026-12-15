@@ -49,9 +49,13 @@ transmittance. ``epsm_rc.slab_edge`` solves the section by finite volumes. On
 homogeneous ground without a bridge it reproduces the ISO 13370 equation
 within 4 %.
 
-:math:`\Psi` times the exposed perimeter is a conductance from the room to
-outdoor air, hour by hour: a thermal bridge beside the ISO 13370 floor path,
-which keeps its monthly equivalent environment. For the illustrative reference
+:math:`\Psi` times the exposed perimeter is the ISO 13370 ground junction
+term. It joins the steady and both periodic coefficients, so the edge reaches
+the same monthly equivalent environment as the floor and its loss lags outdoor
+air with the floor's (below). In ISO 52016-1 it is a light perimeter strip,
+0.5 m wide, from the room to that environment; folding it into the floor
+element would need a negative virtual layer on a well-insulated slab. In 5R1C
+it adds to the floor conductance. For the illustrative reference
 slab (150 mm concrete on 150 mm insulation) :math:`\Psi` is 0.47 W/(m·K),
 about as much heat as the floor itself loses on a 10 m by 8 m house. The value
 and its inputs are in ``diagnostics["ground_reduction"]["slab_edge"]``.
@@ -66,6 +70,19 @@ slab insulation outside the slab concrete, 0.3 m below the slab); it lowers
 13370 floor terms do not change. A declared wall under a basement and a
 footing block (``footing_material``) are refused.
 
+Phase lag
+~~~~~~~~~
+
+The soil stores heat, so the ground loss lags outdoor air. EnergyPlus Kiva's
+monthly floor loss on catalogue slabs peaks in March, one to two months after
+the coldest month, and stays high into early summer. RC delays the external
+periodic term by one month (``epsm_rc.platform.GROUND_EXTERNAL_LAG_MONTHS``;
+``external_lag_months`` in ``epsm_rc.ground.monthly_ground_heat_flows``). The
+annual loss does not change; heating-season loss falls. For a single-family
+stand-in in the Advanced state, RC's October–April floor and edge loss moves
+from 1684 kWh to about 1590 kWh, against Kiva's 1496 kWh (#180). The internal
+term has no lag; with a constant setpoint it carries nothing.
+
 The section is steady and two-dimensional. It has no solar gain on the ground
 and no corner effect. Basements get no edge term; their walls are in the ISO
 13370 coefficients. The ``conductance_multiplier`` policy is unchanged.
@@ -79,46 +96,60 @@ buildings, RC ISO 52016-1 with this ground policy:
    * - Case
      - Without edge
      - With edge
+     - Edge and lag
    * - Gothenburg, 10 m × 8 m, 1 storey
      - 0.85
      - 1.08
+     - 1.01
    * - 2 storeys
      - 0.91
      - 1.05
+     - 1.01
    * - 3 storeys
      - 0.94
      - 1.05
+     - 1.01
    * - 6 storeys
      - 0.98
      - 1.04
+     - 1.01
    * - Gothenburg, 20 m × 16 m, 1 storey
      - 0.87
      - 1.02
+     - 0.98
    * - Gothenburg, 6 m × 6 m, 2 storeys
      - 0.91
      - 1.08
+     - 1.03
    * - Gothenburg, 40 m × 12 m, 3 storeys
      - 0.93
      - 1.00
+     - 0.97
    * - Kiruna, 10 m × 8 m, 1 storey
      - 0.89
      - 1.09
+     - 1.04
    * - Kiruna, 10 m × 8 m, 3 storeys
      - 0.98
      - 1.07
+     - 1.04
    * - Malmö, 10 m × 8 m, 2 storeys
      - 0.93
      - 1.08
+     - 1.04
    * - Stockholm, 20 m × 16 m, 1 storey
      - 0.90
      - 1.06
+     - 1.01
 
-The mean absolute difference falls from 8 % to 5.5 %, and the spread between
-low and tall buildings from 14 to 9 percentage points. RC is now a few per
+The mean absolute difference falls from 8 % without the edge to 5.5 % with
+it, and to 2.4 % with the edge in the ISO terms, the one-month lag and
+the same-hour heat-recovery rule (#176, #180; RC and EnergyPlus 24.2 rerun 15 December 2026). The paragraph
+below describes the "with edge" column. RC is now a few per
 cent above EnergyPlus where it was below, and the two tallest cases are
 further from EnergyPlus than before. Two things contribute. Each storey above
 the ground costs about 3.5 % more in RC than in EnergyPlus, which the missing
-ground loss used to hide. And the steady edge term follows outdoor air, while
+ground loss used to hide. And the steady edge term followed outdoor air, while
 Kiva's soil stores heat and its ground surface gains sun: on the one-storey
 Gothenburg house RC's floor and edge lose roughly a tenth more over the
 heating season than Kiva's slab.

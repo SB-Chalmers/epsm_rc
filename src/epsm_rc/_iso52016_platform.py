@@ -62,6 +62,10 @@ from .iso52016 import (
 )
 
 MINIMUM_RESISTANCE_M2_K_W = 0.01
+EDGE_STRIP_WIDTH_M = 0.5
+"""Width (m) of the perimeter strip that carries the slab-edge loss to the ground."""
+EDGE_STRIP_CAPACITY_J_M2_K = 1000.0
+"""Nominal areal capacity of that strip; the edge's storage is in the floor element."""
 WALL_ROLES = ("EXT_WALL", "BASEMENT_WALL")
 ROOF_ROLES = frozenset({"ROOF", "TOP_FLOOR"})
 GROUND_ROLES = frozenset({"GROUND_FLOOR", "BASEMENT_FLOOR"})
@@ -133,8 +137,7 @@ def reduce_elements(
     )
     groups = {}
     irradiance = defaultdict(lambda: 0.0)
-    # The slab edge bypasses the floor insulation: a bridge to outdoor air.
-    bridge = float(ground_reduction.get("slab_edge_conductance_w_k", 0.0)) if ground_area else 0.0
+    bridge = 0.0
     notes = []
 
     def add(key, element_kwargs, area, poa=None):
@@ -363,6 +366,35 @@ def reduce_elements(
                 mass_class=mass_class,
             ),
             element.area_m2,
+        )
+    edge = float(ground_reduction.get("slab_edge_conductance_w_k", 0.0)) if ground_area else 0.0
+    if edge > 0 and method == "iso13370_periodic_approximation":
+        # The slab edge bypasses the floor insulation. As an ISO 13370 ground
+        # junction it reaches the same monthly ground environment as the floor,
+        # through a light perimeter strip EDGE_STRIP_WIDTH_M wide whose
+        # conductance is the edge's. Folding it into the floor element would
+        # need a negative virtual layer on a well-insulated slab.
+        report = ground_reduction.get("slab_edge", {})
+        perimeter = sum(row["exposed_perimeter_m"] for row in report.get("slabs", ()))
+        perimeter *= float(report.get("operating_zone_share", 1.0))
+        area = EDGE_STRIP_WIDTH_M * perimeter
+        virtual = area / edge - R_SI["downwards"] - MINIMUM_RESISTANCE_M2_K_W
+        if virtual < MINIMUM_RESISTANCE_M2_K_W:
+            notes.append("slab_edge_strip_resistance_clamped")
+            virtual = MINIMUM_RESISTANCE_M2_K_W
+        add(
+            ("ground", "slab_edge", "ground_monthly"),
+            dict(
+                name="ground:slab_edge:ground_monthly",
+                kind="opaque",
+                boundary="ground",
+                direction="downwards",
+                resistance_m2_k_w=MINIMUM_RESISTANCE_M2_K_W,
+                capacity_j_m2_k=EDGE_STRIP_CAPACITY_J_M2_K,
+                mass_class="D",
+                boundary_resistance_m2_k_w=virtual,
+            ),
+            area,
         )
     keys = list(groups)
     zone_elements = tuple(ZoneElement(**groups[key]) for key in keys)

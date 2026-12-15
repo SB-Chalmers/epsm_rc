@@ -133,6 +133,41 @@ def test_slab_on_ground_carries_the_edge_loss(weather, thermal_model, monkeypatc
     assert 1000 < extra < 1800
 
 
+def test_edge_reaches_the_monthly_ground_environment(weather, monkeypatch):
+    """The edge is an ISO 13370 junction: a perimeter strip to the lagged monthly environment."""
+    from epsm_rc import _iso52016_platform as adapter
+    from epsm_rc.platform import GROUND_EXTERNAL_LAG_MONTHS
+
+    captured = {}
+    original = adapter.reduce_elements
+
+    def capture(*args, **kwargs):
+        result = original(*args, **kwargs)
+        captured["elements"] = result[0]
+        captured["bridge"] = result[3]
+        return result
+
+    monkeypatch.setattr(adapter, "reduce_elements", capture)
+    result = simulate_building(house(), weather=weather, settings=iso_settings())
+    report = result.diagnostics["ground_reduction"]
+    edge = report["slab_edge_conductance_w_k"]
+    assert report["external_lag_months"] == GROUND_EXTERNAL_LAG_MONTHS == 1.0
+    (strip,) = [e for e in captured["elements"] if e.name == "ground:slab_edge:ground_monthly"]
+    assert strip.boundary == "ground"
+    assert strip.area_m2 == pytest.approx(0.5 * 36)
+    conductance = strip.area_m2 / (
+        adapter.R_SI["downwards"] + strip.resistance_m2_k_w + strip.boundary_resistance_m2_k_w
+    )
+    assert conductance == pytest.approx(edge, rel=1e-6)
+    # The monthly environment carries floor and edge together.
+    floor = report["steady_conductance_w_k"]
+    indoor, ground = report["monthly_indoor_reference_c"], report["monthly_temperatures_c"]
+    flows = [(floor + edge) * (ti - tg) for ti, tg in zip(indoor, ground)]
+    assert flows.index(max(flows)) != report["monthly_outdoor_reference_c"].index(
+        min(report["monthly_outdoor_reference_c"])
+    )
+
+
 def test_edge_loss_is_only_for_iso13370_slabs(weather):
     multiplier = RCSettings(
         airflow_policy="sensible_only_unlimited_supply", ground_policy="conductance_multiplier"

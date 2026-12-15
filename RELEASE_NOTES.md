@@ -23,6 +23,19 @@ with a suggested next step.
 
 ## Other changes
 
+**ISO 13370 ground loss now lags outdoor air by one month, and the slab edge
+joins the ISO terms, so heating-season ground loss falls.** The soil's storage
+delays the ground loss: EnergyPlus Kiva's floor loss peaks in March. RC's
+monthly ground forcing had no phase offset, and the slab edge followed hourly
+outdoor air. The external periodic term is now delayed by one month
+(`GROUND_EXTERNAL_LAG_MONTHS`; `external_lag_months` in
+`epsm_rc.ground.monthly_ground_heat_flows`), and the edge is an ISO 13370
+junction in the steady and periodic terms, reaching the same monthly
+environment through a perimeter strip (ISO 52016-1) or the floor conductance
+(5R1C). Annual ground loss is unchanged. Catalogue stand-ins: single-family
+1.07 → 1.03 × EnergyPlus, multifamily 1.00 → 0.99 ×; illustrative reference
+houses within 1–4 %. (#180)
+
 **ISO 52016-1 now decides heat recovery within the hour, as EnergyPlus ideal loads
 do, so heating falls in low-load buildings with high-efficiency recovery.** With
 `heat_recovery="when_beneficial"` (default), recovery is used only in heating or

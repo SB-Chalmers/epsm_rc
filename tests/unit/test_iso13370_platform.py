@@ -182,9 +182,11 @@ def test_ground_assumptions_do_not_reuse_stale_cached_models(reference_building,
         outputs[0].hourly["space_heating_demand_kwh"],
         outputs[2].hourly["space_heating_demand_kwh"],
     )
+    # The ISO floor term depends on the wall width; with the slab edge added the
+    # total is the two-dimensional edge flow, P * L2D, which does not.
     assert (
-        outputs[0].diagnostics["reduced_properties"]["effective_ground_conductance_w_k"]
-        > (outputs[1].diagnostics["reduced_properties"]["effective_ground_conductance_w_k"])
+        outputs[0].diagnostics["ground_reduction"]["steady_conductance_w_k"]
+        > outputs[1].diagnostics["ground_reduction"]["steady_conductance_w_k"]
     )
 
 

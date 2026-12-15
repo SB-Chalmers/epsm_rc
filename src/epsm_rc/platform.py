@@ -768,10 +768,10 @@ def _iso13370_reduction(
         thermal_bridge_method="Core equivalent material resistance before ground calculation",
         forcing_limitations=[
             "Monthly annual-periodic approximation; not a detailed hourly soil solver",
-            "Annual-periodic phase offsets omitted",
+            "External periodic term lagged one month; internal phase offset omitted",
             "Monthly indoor reference is the supplied heating-setpoint average",
             "Within-month indoor changes and free-floating temperatures retain 5R1C coupling",
-            "Slab-edge loss is steady and follows hourly outdoor air",
+            "Slab-edge loss joins the ISO 13370 terms and the same monthly ground environment",
         ],
     )
     if inputs is None:
@@ -779,6 +779,18 @@ def _iso13370_reduction(
         return None, 1.0, report
     coefficients = inputs.coefficients()
     edge_w_k, edge_report = inputs.slab_edge()
+    # The slab edge is a ground junction (ISO 13370 psi_g): it joins the steady
+    # and periodic terms, so its loss lags outdoor air with the floor's.
+    forcing_coefficients = (
+        replace(
+            coefficients,
+            steady_conductance_w_k=coefficients.steady_conductance_w_k + edge_w_k,
+            periodic_internal_w_k=coefficients.periodic_internal_w_k + edge_w_k,
+            periodic_external_w_k=coefficients.periodic_external_w_k + edge_w_k,
+        )
+        if edge_w_k
+        else coefficients
+    )
     report.update(
         slab_edge=edge_report,
         slab_edge_conductance_w_k=edge_w_k,
@@ -818,19 +830,30 @@ def _iso13370_reduction(
         report["monthly_indoor_reference_basis"] = "unheated_basement_heat_balance"
     ground = tuple(
         monthly_ground_temperatures(
-            coefficients,
+            forcing_coefficients,
             outdoor_monthly,
             indoor_monthly,
             month_weights=weights,
+            external_lag_months=GROUND_EXTERNAL_LAG_MONTHS,
         )
     )
     report.update(
+        external_lag_months=GROUND_EXTERNAL_LAG_MONTHS,
         monthly_temperatures_c=ground,
         monthly_outdoor_reference_c=outdoor_monthly,
         monthly_indoor_reference_c=indoor_monthly,
         month_weights_hours=weights,
     )
     return ground, 1.0, report
+
+
+GROUND_EXTERNAL_LAG_MONTHS = 1.0
+"""Lag (months) of the ISO 13370 external periodic ground term behind outdoor air.
+
+One month matches the monthly floor loss EnergyPlus Kiva gives for catalogue
+single-family and multifamily slabs, which peaks one to two months after the
+coldest outdoor month (#180).
+"""
 
 
 SELF_SHADING_METHODS = (
@@ -1909,8 +1932,15 @@ def _reduced_model(
     area, volume, airflow = scope.area, scope.volume, scope.airflow
     iso_ground = ground_reduction["effective_method"] == "iso13370_periodic_approximation"
     if iso_ground:
+        # The floor and the slab edge reach the same monthly ground environment.
         ground_u = (
-            ground_reduction["steady_conductance_w_k"] / areas["ground"] if areas["ground"] else 0.0
+            (
+                ground_reduction["steady_conductance_w_k"]
+                + ground_reduction.get("slab_edge_conductance_w_k", 0.0)
+            )
+            / areas["ground"]
+            if areas["ground"]
+            else 0.0
         )
     else:
         ground_u = None
@@ -1930,13 +1960,7 @@ def _reduced_model(
         floor_area_m2=area,
         building_class=None,
         constructions=constructions,
-        # The slab edge is a bridge to outdoor air beside the opaque walls.
-        u_walls=u_value("wall")
-        + (
-            ground_reduction.get("slab_edge_conductance_w_k", 0.0) / areas["wall"]
-            if iso_ground and areas["wall"]
-            else 0.0
-        ),
+        u_walls=u_value("wall"),
         u_roof=(
             u_value("roof") * areas["roof"] / (areas["roof"] + attic.ceiling_area_m2)
             if areas["roof"] + attic.ceiling_area_m2
