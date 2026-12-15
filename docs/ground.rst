@@ -25,7 +25,93 @@ U-values or fitting a ground multiplier to another engine's heating demand.
 Core's thermal-bridge convention is applied once to construction resistance
 before calculating soil heat transfer. Layer depths and heat capacity remain
 unchanged. The generic material uplift does not represent a resolved wall/floor
-junction; no additional linear junction correction is assumed.
+junction; the slab edge below does.
+
+Slab-edge loss
+~~~~~~~~~~~~~~
+
+The ISO 13370 slab equation assumes that the floor insulation is unbroken. In
+the foundation Core hands to EnergyPlus Kiva it is not: the concrete slab ends
+at a foundation wall block (Kiva's default, 0.3 m of concrete, as deep as the
+slab) that bridges the insulation to the soil at the surface. For a slab on
+ground RC adds this loss as a linear thermal transmittance, calculated the way
+ISO 10211 prescribes for ground junctions:
+
+.. math::
+
+   \Psi = L_{2D} - \tfrac{1}{2} B' U,
+
+where :math:`L_{2D}` is the steady heat flow through a vertical section of the
+edge (the slab layers over half the characteristic dimension :math:`B'`, the
+wall block with the building wall closing its top, and Core's soil out to the
+far-field and deep boundaries) and :math:`U` is the ISO 13370 floor
+transmittance. ``epsm_rc.slab_edge`` solves the section by finite volumes. On
+homogeneous ground without a bridge it reproduces the ISO 13370 equation
+within 4 %.
+
+:math:`\Psi` times the exposed perimeter is a conductance from the room to
+outdoor air, hour by hour: a thermal bridge beside the ISO 13370 floor path,
+which keeps its monthly equivalent environment. For the illustrative reference
+slab (150 mm concrete on 150 mm insulation) :math:`\Psi` is 0.47 W/(m·K),
+about as much heat as the floor itself loses on a 10 m by 8 m house. The value
+and its inputs are in ``diagnostics["ground_reduction"]["slab_edge"]``.
+
+The section is steady and two-dimensional. It has no solar gain on the ground
+and no corner effect. Basements get no edge term; their walls are in the ISO
+13370 coefficients. The ``conductance_multiplier`` policy is unchanged.
+
+Annual heating against EnergyPlus 24.2 (Kiva), illustrative reference
+buildings, RC ISO 52016-1 with this ground policy:
+
+.. list-table::
+   :header-rows: 1
+
+   * - Case
+     - Without edge
+     - With edge
+   * - Gothenburg, 10 m × 8 m, 1 storey
+     - 0.85
+     - 1.08
+   * - 2 storeys
+     - 0.91
+     - 1.05
+   * - 3 storeys
+     - 0.94
+     - 1.05
+   * - 6 storeys
+     - 0.98
+     - 1.04
+   * - Gothenburg, 20 m × 16 m, 1 storey
+     - 0.87
+     - 1.02
+   * - Gothenburg, 6 m × 6 m, 2 storeys
+     - 0.91
+     - 1.08
+   * - Gothenburg, 40 m × 12 m, 3 storeys
+     - 0.93
+     - 1.00
+   * - Kiruna, 10 m × 8 m, 1 storey
+     - 0.89
+     - 1.09
+   * - Kiruna, 10 m × 8 m, 3 storeys
+     - 0.98
+     - 1.07
+   * - Malmö, 10 m × 8 m, 2 storeys
+     - 0.93
+     - 1.08
+   * - Stockholm, 20 m × 16 m, 1 storey
+     - 0.90
+     - 1.06
+
+The mean absolute difference falls from 8 % to 5.5 %, and the spread between
+low and tall buildings from 14 to 9 percentage points. RC is now a few per
+cent above EnergyPlus where it was below, and the two tallest cases are
+further from EnergyPlus than before. Two things contribute. Each storey above
+the ground costs about 3.5 % more in RC than in EnergyPlus, which the missing
+ground loss used to hide. And the steady edge term follows outdoor air, while
+Kiva's soil stores heat and its ground surface gains sun: on the one-storey
+Gothenburg house RC's floor and edge lose roughly a tenth more over the
+heating season than Kiva's slab.
 
 The monthly reference heat loss is calculated as
 

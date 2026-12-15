@@ -769,14 +769,17 @@ def _iso13370_reduction(
             "Annual-periodic phase offsets omitted",
             "Monthly indoor reference is the supplied heating-setpoint average",
             "Within-month indoor changes and free-floating temperatures retain 5R1C coupling",
-            "No separate wall/floor junction line correction beyond Core's declared material uplift",
+            "Slab-edge loss is steady and follows hourly outdoor air",
         ],
     )
     if inputs is None:
         report.update(ground_contact=False, steady_conductance_w_k=0.0)
         return None, 1.0, report
     coefficients = inputs.coefficients()
+    edge_w_k, edge_report = inputs.slab_edge()
     report.update(
+        slab_edge=edge_report,
+        slab_edge_conductance_w_k=edge_w_k,
         ground_contact=True,
         physical_inputs=inputs.report,
         coefficients=asdict(coefficients),
@@ -1925,7 +1928,13 @@ def _reduced_model(
         floor_area_m2=area,
         building_class=None,
         constructions=constructions,
-        u_walls=u_value("wall"),
+        # The slab edge is a bridge to outdoor air beside the opaque walls.
+        u_walls=u_value("wall")
+        + (
+            ground_reduction.get("slab_edge_conductance_w_k", 0.0) / areas["wall"]
+            if iso_ground and areas["wall"]
+            else 0.0
+        ),
         u_roof=(
             u_value("roof") * areas["roof"] / (areas["roof"] + attic.ceiling_area_m2)
             if areas["roof"] + attic.ceiling_area_m2
