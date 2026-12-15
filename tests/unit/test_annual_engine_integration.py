@@ -260,7 +260,12 @@ def test_conditioned_basement_and_finite_attic_share_physical_controls_in_real_e
     assert detailed.diagnostics["building_snapshot_id"] == snapshot.sha256
     np.testing.assert_array_equal(detailed.time_axis, reduced.time_axis)
     np.testing.assert_allclose(reduced.hourly["main_indoor_temperature_c"], 20, atol=1e-7)
-    np.testing.assert_allclose(reduced.hourly["basement_indoor_temperature_c"], 18, atol=1e-7)
+    # Heated to 18 °C. Since epsm_core#158 the floor above is internal, so the 20 °C
+    # storey above can warm the basement past its setpoint (no cooling), but never
+    # above the storey that warms it.
+    basement = reduced.hourly["basement_indoor_temperature_c"]
+    assert basement.min() >= 18 - 1e-7
+    assert (basement <= reduced.hourly["main_indoor_temperature_c"] + 1e-7).all()
     for result in (detailed, reduced):
         assert result.diagnostics["accepted"]
         assert len(result.time_axis) == 8760
