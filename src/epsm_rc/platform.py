@@ -1046,8 +1046,7 @@ def _authoring_checks(building, settings):
     if settings.overhang_shading_method == OverhangShading.REJECT and _has_overhang(
         building.facade
     ):
-        # Core 0.10.1+ no longer reports overhangs as unsupported for RC, so the
-        # explicit refusal must come from RC itself.
+        # Core accepts overhangs for RC, so this refusal comes from RC itself.
         yield "rc_overhang", "settings.overhang_shading_method", lambda: _reject_overhang()
     if settings.facade_shading_method == FacadeShading.REJECT and _has_facade_details(
         building.facade
