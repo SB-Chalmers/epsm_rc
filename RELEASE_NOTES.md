@@ -1,5 +1,13 @@
 # Unreleased
 
+## Publishing to PyPI
+
+`native-wheels.yml` is now `release.yml`. Besides the four abi3 wheels (Linux,
+macOS arm64 and x86_64, Windows) it builds and checks the sdist, and a `v*` tag
+publishes the wheels and the sdist to PyPI by trusted publishing (GitHub
+environment `pypi`, no stored token) after checking that the tag names the package
+version. `pip install epsm_rc` then needs no Rust toolchain on these platforms. (#131)
+
 ## Renamed or removed
 
 The top level of `epsm_rc` is now a short list: `RCEngine`, `RCSettings`,

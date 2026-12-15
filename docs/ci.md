@@ -21,7 +21,7 @@ the native extension is not compiled twice. Both jobs cache Cargo dependencies.
 Pull requests that change only Markdown, `docs/` or the licence skip both
 workflows; documentation builds belong to the release verification workflow.
 
-[Native wheels](../.github/workflows/native-wheels.yml) runs only for `v*` tags
+[Release](../.github/workflows/release.yml) runs only for `v*` tags
 and manual dispatch, because pull requests already test a Linux wheel and macOS
 runner minutes are billed at ten times the Linux rate. Dispatch it by hand before
 tagging when native code changed. It builds one stable-ABI (`abi3`) wheel per
@@ -29,8 +29,11 @@ platform, Linux x86_64 (manylinux2014), macOS arm64, macOS x86_64 and Windows
 x86_64, and installs each on CPython 3.10 to 3.14.
 Each interpreter checks package metadata, runs the offline example and exercises
 native and standalone APIs without Core or Data. Wheels are retained as workflow
-artifacts, and tagged builds attach them to the release; the workflow does not
-publish to a package index.
+artifacts, and tagged builds attach them to the release. The same workflow
+builds the sdist and checks it with `twine check --strict`. For a `v*` tag it also
+checks that the tag names the package version and publishes the four wheels and
+the sdist to PyPI by trusted publishing, in the GitHub environment `pypi`, with no
+stored token. A manual run builds and tests but never publishes.
 
 Run **Release verification** explicitly before tagging or publishing a release,
 and when a change needs the full engine, database, browser or installed-package
