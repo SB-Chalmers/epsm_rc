@@ -1,0 +1,2594 @@
+[
+  {
+    "case": "single_family_2006_2021-2008-s1-f0-pitched_ridge-000-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 88.0,
+    "energyplus_heating_kwh": 4772.615397776138,
+    "rc_default": {
+      "heating_kwh": 4050.391148993627,
+      "ratio": 0.8486732768957163,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 4050.391148993627,
+      "ratio": 0.8486732768957163,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f0-pitched_ridge-000-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 88.0,
+    "energyplus_heating_kwh": 4384.605576304337,
+    "rc_default": {
+      "heating_kwh": 3650.6072391426487,
+      "ratio": 0.8325964959930661,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 3650.6072391426487,
+      "ratio": 0.8325964959930661,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f0-pitched_ridge-000-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 88.0,
+    "energyplus_heating_kwh": 2450.914500836908,
+    "rc_default": {
+      "heating_kwh": 1830.6716528499824,
+      "ratio": 0.7469341146844851,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 1830.6716528499824,
+      "ratio": 0.7469341146844851,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f0-pitched_ridge-060-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 87.99612800000001,
+    "energyplus_heating_kwh": 4870.494987205093,
+    "rc_default": {
+      "heating_kwh": 4144.796818693103,
+      "ratio": 0.8510011466147863,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 4144.796818693103,
+      "ratio": 0.8510011466147863,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f0-pitched_ridge-060-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 87.99612800000001,
+    "energyplus_heating_kwh": 4481.780115959094,
+    "rc_default": {
+      "heating_kwh": 3746.858408694782,
+      "ratio": 0.8360201330164901,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 3746.858408694782,
+      "ratio": 0.8360201330164901,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f0-pitched_ridge-060-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 87.99612800000001,
+    "energyplus_heating_kwh": 2529.5525532600627,
+    "rc_default": {
+      "heating_kwh": 1898.6195699354755,
+      "ratio": 0.7505752618140126,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 1898.6195699354755,
+      "ratio": 0.7505752618140126,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f1-pitched_ridge-000-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 137.0,
+    "energyplus_heating_kwh": 6953.9683242840065,
+    "rc_default": {
+      "heating_kwh": 6028.933062527935,
+      "ratio": 0.8669773547104395,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 6028.933062527935,
+      "ratio": 0.8669773547104395,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f1-pitched_ridge-000-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 137.0,
+    "energyplus_heating_kwh": 6424.2739915694565,
+    "rc_default": {
+      "heating_kwh": 5468.965514919247,
+      "ratio": 0.8512970527247349,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 5468.965514919247,
+      "ratio": 0.8512970527247349,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f1-pitched_ridge-000-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 137.0,
+    "energyplus_heating_kwh": 3517.703749177789,
+    "rc_default": {
+      "heating_kwh": 2707.148681607644,
+      "ratio": 0.7695783598150924,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 2707.148681607644,
+      "ratio": 0.7695783598150924,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f1-pitched_ridge-060-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 136.993972,
+    "energyplus_heating_kwh": 7013.814789443419,
+    "rc_default": {
+      "heating_kwh": 6098.085286836022,
+      "ratio": 0.8694391668303427,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 6098.085286836022,
+      "ratio": 0.8694391668303427,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f1-pitched_ridge-060-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 136.993972,
+    "energyplus_heating_kwh": 6483.836065734695,
+    "rc_default": {
+      "heating_kwh": 5539.336840284419,
+      "ratio": 0.8543301811034834,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 5539.336840284419,
+      "ratio": 0.8543301811034834,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s1-f1-pitched_ridge-060-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 136.993972,
+    "energyplus_heating_kwh": 3564.9559320459475,
+    "rc_default": {
+      "heating_kwh": 2758.0855258765414,
+      "ratio": 0.773666092498838,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 2758.0855258765414,
+      "ratio": 0.773666092498838,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f0-pitched_ridge-000-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 176.0,
+    "energyplus_heating_kwh": 7631.334222562938,
+    "rc_default": {
+      "heating_kwh": 7029.386675248272,
+      "ratio": 0.9211215850650418,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 7029.386675248272,
+      "ratio": 0.9211215850650418,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f0-pitched_ridge-000-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 176.0,
+    "energyplus_heating_kwh": 6905.021183029885,
+    "rc_default": {
+      "heating_kwh": 6296.299672837308,
+      "ratio": 0.9118436433347084,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 6296.299672837308,
+      "ratio": 0.9118436433347084,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f0-pitched_ridge-000-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 176.0,
+    "energyplus_heating_kwh": 3309.913922300102,
+    "rc_default": {
+      "heating_kwh": 2909.225401574424,
+      "ratio": 0.8789429181145488,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 2909.225401574424,
+      "ratio": 0.8789429181145488,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f0-pitched_ridge-060-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 175.99225600000003,
+    "energyplus_heating_kwh": 7801.750856569941,
+    "rc_default": {
+      "heating_kwh": 7193.762471919588,
+      "ratio": 0.9220702639922987,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 7193.762471919588,
+      "ratio": 0.9220702639922987,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f0-pitched_ridge-060-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 175.99225600000003,
+    "energyplus_heating_kwh": 7073.968884228296,
+    "rc_default": {
+      "heating_kwh": 6440.130576379313,
+      "ratio": 0.9103984880026613,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 6440.130576379313,
+      "ratio": 0.9103984880026613,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f0-pitched_ridge-060-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 175.99225600000003,
+    "energyplus_heating_kwh": 3446.4982895950575,
+    "rc_default": {
+      "heating_kwh": 3012.206868046259,
+      "ratio": 0.8739905303710959,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 3012.206868046259,
+      "ratio": 0.8739905303710959,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f1-pitched_ridge-000-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 274.0,
+    "energyplus_heating_kwh": 11058.97480144517,
+    "rc_default": {
+      "heating_kwh": 10339.491011237582,
+      "ratio": 0.9349411854963656,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 10339.491011237582,
+      "ratio": 0.9349411854963656,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f1-pitched_ridge-000-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 274.0,
+    "energyplus_heating_kwh": 10066.965779365273,
+    "rc_default": {
+      "heating_kwh": 9297.518355802053,
+      "ratio": 0.9235670965386221,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 9297.518355802053,
+      "ratio": 0.9235670965386221,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f1-pitched_ridge-000-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 274.0,
+    "energyplus_heating_kwh": 4654.88778468318,
+    "rc_default": {
+      "heating_kwh": 4200.73717773455,
+      "ratio": 0.902435756143681,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 4200.73717773455,
+      "ratio": 0.902435756143681,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f1-pitched_ridge-060-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 273.987944,
+    "energyplus_heating_kwh": 11190.326804331555,
+    "rc_default": {
+      "heating_kwh": 10469.62154793504,
+      "ratio": 0.935595691797174,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 10469.62154793504,
+      "ratio": 0.935595691797174,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f1-pitched_ridge-060-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 273.987944,
+    "energyplus_heating_kwh": 10195.004829521797,
+    "rc_default": {
+      "heating_kwh": 9431.679295846812,
+      "ratio": 0.925127496608475,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 9431.679295846812,
+      "ratio": 0.925127496608475,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2008-s2-f1-pitched_ridge-060-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 273.987944,
+    "energyplus_heating_kwh": 4757.032829344945,
+    "rc_default": {
+      "heating_kwh": 4280.96850672783,
+      "ratio": 0.8999241040170265,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 4280.96850672783,
+      "ratio": 0.8999241040170265,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f0-pitched_ridge-000-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 88.0,
+    "energyplus_heating_kwh": 2604.039468819359,
+    "rc_default": {
+      "heating_kwh": 1955.1501719096277,
+      "ratio": 0.7508143387688627,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 1955.1501719096277,
+      "ratio": 0.7508143387688627,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f0-pitched_ridge-000-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 88.0,
+    "energyplus_heating_kwh": 4384.605576304337,
+    "rc_default": {
+      "heating_kwh": 3650.6072391426487,
+      "ratio": 0.8325964959930661,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 3650.6072391426487,
+      "ratio": 0.8325964959930661,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f0-pitched_ridge-000-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 88.0,
+    "energyplus_heating_kwh": 2450.914500836908,
+    "rc_default": {
+      "heating_kwh": 1830.6716528499824,
+      "ratio": 0.7469341146844851,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 1830.6716528499824,
+      "ratio": 0.7469341146844851,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f0-pitched_ridge-060-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 87.99612800000001,
+    "energyplus_heating_kwh": 2684.136122983615,
+    "rc_default": {
+      "heating_kwh": 2021.9863773968063,
+      "ratio": 0.7533099234733369,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 2021.9863773968063,
+      "ratio": 0.7533099234733369,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f0-pitched_ridge-060-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 87.99612800000001,
+    "energyplus_heating_kwh": 4481.780115959094,
+    "rc_default": {
+      "heating_kwh": 3746.858408694782,
+      "ratio": 0.8360201330164901,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 3746.858408694782,
+      "ratio": 0.8360201330164901,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f0-pitched_ridge-060-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 87.99612800000001,
+    "energyplus_heating_kwh": 2529.5525532600627,
+    "rc_default": {
+      "heating_kwh": 1898.6195699354755,
+      "ratio": 0.7505752618140126,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 1898.6195699354755,
+      "ratio": 0.7505752618140126,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f1-pitched_ridge-000-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 137.0,
+    "energyplus_heating_kwh": 3760.418901981326,
+    "rc_default": {
+      "heating_kwh": 2901.7723132015435,
+      "ratio": 0.7716619846987338,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 2901.7723132015435,
+      "ratio": 0.7716619846987338,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f1-pitched_ridge-000-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 137.0,
+    "energyplus_heating_kwh": 6424.2739915694565,
+    "rc_default": {
+      "heating_kwh": 5468.965514919247,
+      "ratio": 0.8512970527247349,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 5468.965514919247,
+      "ratio": 0.8512970527247349,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f1-pitched_ridge-000-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 137.0,
+    "energyplus_heating_kwh": 3517.703749177789,
+    "rc_default": {
+      "heating_kwh": 2707.148681607644,
+      "ratio": 0.7695783598150924,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 2707.148681607644,
+      "ratio": 0.7695783598150924,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f1-pitched_ridge-060-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 136.993972,
+    "energyplus_heating_kwh": 3807.0670403880267,
+    "rc_default": {
+      "heating_kwh": 2955.5060830135353,
+      "ratio": 0.7763209976760226,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 2955.5060830135353,
+      "ratio": 0.7763209976760226,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f1-pitched_ridge-060-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 136.993972,
+    "energyplus_heating_kwh": 6483.836065734695,
+    "rc_default": {
+      "heating_kwh": 5539.336840284419,
+      "ratio": 0.8543301811034834,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 5539.336840284419,
+      "ratio": 0.8543301811034834,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s1-f1-pitched_ridge-060-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 136.993972,
+    "energyplus_heating_kwh": 3564.9559320459475,
+    "rc_default": {
+      "heating_kwh": 2758.0855258765414,
+      "ratio": 0.773666092498838,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 2758.0855258765414,
+      "ratio": 0.773666092498838,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f0-pitched_ridge-000-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 176.0,
+    "energyplus_heating_kwh": 3587.6062777683255,
+    "rc_default": {
+      "heating_kwh": 3135.1215787450437,
+      "ratio": 0.873875597267393,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 3135.1215787450437,
+      "ratio": 0.873875597267393,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f0-pitched_ridge-000-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 176.0,
+    "energyplus_heating_kwh": 6905.021183029885,
+    "rc_default": {
+      "heating_kwh": 6296.299672837308,
+      "ratio": 0.9118436433347084,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 6296.299672837308,
+      "ratio": 0.9118436433347084,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f0-pitched_ridge-000-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 176.0,
+    "energyplus_heating_kwh": 3309.913922300102,
+    "rc_default": {
+      "heating_kwh": 2909.225401574424,
+      "ratio": 0.8789429181145488,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 2909.225401574424,
+      "ratio": 0.8789429181145488,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f0-pitched_ridge-060-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 175.99225600000003,
+    "energyplus_heating_kwh": 3727.9038559087985,
+    "rc_default": {
+      "heating_kwh": 3242.2161420570824,
+      "ratio": 0.8697156008779862,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 3242.2161420570824,
+      "ratio": 0.8697156008779862,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f0-pitched_ridge-060-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 175.99225600000003,
+    "energyplus_heating_kwh": 7073.968884228296,
+    "rc_default": {
+      "heating_kwh": 6440.130576379313,
+      "ratio": 0.9103984880026613,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 6440.130576379313,
+      "ratio": 0.9103984880026613,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f0-pitched_ridge-060-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 175.99225600000003,
+    "energyplus_heating_kwh": 3446.4982895950575,
+    "rc_default": {
+      "heating_kwh": 3012.206868046259,
+      "ratio": 0.8739905303710959,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 3012.206868046259,
+      "ratio": 0.8739905303710959,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f1-pitched_ridge-000-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 274.0,
+    "energyplus_heating_kwh": 5095.069368046272,
+    "rc_default": {
+      "heating_kwh": 4558.52171460114,
+      "ratio": 0.8946927677157664,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 4558.52171460114,
+      "ratio": 0.8946927677157664,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f1-pitched_ridge-000-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 274.0,
+    "energyplus_heating_kwh": 10066.965779365273,
+    "rc_default": {
+      "heating_kwh": 9297.518355802053,
+      "ratio": 0.9235670965386221,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 9297.518355802053,
+      "ratio": 0.9235670965386221,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f1-pitched_ridge-000-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 274.0,
+    "energyplus_heating_kwh": 4654.88778468318,
+    "rc_default": {
+      "heating_kwh": 4200.73717773455,
+      "ratio": 0.902435756143681,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 4200.73717773455,
+      "ratio": 0.902435756143681,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f1-pitched_ridge-060-existing",
+    "cohort": "single_family_2006_2021",
+    "state": "existing",
+    "area_m2": 273.987944,
+    "energyplus_heating_kwh": 5198.780280784541,
+    "rc_default": {
+      "heating_kwh": 4646.604406582863,
+      "ratio": 0.8937874185138,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 4646.604406582863,
+      "ratio": 0.8937874185138,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f1-pitched_ridge-060-standard",
+    "cohort": "single_family_2006_2021",
+    "state": "standard",
+    "area_m2": 273.987944,
+    "energyplus_heating_kwh": 10195.004829521797,
+    "rc_default": {
+      "heating_kwh": 9431.679295846812,
+      "ratio": 0.925127496608475,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 9431.679295846812,
+      "ratio": 0.925127496608475,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "single_family_2006_2021-2016-s2-f1-pitched_ridge-060-advanced",
+    "cohort": "single_family_2006_2021",
+    "state": "advanced",
+    "area_m2": 273.987944,
+    "energyplus_heating_kwh": 4757.032829344945,
+    "rc_default": {
+      "heating_kwh": 4280.96850672783,
+      "ratio": 0.8999241040170265,
+      "ground": "conductance_multiplier"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 4280.96850672783,
+      "ratio": 0.8999241040170265,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-pitched_ridge-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 65719.660606742,
+    "rc_default": {
+      "heating_kwh": 66903.53738599269,
+      "ratio": 1.0180140428042508,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 64492.410824507126,
+      "ratio": 0.981325987217454,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-pitched_ridge-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 53623.336875549634,
+    "rc_default": {
+      "heating_kwh": 52928.89425671403,
+      "ratio": 0.9870496194511863,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 49878.28683400596,
+      "ratio": 0.9301600709736643,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-pitched_ridge-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 9663.094906975482,
+    "rc_default": {
+      "heating_kwh": 11078.328848334246,
+      "ratio": 1.146457626152171,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 9386.625956386668,
+      "ratio": 0.971389192256692,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-pitched_ridge-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 67940.2144357077,
+    "rc_default": {
+      "heating_kwh": 69234.02019367671,
+      "ratio": 1.019043298121959,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 66798.33153282347,
+      "ratio": 0.9831928275121239,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-pitched_ridge-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 55432.55504961232,
+    "rc_default": {
+      "heating_kwh": 54833.06103021953,
+      "ratio": 0.9891851635044381,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 51779.82532062536,
+      "ratio": 0.9341049726876606,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-pitched_ridge-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 11197.650717058712,
+    "rc_default": {
+      "heating_kwh": 12537.908143978322,
+      "ratio": 1.11969094775191,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 10695.21921702256,
+      "ratio": 0.9551306329576134,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-flat-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 66331.9457278779,
+    "rc_default": {
+      "heating_kwh": 67353.8048868677,
+      "ratio": 1.0154052342016606,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 64936.34778439895,
+      "ratio": 0.9789603949022649,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-flat-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 53759.521299995395,
+    "rc_default": {
+      "heating_kwh": 53021.09461836928,
+      "ratio": 0.9862642623340067,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 49970.94740409963,
+      "ratio": 0.9295273878136989,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-flat-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 9682.804239608764,
+    "rc_default": {
+      "heating_kwh": 11105.621071138732,
+      "ratio": 1.146942641441593,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 9409.971979308992,
+      "ratio": 0.9718230118519058,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-flat-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 68547.46332349637,
+    "rc_default": {
+      "heating_kwh": 69682.81772679815,
+      "ratio": 1.0165630403847872,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 67241.89884036948,
+      "ratio": 0.9809538614585119,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-flat-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 55565.45964122269,
+    "rc_default": {
+      "heating_kwh": 54923.19586706135,
+      "ratio": 0.9884413126732267,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 51869.98277923705,
+      "ratio": 0.9334932728740706,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f0-flat-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 11216.877357137295,
+    "rc_default": {
+      "heating_kwh": 12566.375947113698,
+      "ratio": 1.1203096500932783,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 10722.41700233354,
+      "ratio": 0.9559181812316838,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-pitched_ridge-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 75142.6254977601,
+    "rc_default": {
+      "heating_kwh": 77309.68850454905,
+      "ratio": 1.0288393304390666,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 74801.68358202025,
+      "ratio": 0.9954627361836057,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-pitched_ridge-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 61733.35415072465,
+    "rc_default": {
+      "heating_kwh": 61400.101159120044,
+      "ratio": 0.9946017352177082,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 58125.280207120566,
+      "ratio": 0.9415538975122781,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-pitched_ridge-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 11639.240219573796,
+    "rc_default": {
+      "heating_kwh": 13509.284353623527,
+      "ratio": 1.1606671998147151,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11568.03873926914,
+      "ratio": 0.9938826350379025,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-pitched_ridge-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 75729.37269367879,
+    "rc_default": {
+      "heating_kwh": 78060.89285029378,
+      "ratio": 1.0307875276617682,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75551.05575811455,
+      "ratio": 0.9976453398566298,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-pitched_ridge-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 62173.22912765916,
+    "rc_default": {
+      "heating_kwh": 61957.535389016484,
+      "ratio": 0.9965307618460706,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 58684.61755229809,
+      "ratio": 0.9438888469473258,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-pitched_ridge-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 12125.032922495262,
+    "rc_default": {
+      "heating_kwh": 13981.383681707848,
+      "ratio": 1.1531006778355666,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 12048.963539452938,
+      "ratio": 0.9937262534849539,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-flat-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 75639.13259328896,
+    "rc_default": {
+      "heating_kwh": 77593.66326415996,
+      "ratio": 1.0258402047175832,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75085.14511350973,
+      "ratio": 0.99267591442702,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-flat-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 61722.96369026812,
+    "rc_default": {
+      "heating_kwh": 61326.88909967536,
+      "ratio": 0.9935830270143815,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 58058.3324035879,
+      "ratio": 0.9406277490972451,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-flat-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 11619.842122172748,
+    "rc_default": {
+      "heating_kwh": 13463.5226285996,
+      "ratio": 1.1586665711153492,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11543.263506466243,
+      "ratio": 0.9934096681433925,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-flat-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 76086.60971655902,
+    "rc_default": {
+      "heating_kwh": 78190.31765747648,
+      "ratio": 1.027648858961574,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75680.91229231341,
+      "ratio": 0.9946679524063836,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-flat-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 62063.18984140709,
+    "rc_default": {
+      "heating_kwh": 61776.54674323891,
+      "ratio": 0.9953814314265726,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 58510.02874491902,
+      "ratio": 0.9427492994548359,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s3-f1-flat-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 12013.300361373167,
+    "rc_default": {
+      "heating_kwh": 13843.998821196801,
+      "ratio": 1.1523893022528555,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11933.754852338603,
+      "ratio": 0.9933785465574199,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-pitched_ridge-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 83072.6287205062,
+    "rc_default": {
+      "heating_kwh": 84434.50402622361,
+      "ratio": 1.0163937909115575,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 82048.73283431954,
+      "ratio": 0.9876746901842783,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-pitched_ridge-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 68142.58095111063,
+    "rc_default": {
+      "heating_kwh": 67000.80602115227,
+      "ratio": 0.9832443251485068,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 63969.23428840277,
+      "ratio": 0.9387556707647738,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-pitched_ridge-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 10940.978932516002,
+    "rc_default": {
+      "heating_kwh": 12969.933689385276,
+      "ratio": 1.1854454495693552,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11277.42746254678,
+      "ratio": 1.0307512272993116,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-pitched_ridge-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 86065.87992769016,
+    "rc_default": {
+      "heating_kwh": 87528.08402026762,
+      "ratio": 1.016989358544942,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 85124.18904728848,
+      "ratio": 0.98905848773994,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-pitched_ridge-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 70571.41505515482,
+    "rc_default": {
+      "heating_kwh": 69541.96573921556,
+      "ratio": 0.9854126587211735,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 66503.19393030125,
+      "ratio": 0.9423531309146335,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-pitched_ridge-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 12894.590107914955,
+    "rc_default": {
+      "heating_kwh": 14688.916402252606,
+      "ratio": 1.1391534185515722,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 12937.667991713359,
+      "ratio": 1.0033407718615237,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-flat-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 83667.11912492769,
+    "rc_default": {
+      "heating_kwh": 84881.17972881996,
+      "ratio": 1.0145106060372353,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 82492.65293459766,
+      "ratio": 0.985962631406295,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-flat-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 68271.68240386978,
+    "rc_default": {
+      "heating_kwh": 67093.68330186316,
+      "ratio": 0.9827454215198914,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 64062.25933599039,
+      "ratio": 0.9383430593818091,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-flat-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 10944.336472235576,
+    "rc_default": {
+      "heating_kwh": 12993.045354526965,
+      "ratio": 1.1871935212782163,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11310.404757977187,
+      "ratio": 1.0334481936543416,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-flat-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 86658.6840893856,
+    "rc_default": {
+      "heating_kwh": 87973.70956312407,
+      "ratio": 1.0151747685480899,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 85565.15340662852,
+      "ratio": 0.9873811759981361,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-flat-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 70692.40232308728,
+    "rc_default": {
+      "heating_kwh": 69632.40198013798,
+      "ratio": 0.9850054559172461,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 66593.72267472473,
+      "ratio": 0.9420209313353046,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f0-flat-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 12906.303863462525,
+    "rc_default": {
+      "heating_kwh": 14724.645955348213,
+      "ratio": 1.1408879033937342,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 12964.269767630412,
+      "ratio": 1.0044912861793056,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-pitched_ridge-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 95453.86047204482,
+    "rc_default": {
+      "heating_kwh": 97809.47199291471,
+      "ratio": 1.0246780120701326,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 95333.7278201048,
+      "ratio": 0.9987414584245632,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-pitched_ridge-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 78763.21021143105,
+    "rc_default": {
+      "heating_kwh": 77931.96271455103,
+      "ratio": 0.9894462466086815,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 74677.76906353098,
+      "ratio": 0.9481300833608336,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-pitched_ridge-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 13364.691048780742,
+    "rc_default": {
+      "heating_kwh": 15814.184699619238,
+      "ratio": 1.1832809783554228,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 13905.695091512322,
+      "ratio": 1.0404801009433686,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-pitched_ridge-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 96286.81618481825,
+    "rc_default": {
+      "heating_kwh": 98856.64389033747,
+      "ratio": 1.0266892998163586,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 96371.52272039729,
+      "ratio": 1.0008797313997426,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-pitched_ridge-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 79387.86910061075,
+    "rc_default": {
+      "heating_kwh": 78709.3250835886,
+      "ratio": 0.9914527997197883,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75455.6920653288,
+      "ratio": 0.9504687922748174,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-pitched_ridge-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 14001.078281645816,
+    "rc_default": {
+      "heating_kwh": 16475.43829800297,
+      "ratio": 1.1767263896810591,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 14526.234221668188,
+      "ratio": 1.0375082496832266,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-flat-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 95929.74142435819,
+    "rc_default": {
+      "heating_kwh": 98087.95462414098,
+      "ratio": 1.0224978527799387,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 95611.67547329784,
+      "ratio": 0.996684386444311,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-flat-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 78743.80008269046,
+    "rc_default": {
+      "heating_kwh": 77857.98525558067,
+      "ratio": 0.988750672101428,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 74607.42647835445,
+      "ratio": 0.9474704852954478,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-flat-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 13335.082609843661,
+    "rc_default": {
+      "heating_kwh": 15773.957030838748,
+      "ratio": 1.1828915869778538,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 13876.569018313665,
+      "ratio": 1.040606153280992,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-flat-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 96610.18919186707,
+    "rc_default": {
+      "heating_kwh": 98970.71976002693,
+      "ratio": 1.024433557038915,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 96486.36996888745,
+      "ratio": 0.9987183626901535,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-flat-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 79259.41975656245,
+    "rc_default": {
+      "heating_kwh": 78520.35514006515,
+      "ratio": 0.9906753718514814,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75270.4312553062,
+      "ratio": 0.9496717423177203,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1988-s4-f1-flat-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 13888.151700629714,
+    "rc_default": {
+      "heating_kwh": 16347.857362977105,
+      "ratio": 1.1771082081596116,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 14424.828387537487,
+      "ratio": 1.0386427725212304,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-pitched_ridge-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 65719.660606742,
+    "rc_default": {
+      "heating_kwh": 66903.53738599269,
+      "ratio": 1.0180140428042508,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 64492.410824507126,
+      "ratio": 0.981325987217454,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-pitched_ridge-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 53623.336875549634,
+    "rc_default": {
+      "heating_kwh": 52928.89425671403,
+      "ratio": 0.9870496194511863,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 49878.28683400596,
+      "ratio": 0.9301600709736643,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-pitched_ridge-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 9663.094906975482,
+    "rc_default": {
+      "heating_kwh": 11078.328848334246,
+      "ratio": 1.146457626152171,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 9386.625956386668,
+      "ratio": 0.971389192256692,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-pitched_ridge-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 67940.2144357077,
+    "rc_default": {
+      "heating_kwh": 69234.02019367671,
+      "ratio": 1.019043298121959,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 66798.33153282347,
+      "ratio": 0.9831928275121239,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-pitched_ridge-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 55432.55504961232,
+    "rc_default": {
+      "heating_kwh": 54833.06103021953,
+      "ratio": 0.9891851635044381,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 51779.82532062536,
+      "ratio": 0.9341049726876606,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-pitched_ridge-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 11197.650717058712,
+    "rc_default": {
+      "heating_kwh": 12537.908143978322,
+      "ratio": 1.11969094775191,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 10695.21921702256,
+      "ratio": 0.9551306329576134,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-flat-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 66331.9457278779,
+    "rc_default": {
+      "heating_kwh": 67353.8048868677,
+      "ratio": 1.0154052342016606,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 64936.34778439895,
+      "ratio": 0.9789603949022649,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-flat-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 53759.521299995395,
+    "rc_default": {
+      "heating_kwh": 53021.09461836928,
+      "ratio": 0.9862642623340067,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 49970.94740409963,
+      "ratio": 0.9295273878136989,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-flat-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1080.0,
+    "energyplus_heating_kwh": 9682.804239608764,
+    "rc_default": {
+      "heating_kwh": 11105.621071138732,
+      "ratio": 1.146942641441593,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 9409.971979308992,
+      "ratio": 0.9718230118519058,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-flat-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 68547.46332349637,
+    "rc_default": {
+      "heating_kwh": 69682.81772679815,
+      "ratio": 1.0165630403847872,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 67241.89884036948,
+      "ratio": 0.9809538614585119,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-flat-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 55565.45964122269,
+    "rc_default": {
+      "heating_kwh": 54923.19586706135,
+      "ratio": 0.9884413126732267,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 51869.98277923705,
+      "ratio": 0.9334932728740706,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f0-flat-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1079.9836559999999,
+    "energyplus_heating_kwh": 11216.877357137295,
+    "rc_default": {
+      "heating_kwh": 12566.375947113698,
+      "ratio": 1.1203096500932783,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 10722.41700233354,
+      "ratio": 0.9559181812316838,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-pitched_ridge-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 75142.6254977601,
+    "rc_default": {
+      "heating_kwh": 77309.68850454905,
+      "ratio": 1.0288393304390666,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 74801.68358202025,
+      "ratio": 0.9954627361836057,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-pitched_ridge-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 61733.35415072465,
+    "rc_default": {
+      "heating_kwh": 61400.101159120044,
+      "ratio": 0.9946017352177082,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 58125.280207120566,
+      "ratio": 0.9415538975122781,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-pitched_ridge-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 11639.240219573796,
+    "rc_default": {
+      "heating_kwh": 13509.284353623527,
+      "ratio": 1.1606671998147151,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11568.03873926914,
+      "ratio": 0.9938826350379025,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-pitched_ridge-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 75729.37269367879,
+    "rc_default": {
+      "heating_kwh": 78060.89285029378,
+      "ratio": 1.0307875276617682,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75551.05575811455,
+      "ratio": 0.9976453398566298,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-pitched_ridge-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 62173.22912765916,
+    "rc_default": {
+      "heating_kwh": 61957.535389016484,
+      "ratio": 0.9965307618460706,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 58684.61755229809,
+      "ratio": 0.9438888469473258,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-pitched_ridge-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 12125.032922495262,
+    "rc_default": {
+      "heating_kwh": 13981.383681707848,
+      "ratio": 1.1531006778355666,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 12048.963539452938,
+      "ratio": 0.9937262534849539,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-flat-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 75639.13259328896,
+    "rc_default": {
+      "heating_kwh": 77593.66326415996,
+      "ratio": 1.0258402047175832,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75085.14511350973,
+      "ratio": 0.99267591442702,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-flat-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 61722.96369026812,
+    "rc_default": {
+      "heating_kwh": 61326.88909967536,
+      "ratio": 0.9935830270143815,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 58058.3324035879,
+      "ratio": 0.9406277490972451,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-flat-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1224.0,
+    "energyplus_heating_kwh": 11619.842122172748,
+    "rc_default": {
+      "heating_kwh": 13463.5226285996,
+      "ratio": 1.1586665711153492,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11543.263506466243,
+      "ratio": 0.9934096681433925,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-flat-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 76086.60971655902,
+    "rc_default": {
+      "heating_kwh": 78190.31765747648,
+      "ratio": 1.027648858961574,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75680.91229231341,
+      "ratio": 0.9946679524063836,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-flat-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 62063.18984140709,
+    "rc_default": {
+      "heating_kwh": 61776.54674323891,
+      "ratio": 0.9953814314265726,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 58510.02874491902,
+      "ratio": 0.9427492994548359,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s3-f1-flat-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1224.016479,
+    "energyplus_heating_kwh": 12013.300361373167,
+    "rc_default": {
+      "heating_kwh": 13843.998821196801,
+      "ratio": 1.1523893022528555,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11933.754852338603,
+      "ratio": 0.9933785465574199,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-pitched_ridge-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 83072.6287205062,
+    "rc_default": {
+      "heating_kwh": 84434.50402622361,
+      "ratio": 1.0163937909115575,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 82048.73283431954,
+      "ratio": 0.9876746901842783,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-pitched_ridge-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 68142.58095111063,
+    "rc_default": {
+      "heating_kwh": 67000.80602115227,
+      "ratio": 0.9832443251485068,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 63969.23428840277,
+      "ratio": 0.9387556707647738,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-pitched_ridge-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 10940.978932516002,
+    "rc_default": {
+      "heating_kwh": 12969.933689385276,
+      "ratio": 1.1854454495693552,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11277.42746254678,
+      "ratio": 1.0307512272993116,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-pitched_ridge-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 86065.87992769016,
+    "rc_default": {
+      "heating_kwh": 87528.08402026762,
+      "ratio": 1.016989358544942,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 85124.18904728848,
+      "ratio": 0.98905848773994,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-pitched_ridge-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 70571.41505515482,
+    "rc_default": {
+      "heating_kwh": 69541.96573921556,
+      "ratio": 0.9854126587211735,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 66503.19393030125,
+      "ratio": 0.9423531309146335,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-pitched_ridge-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 12894.590107914955,
+    "rc_default": {
+      "heating_kwh": 14688.916402252606,
+      "ratio": 1.1391534185515722,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 12937.667991713359,
+      "ratio": 1.0033407718615237,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-flat-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 83667.11912492769,
+    "rc_default": {
+      "heating_kwh": 84881.17972881996,
+      "ratio": 1.0145106060372353,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 82492.65293459766,
+      "ratio": 0.985962631406295,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-flat-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 68271.68240386978,
+    "rc_default": {
+      "heating_kwh": 67093.68330186316,
+      "ratio": 0.9827454215198914,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 64062.25933599039,
+      "ratio": 0.9383430593818091,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-flat-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1440.0,
+    "energyplus_heating_kwh": 10944.336472235576,
+    "rc_default": {
+      "heating_kwh": 12993.045354526965,
+      "ratio": 1.1871935212782163,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 11310.404757977187,
+      "ratio": 1.0334481936543416,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-flat-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 86658.6840893856,
+    "rc_default": {
+      "heating_kwh": 87973.70956312407,
+      "ratio": 1.0151747685480899,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 85565.15340662852,
+      "ratio": 0.9873811759981361,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-flat-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 70692.40232308728,
+    "rc_default": {
+      "heating_kwh": 69632.40198013798,
+      "ratio": 0.9850054559172461,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 66593.72267472473,
+      "ratio": 0.9420209313353046,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f0-flat-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1439.978208,
+    "energyplus_heating_kwh": 12906.303863462525,
+    "rc_default": {
+      "heating_kwh": 14724.645955348213,
+      "ratio": 1.1408879033937342,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 12964.269767630412,
+      "ratio": 1.0044912861793056,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-pitched_ridge-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 95453.86047204482,
+    "rc_default": {
+      "heating_kwh": 97809.47199291471,
+      "ratio": 1.0246780120701326,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 95333.7278201048,
+      "ratio": 0.9987414584245632,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-pitched_ridge-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 78763.21021143105,
+    "rc_default": {
+      "heating_kwh": 77931.96271455103,
+      "ratio": 0.9894462466086815,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 74677.76906353098,
+      "ratio": 0.9481300833608336,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-pitched_ridge-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 13364.691048780742,
+    "rc_default": {
+      "heating_kwh": 15814.184699619238,
+      "ratio": 1.1832809783554228,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 13905.695091512322,
+      "ratio": 1.0404801009433686,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-pitched_ridge-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 96286.81618481825,
+    "rc_default": {
+      "heating_kwh": 98856.64389033747,
+      "ratio": 1.0266892998163586,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 96371.52272039729,
+      "ratio": 1.0008797313997426,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-pitched_ridge-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 79387.86910061075,
+    "rc_default": {
+      "heating_kwh": 78709.3250835886,
+      "ratio": 0.9914527997197883,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75455.6920653288,
+      "ratio": 0.9504687922748174,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-pitched_ridge-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 14001.078281645816,
+    "rc_default": {
+      "heating_kwh": 16475.43829800297,
+      "ratio": 1.1767263896810591,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 14526.234221668188,
+      "ratio": 1.0375082496832266,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-flat-000-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 95929.74142435819,
+    "rc_default": {
+      "heating_kwh": 98087.95462414098,
+      "ratio": 1.0224978527799387,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 95611.67547329784,
+      "ratio": 0.996684386444311,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-flat-000-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 78743.80008269046,
+    "rc_default": {
+      "heating_kwh": 77857.98525558067,
+      "ratio": 0.988750672101428,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 74607.42647835445,
+      "ratio": 0.9474704852954478,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-flat-000-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1632.0,
+    "energyplus_heating_kwh": 13335.082609843661,
+    "rc_default": {
+      "heating_kwh": 15773.957030838748,
+      "ratio": 1.1828915869778538,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 13876.569018313665,
+      "ratio": 1.040606153280992,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-flat-060-existing",
+    "cohort": "multi_family_1986_1995",
+    "state": "existing",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 96610.18919186707,
+    "rc_default": {
+      "heating_kwh": 98970.71976002693,
+      "ratio": 1.024433557038915,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 96486.36996888745,
+      "ratio": 0.9987183626901535,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-flat-060-standard",
+    "cohort": "multi_family_1986_1995",
+    "state": "standard",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 79259.41975656245,
+    "rc_default": {
+      "heating_kwh": 78520.35514006515,
+      "ratio": 0.9906753718514814,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 75270.4312553062,
+      "ratio": 0.9496717423177203,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  },
+  {
+    "case": "multi_family_1986_1995-1993-s4-f1-flat-060-advanced",
+    "cohort": "multi_family_1986_1995",
+    "state": "advanced",
+    "area_m2": 1632.021972,
+    "energyplus_heating_kwh": 13888.151700629714,
+    "rc_default": {
+      "heating_kwh": 16347.857362977105,
+      "ratio": 1.1771082081596116,
+      "ground": "iso13370_periodic_approximation"
+    },
+    "rc_multiplier": {
+      "heating_kwh": 14424.828387537487,
+      "ratio": 1.0386427725212304,
+      "ground": "conductance_multiplier"
+    },
+    "status": "complete"
+  }
+]
