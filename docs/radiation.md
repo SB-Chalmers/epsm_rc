@@ -197,8 +197,8 @@ the isotropic part takes `F_ov,dif`. Before this split (#101) a low winter sun
 lost circumsolar light that EnergyPlus keeps, and RC's heating response to an
 overhang was 1.5–1.7 × EnergyPlus's; it is now about 1.25 × (cooling 0.9 ×).
 `geometric_profile_angle` uses the same split (heating about 1.35 ×, cooling
-1.0 ×). Facade shading details (reveals, fins, balconies) still shade the whole
-sky-diffuse part with one view factor.
+1.0 ×). Facade shading details (reveals, fins, balconies) split the sky the
+same way (below).
 `S_h` is the solar height at the same instant as the solar geometry (interval
 midpoint by default). The factors are applied before either window optics method,
 so 5R1C and ISO 52016-1 receive the same shaded irradiance.
@@ -242,7 +242,12 @@ the product of separate factors, which would count the shared corner twice.
   share of points.
 - Sky-diffuse radiation: the same test runs once for 18 × 36 sky directions in
   front of the pane, weighted by their cosine to the pane and their solid angle.
-  The pane keeps that share of its isotropic sky view factor.
+  The pane keeps that share of its isotropic sky view factor. With the Perez sky
+  only the isotropic part takes this share: the circumsolar part takes the
+  pane's sunlit share in that hour, and the horizon band the share of 36
+  directions 1° above the horizon (#204). In ASHRAE 140 Case 630 this moves
+  RC's monthly 630/620 transmitted-solar ratio from up to 0.017 below
+  EnergyPlus's to within 0.006 of it (TMY3 Golden, Colorado).
 - Ground-reflected radiation and opaque walls are unchanged, as for overhangs.
 
 A polygon that could only shade the pane at incidence angles beyond 85° (its
