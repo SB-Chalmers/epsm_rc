@@ -128,7 +128,7 @@ class SolarGainsCalculator:
     Supplied numerical arrays need no weather file:
 
     >>> import numpy as np
-    >>> from epsm_rc import SolarGainsCalculator
+    >>> from epsm_rc.solar import SolarGainsCalculator
     >>> calc = SolarGainsCalculator(latitude=57.7, longitude=12.0)
     >>> window_areas = {'south': 15.0, 'north': 5.0, 'east': 8.0, 'west': 8.0}
     >>> gains = calc.calculate_hourly_solar_gains(np.zeros(8760), window_areas, g_value=0.5)
@@ -139,7 +139,7 @@ class SolarGainsCalculator:
 
     .. code-block:: python
 
-        from epsm_rc import SolarGainsCalculator
+        from epsm_rc.solar import SolarGainsCalculator
 
         calc = SolarGainsCalculator.from_epw("weather.epw")
         gains = calc.calculate_from_epw({"south": 15.0}, g_value=0.5)
@@ -181,7 +181,7 @@ class SolarGainsCalculator:
 
         .. code-block:: python
 
-            from epsm_rc import SolarGainsCalculator
+            from epsm_rc.solar import SolarGainsCalculator
 
             calc = SolarGainsCalculator.from_epw("weather.epw")
             print(calc.latitude, calc.longitude)

@@ -455,7 +455,7 @@ class Construction:
 
     Examples
     --------
-    >>> from epsm_rc import Construction, ConstructionLayer
+    >>> from epsm_rc.iso13790 import Construction, ConstructionLayer
     >>> # Concrete wall with gypsum finish
     >>> wall = Construction(
     ...     name="Heavy wall",
@@ -701,7 +701,8 @@ class Building5R1C:
 
     Examples
     --------
-    >>> from epsm_rc import Building5R1C, BuildingClass
+    >>> from epsm_rc import Building5R1C
+    >>> from epsm_rc.iso13790 import BuildingClass
     >>> building = Building5R1C(
     ...     floor_area_m2=120,
     ...     building_class=BuildingClass.MEDIUM,

@@ -14,8 +14,9 @@
 
 Notes
 -----
-Use ``simulate_building`` with a Core Building, explicit weather and ``RCSettings``
-for the recommended shared physical interface. ``Building5R1C`` and the named
+Use ``epsm_core.engine("rc")``, an ``RCEngine``, to ``check`` and ``run`` a Core
+Building. ``simulate_building`` and ``preflight`` are the functions behind it and
+take explicit ``RCSettings``. ``Building5R1C`` and the named
 standalone modules retain numerical experiments without Core. Advanced APIs load
 only when requested; import performs no file access or model selection.
 
@@ -32,58 +33,19 @@ Examples
 import logging as _stdlib_logging
 
 from ._version import __version__ as __version__
-from .iso13790 import (
-    Building5R1C,
-    BuildingClass,
-    Construction,
-    ConstructionLayer,
-    ThermalBridgeClass,
-    VentilationSystem,
-    calculate_thermal_mass_from_constructions,
-    estimate_ground_temps_from_air,
-)
-from .solar import SolarGainsCalculator, estimate_window_orientation_split, simplified_solar_gains
-from .weather import EPWData, get_irradiance, get_temperature, load_epw
+from .iso13790 import Building5R1C
 
+#: The short top level. Option enums are in ``epsm_rc.options``, the standalone
+#: 5R1C helpers in ``epsm_rc.iso13790``, and solar, weather, TABULA and parametric
+#: helpers in the modules of those names.
 __all__ = [
+    "RCEngine",
+    "RCSettings",
     "simulate_building",
     "preflight",
     "output_capabilities",
-    "RCSettings",
-    "ThermalModel",
-    "ControlTemperature",
-    "WindowOptics",
-    "SolarTime",
-    "HeatRecovery",
     "PreparationCache",
-    # Core model
     "Building5R1C",
-    "BuildingClass",
-    "VentilationSystem",
-    "ThermalBridgeClass",
-    "ConstructionLayer",
-    "Construction",
-    "calculate_thermal_mass_from_constructions",
-    "estimate_ground_temps_from_air",
-    # Swedish factories
-    # Solar
-    "SolarGainsCalculator",
-    "simplified_solar_gains",
-    "estimate_window_orientation_split",
-    # Weather
-    "EPWData",
-    "load_epw",
-    "get_temperature",
-    "get_irradiance",
-    # TABULA
-    "BuildingTABULA",
-    "ClimateData",
-    "ThermalMassClass",
-    # Geometry
-    # GIS importer (optional, requires pyproj)
-    # Parametric building generator
-    "ParametricBuilding",
-    "get_5r1c_params",
     "EngineComparison",
     "prepare_engine_comparison",
 ]
@@ -95,6 +57,7 @@ def __getattr__(name):
     from importlib import import_module
 
     modules = {
+        "RCEngine": "engine",
         "PreparationCache": "preparation",
         "EngineComparison": "comparison",
         "prepare_engine_comparison": "comparison",
@@ -102,16 +65,6 @@ def __getattr__(name):
         "preflight": "platform",
         "output_capabilities": "outputs",
         "RCSettings": "platform",
-        "ThermalModel": "options",
-        "ControlTemperature": "options",
-        "WindowOptics": "options",
-        "SolarTime": "options",
-        "HeatRecovery": "options",
-        "ParametricBuilding": "parametric",
-        "get_5r1c_params": "parametric",
-        "BuildingTABULA": "tabula",
-        "ClimateData": "tabula",
-        "ThermalMassClass": "tabula",
     }
     if name not in modules:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

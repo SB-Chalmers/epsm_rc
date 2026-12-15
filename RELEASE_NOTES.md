@@ -1,5 +1,28 @@
 # Unreleased
 
+## Renamed or removed
+
+The top level of `epsm_rc` is now a short list: `RCEngine`, `RCSettings`,
+`simulate_building`, `preflight`, `output_capabilities`, `PreparationCache`,
+`Building5R1C`, `EngineComparison` and `prepare_engine_comparison`. `RCEngine` is new
+at the top level; it is what `epsm_core.engine("rc")` returns. The other names are
+imported from their modules. The objects are the same; only the import line changes.
+There are no deprecated aliases. (#169)
+
+| Old name | Replacement |
+| --- | --- |
+| `epsm_rc.ThermalModel`, `ControlTemperature`, `WindowOptics`, `SolarTime`, `HeatRecovery` | `epsm_rc.options.<name>` |
+| `epsm_rc.BuildingClass`, `VentilationSystem`, `ThermalBridgeClass`, `ConstructionLayer`, `Construction`, `calculate_thermal_mass_from_constructions`, `estimate_ground_temps_from_air` | `epsm_rc.iso13790.<name>` |
+| `epsm_rc.SolarGainsCalculator`, `simplified_solar_gains`, `estimate_window_orientation_split` | `epsm_rc.solar.<name>` |
+| `epsm_rc.EPWData`, `load_epw`, `get_temperature`, `get_irradiance` | `epsm_rc.weather.<name>` |
+| `epsm_rc.BuildingTABULA`, `ClimateData`, `ThermalMassClass` | `epsm_rc.tabula.<name>` |
+| `epsm_rc.ParametricBuilding`, `get_5r1c_params` | `epsm_rc.parametric.<name>` |
+
+Printing an `RCEngine` or an `EngineComparison` now gives one short line that ends
+with a suggested next step.
+
+## Other changes
+
 **`RCEngine` now uses ISO 13370 ground with the slab-edge loss by default, so
 its heating results rise.** Without settings the engine used a fixed 0.5
 ground multiplier, which left it up to 15 % below EnergyPlus on low buildings.
