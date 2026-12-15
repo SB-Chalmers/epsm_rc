@@ -201,6 +201,15 @@ class RCSettings:
         Required by the ISO policy; footing-block width is not wall thickness.
     iso13370_wall_thickness_source : str or None
         Evidence or explicit assumption for that wall thickness.
+    iso13370_ground_solar_absorptance, iso13370_ground_thermal_emittance : float
+        Solar absorptance and long-wave emittance of the ground surface around
+        the building, in [0, 1]. ISO 13370's external environment is then the
+        monthly sol-air temperature of that surface, ``Te + R_se (a GHI - e h_r
+        dT_er)`` with ``outside_roof_resistance_m2_k_w``,
+        ``sky_radiation_coefficient_w_m2_k`` and
+        ``sky_air_temperature_difference_k``, instead of outdoor air. Default
+        0.9 and 0.9, the values Core writes for EnergyPlus Kiva. Both 0 give
+        outdoor air.
     monthly_ground_temperatures_c : tuple or None
         Twelve finite Celsius boundary values for an explicitly selected
         monthly approximation. A source must also be supplied.
@@ -316,6 +325,8 @@ class RCSettings:
     ground_policy: GroundPolicy = GroundPolicy.REJECT
     iso13370_wall_thickness_m: float | None = None
     iso13370_wall_thickness_source: str | None = None
+    iso13370_ground_solar_absorptance: float = 0.9
+    iso13370_ground_thermal_emittance: float = 0.9
     monthly_ground_temperatures_c: tuple[float, ...] | None = None
     monthly_ground_temperature_source: str | None = None
     self_shadowing_policy: SelfShadowingPolicy = SelfShadowingPolicy.HOURLY_SUNLIT_FRACTION
@@ -374,6 +385,8 @@ class RCSettings:
             "convective_internal_gains_fraction",
             "wall_sky_view_factor",
             "roof_sky_view_factor",
+            "iso13370_ground_solar_absorptance",
+            "iso13370_ground_thermal_emittance",
         ):
             fraction(name, getattr(self, name))
         for name, size in (("mass_capacity_thresholds_j_m2_k", 2), ("mass_area_factors", 3)):
@@ -696,6 +709,7 @@ def _ground_reduction(
     domain=None,
     outdoor_temperatures=None,
     time_axis=None,
+    ground_irradiance=None,
 ) -> tuple[tuple | None, float, dict]:
     """Preserve prescribed monthly boundaries or require an explicit approximation."""
     requested = envelope.foundation.model_dump(mode="json")
@@ -727,6 +741,7 @@ def _ground_reduction(
             domain=domain,
             outdoor_temperatures=outdoor_temperatures,
             time_axis=time_axis,
+            ground_irradiance=ground_irradiance,
         )
     else:
         raise ValueError(
@@ -745,7 +760,16 @@ def _ground_reduction(
 
 
 def _iso13370_reduction(
-    report, *, building, spec, resolved, settings, domain, outdoor_temperatures, time_axis
+    report,
+    *,
+    building,
+    spec,
+    resolved,
+    settings,
+    domain,
+    outdoor_temperatures,
+    time_axis,
+    ground_irradiance=None,
 ):
     """Map an explicit physical foundation to monthly equivalent ground forcing.
 
@@ -819,6 +843,35 @@ def _iso13370_reduction(
         raise ValueError("ISO 13370 forcing needs all twelve calendar months")
     outdoor_monthly = tuple(float(temperatures[months == m].mean()) for m in range(1, 13))
     indoor_monthly = tuple(float(indoor[months == m].mean()) for m in range(1, 13))
+    surface_monthly = outdoor_monthly
+    absorptance = settings.iso13370_ground_solar_absorptance
+    emittance = settings.iso13370_ground_thermal_emittance
+    if ground_irradiance is not None and (absorptance or emittance):
+        # The soil around the building is warmed by sun on the ground surface and
+        # cooled by long-wave loss to the sky, as Kiva's ground surface is. Its
+        # monthly sol-air temperature is ISO 13370's external environment.
+        ghi = np.asarray(ground_irradiance, dtype=float)
+        if ghi.shape != months.shape or not np.isfinite(ghi).all():
+            raise ValueError("ISO 13370 ground irradiance must match the annual calendar")
+        sky = (
+            emittance
+            * settings.sky_radiation_coefficient_w_m2_k
+            * settings.sky_air_temperature_difference_k
+        )
+        surface_monthly = tuple(
+            t
+            + settings.outside_roof_resistance_m2_k_w
+            * (absorptance * float(ghi[months == m].mean()) - sky)
+            for t, m in zip(outdoor_monthly, range(1, 13))
+        )
+        report.update(
+            ground_surface_basis="sol_air",
+            ground_surface_solar_absorptance=absorptance,
+            ground_surface_thermal_emittance=emittance,
+            monthly_ground_surface_c=surface_monthly,
+        )
+    else:
+        report["ground_surface_basis"] = "outdoor_air"
     reference = getattr(domain, "monthly_reference_c", None)
     if reference is None and getattr(domain, "conditioned", True) is False:
         # A detached unconditioned part follows outdoor air on a monthly average.
@@ -827,14 +880,16 @@ def _iso13370_reduction(
     if reference is not None:
         # An unconditioned zone has no setpoint: its own monthly temperature,
         # from its heat balance against the heated space above, is the reference.
-        indoor_monthly = reference(coefficients, outdoor_monthly, indoor_monthly, weights, months)
+        indoor_monthly = reference(
+            coefficients, outdoor_monthly, indoor_monthly, weights, months, surface_monthly
+        )
         report["monthly_indoor_reference_basis"] = "unheated_basement_heat_balance"
     # Basements keep the unlagged forcing; the ISO slab phase applies to slabs.
     lag = 0.0 if coefficients.basement_depth_m else external_phase_lag_months(coefficients)
     ground = tuple(
         monthly_ground_temperatures(
             forcing_coefficients,
-            outdoor_monthly,
+            surface_monthly,
             indoor_monthly,
             month_weights=weights,
             external_lag_months=lag,
@@ -2150,6 +2205,7 @@ def _prepare_domain(preparation, *, domain=None):
             _ground_reduction,
             outdoor_temperatures=preparation.data["temp_air"],
             time_axis=preparation.axis,
+            ground_irradiance=preparation.data["ghi"],
         )
         if basement.zones:
             # The basement's slab, walls and partitions leave the conditioned domain.
@@ -2180,6 +2236,7 @@ def _prepare_domain(preparation, *, domain=None):
         domain=domain,
         outdoor_temperatures=preparation.data["temp_air"],
         time_axis=preparation.axis,
+        ground_irradiance=preparation.data["ghi"],
     )
     self_shadowing = _self_shadowing_capabilities(spec.geometry, settings)
     year = spec.climate.calendar_year

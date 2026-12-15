@@ -92,8 +92,33 @@ term has no lag; with a constant setpoint it carries nothing. The expression
 was taken from secondary descriptions of the standard's monthly method and is
 still to be checked against the ISO 13370 text (#180).
 
-The section is steady and two-dimensional. It has no solar gain on the ground
-and no corner effect. Basements get no edge term; their walls are in the ISO
+Sun on the ground surface
+~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Kiva's ground surface absorbs sunlight (Core writes a solar absorptance of 0.9)
+and loses long-wave heat to the sky. In summer this warms the soil around
+the building well above outdoor air, so shallow basement walls even gain heat
+from the soil. With the sun on the ground switched off, EnergyPlus's July
+basement on the 10 m by 8 m reference house falls from 22 to 14 °C (#199). RC
+therefore uses the monthly sol-air temperature of the ground surface as ISO
+13370's external environment:
+
+.. math::
+
+   \theta_{sol,m} = \theta_{e,m} + R_{se}\left(a\,\bar I_{h,m} - \varepsilon\, h_r\, \Delta\theta_{er}\right),
+
+with the monthly mean global horizontal irradiance :math:`\bar I_{h,m}`,
+``outside_roof_resistance_m2_k_w`` (:math:`R_{se}` = 0.04),
+``sky_radiation_coefficient_w_m2_k`` (:math:`h_r` = 5) and
+``sky_air_temperature_difference_k`` (:math:`\Delta\theta_{er}` = 11 K).
+``iso13370_ground_solar_absorptance`` and ``iso13370_ground_thermal_emittance``
+(default 0.9 and 0.9, Core's Kiva values) set :math:`a` and
+:math:`\varepsilon`; both 0 give outdoor air. In Gothenburg the surface is
+about 6 K above the air in June and 1 K below in December. Air exchange of an
+unconditioned basement still uses outdoor air. The ground report gives
+``ground_surface_basis`` and ``monthly_ground_surface_c``.
+
+The section is steady and two-dimensional. It has no corner effect. Basements get no edge term; their walls are in the ISO
 13370 coefficients. The ``conductance_multiplier`` policy is unchanged.
 
 Annual heating against EnergyPlus 24.2 (Kiva), illustrative reference

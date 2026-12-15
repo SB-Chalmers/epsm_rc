@@ -363,6 +363,7 @@ def unheated_basement_temperatures(
     outdoor_monthly_temperatures_c: Sequence[float],
     indoor_monthly_temperatures_c: Sequence[float],
     month_weights: Sequence[float] | None = None,
+    ground_surface_monthly_temperatures_c: Sequence[float] | None = None,
 ) -> tuple[float, ...]:
     """Return 12 monthly air temperatures (°C) of an unheated basement.
 
@@ -380,6 +381,10 @@ def unheated_basement_temperatures(
         Monthly mean outdoor air and heated-space temperatures (°C).
     month_weights : sequence of float, optional
         Hours in each month; equal months when omitted.
+    ground_surface_monthly_temperatures_c : sequence of float, optional
+        Monthly external environment of the ground terms, such as the sol-air
+        temperature of the ground surface; outdoor air when omitted. Air
+        exchange always uses outdoor air.
 
     Returns
     -------
@@ -398,17 +403,22 @@ def unheated_basement_temperatures(
     indoor = _months("indoor_monthly_temperatures_c", indoor_monthly_temperatures_c)
     ventilation = _months("ventilation_monthly_w_k", ventilation_monthly_w_k)
     weights = (1.0,) * 12 if month_weights is None else _months("month_weights", month_weights)
+    surface = (
+        outdoor
+        if ground_surface_monthly_temperatures_c is None
+        else _months("ground_surface_monthly_temperatures_c", ground_surface_monthly_temperatures_c)
+    )
     ceiling = _number("ceiling_w_k", ceiling_w_k, positive=True)
     if any(weight <= 0 for weight in weights) or any(value < 0 for value in ventilation):
         raise ValueError("Month weights must be positive and ventilation nonnegative")
     total = fsum(weights)
     share = [weight / total for weight in weights]
-    mean_outdoor = fsum(t * w for t, w in zip(outdoor, share))
+    mean_surface = fsum(t * w for t, w in zip(surface, share))
     steady = coefficients.steady_conductance_w_k
     internal = coefficients.periodic_internal_w_k
     external = coefficients.periodic_external_w_k
     # Row m: (Hc + Hv + Hpi) Tb_m + (Hg - Hpi) mean(Tb) = Hc Ti_m + Hv Te_m
-    #        + Hg mean(Te) + Hpe (Te_m - mean(Te)).
+    #        + Hg mean(Ts) + Hpe (Ts_m - mean(Ts)), Ts the ground's external environment.
     matrix = [[(steady - internal) * share[n] for n in range(12)] for _ in range(12)]
     right = []
     for m in range(12):
@@ -416,8 +426,8 @@ def unheated_basement_temperatures(
         right.append(
             ceiling * indoor[m]
             + ventilation[m] * outdoor[m]
-            + steady * mean_outdoor
-            + external * (outdoor[m] - mean_outdoor)
+            + steady * mean_surface
+            + external * (surface[m] - mean_surface)
         )
     return _solve(matrix, right)
 

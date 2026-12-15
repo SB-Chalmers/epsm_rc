@@ -157,7 +157,10 @@ result.hourly["basement_air_temperature_c"]
 
 On the illustrative reference building in Gothenburg (two storeys, 2.5 m
 basement, ISO 13370 ground against EnergyPlus Kiva), annual heating is
-1.04 × EnergyPlus with a sealed basement and with 0.5 air changes per hour.
+1.02 × EnergyPlus with a sealed basement and 1.03 × with 0.5 air changes per
+hour. With sun on the ground surface (#199) the basement's June–August air
+temperature is within 1 K of EnergyPlus; with outdoor air as the ground's
+external environment it was about 3 K too cool.
 The basement air is 0.7–0.8 K colder than in EnergyPlus on average, with an
 hourly RMSE of 1.8–2.4 K. This is one building, not a benchmark set.
 
