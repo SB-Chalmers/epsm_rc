@@ -67,6 +67,8 @@ class ResolvedGroundInputs:
     floor_layers: tuple = ()
     far_field_width_m: float = 40.0
     deep_ground_depth_m: float = 40.0
+    foundation_wall_layers: tuple | None = None
+    foundation_wall_depth_below_slab_m: float = 0.0
 
     def slab_edge(self):
         """Return the edge loss of a slab on ground and how it was derived.
@@ -105,6 +107,8 @@ class ResolvedGroundInputs:
                 self.soil_conductivity_w_mk,
                 far_field_width_m=self.far_field_width_m,
                 deep_ground_depth_m=self.deep_ground_depth_m,
+                wall_layers=self.foundation_wall_layers,
+                wall_depth_below_slab_m=self.foundation_wall_depth_below_slab_m,
             )
             total += psi * perimeter
             rows.append(
@@ -118,13 +122,30 @@ class ResolvedGroundInputs:
         return total * self.share, {
             "method": "two_dimensional_steady_edge_iso10211",
             "slab_layers_room_side_down_m_w_mk": [list(layer) for layer in self.floor_layers],
-            "foundation_wall_width_m": FOUNDATION_WALL_WIDTH_M,
-            "foundation_wall_conductivity_w_mk": FOUNDATION_WALL_CONDUCTIVITY_W_MK,
-            "foundation_wall_source": "EnergyPlus Kiva default wall; Core declares none",
+            **self._foundation_wall_report(
+                FOUNDATION_WALL_WIDTH_M, FOUNDATION_WALL_CONDUCTIVITY_W_MK
+            ),
             "boundary": "outdoor air, hourly",
             "slabs": rows,
             "operating_zone_share": self.share,
             "conductance_w_k": total * self.share,
+        }
+
+    def _foundation_wall_report(self, default_width, default_conductivity):
+        if self.foundation_wall_layers is None:
+            return {
+                "foundation_wall_width_m": default_width,
+                "foundation_wall_conductivity_w_mk": default_conductivity,
+                "foundation_wall_depth_below_slab_m": self.foundation_wall_depth_below_slab_m,
+                "foundation_wall_source": "EnergyPlus Kiva default wall; Core declares none",
+            }
+        return {
+            "foundation_wall_width_m": sum(t for t, _ in self.foundation_wall_layers),
+            "foundation_wall_layers_slab_side_out_m_w_mk": [
+                list(layer) for layer in self.foundation_wall_layers
+            ],
+            "foundation_wall_depth_below_slab_m": self.foundation_wall_depth_below_slab_m,
+            "foundation_wall_source": "Core FoundationSpec.footing_wall, as given to Kiva",
         }
 
     def coefficients(self):
@@ -217,6 +238,15 @@ def _layers_room_side_down(element):
     # Core lists a construction from its outside layer, here the soil side.
     return tuple(
         (layer.thickness_m, layer.material.conductivity_w_mk) for layer in reversed(layers)
+    )
+
+
+def _wall_layers_slab_side_out(construction):
+    """Layers of a declared foundation wall as ``(thickness m, conductivity W/(m·K))``."""
+    # Core, like Kiva, lists the wall from its outside (soil) layer in.
+    return tuple(
+        (layer.thickness_m, layer.material.conductivity_w_mk)
+        for layer in reversed(construction.layers)
     )
 
 
@@ -329,9 +359,11 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
     exposed perimeter excludes the edges they share; parts that do not (apart,
     or meeting only at a corner) are separate slabs whose coefficients are summed.
     A basement must belong to a single building part; an unconditioned one is
-    resolved for its own zone (``domain.unconditioned``) with the same geometry. Footing blocks,
-    nonzero plinths, extra buried footing-wall depth, groundwater and party-wall
-    assumptions are rejected rather than silently discarded. Required wall width
+    resolved for its own zone (``domain.unconditioned``) with the same geometry. A
+    declared foundation wall and its depth below the slab enter the slab-edge
+    loss of a slab on ground. Footing blocks, nonzero plinths, declared walls
+    under a basement, groundwater and party-wall assumptions are rejected rather
+    than silently discarded. Required wall width
     and its source are independent of Core's footing-block width field.
     """
     selected = (
@@ -371,12 +403,14 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
     unheated = bool(getattr(domain, "unconditioned", False))
     if spec.geometry.basement_depth_m and not spec.geometry.basement_conditioned and not unheated:
         raise ValueError("ISO13370 resolves an unconditioned basement only as its own zone")
-    if foundation.footing_material is not None or foundation.footing_wall is not None:
-        raise ValueError("ISO13370 explicit footing blocks/wall details are not yet supported")
-    if foundation.wall_height_above_grade_m or foundation.wall_depth_below_slab_m:
-        raise ValueError(
-            "ISO13370 nonzero foundation plinth/extra buried wall depth is not supported"
-        )
+    if foundation.footing_material is not None:
+        raise ValueError("ISO13370 explicit footing blocks are not yet supported")
+    if foundation.wall_height_above_grade_m:
+        raise ValueError("ISO13370 nonzero foundation plinth is not supported")
+    if spec.geometry.basement_depth_m and (
+        foundation.footing_wall is not None or foundation.wall_depth_below_slab_m
+    ):
+        raise ValueError("ISO13370 declared foundation walls are supported for slab-on-ground only")
     if foundation.deep_ground_boundary != "ZeroFlux":
         raise ValueError("ISO13370 flowing/deep groundwater treatment is not supported")
 
@@ -515,6 +549,10 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         "junction_scope": "Slab-edge loss is a separate conductance to outdoor air (slab_edge), not part of these coefficients",
         "dimension_scope": "Core resolved metric floor/exterior footprint dimensions; explicit wall thickness supplied independently",
         "ground_boundary_scope": "ISO soil reduction/periodic approximation; no independent prescribed slab-outside temperature",
+        "foundation_wall_treatment": (
+            "Declared foundation wall (layers, depth below slab) is in the two-dimensional "
+            "slab-edge loss, not in these coefficients"
+        ),
         "kiva_details_not_reproduced": [
             "Finite deep/far-field boundaries and multidimensional local surface exchange",
             "Concave-footprint boundary-layer adjustment and declared footing blocks",
@@ -536,4 +574,10 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         _layers_room_side_down(floors[0]),
         foundation.far_field_width_m,
         foundation.deep_ground_depth_m,
+        (
+            _wall_layers_slab_side_out(foundation.footing_wall)
+            if foundation.footing_wall is not None
+            else None
+        ),
+        foundation.wall_depth_below_slab_m,
     )

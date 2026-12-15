@@ -143,7 +143,6 @@ def test_footing_block_width_is_not_used_as_wall_width(synthetic_weather):
     "change, message",
     [
         ({"wall_height_above_grade_m": 0.2}, "plinth"),
-        ({"wall_depth_below_slab_m": 0.1}, "buried wall"),
         ({"deep_ground_boundary": "GroundWater"}, "groundwater"),
         ({"exposed_perimeter_fraction": 0}, "positive exposed"),
     ],
@@ -153,6 +152,50 @@ def test_unsupported_boundaries_are_explicit(synthetic_weather, change, message)
     building.foundation = building.foundation.updated(**change)
     building, spec, resolved = capture(synthetic_weather, building=building)
     with pytest.raises(ValueError, match=message):
+        resolve_ground_inputs(building, spec, resolved, settings())
+
+
+def edge_beam(spec, depth=0.3):
+    """The ubem_v1 single-family slab edge: 100 mm of slab insulation outside its concrete."""
+    from epsm_core.specs.physics import ConstructionSpec
+
+    layers = spec.envelope.ground.layers
+    insulation = min(layers, key=lambda layer: layer.material.conductivity_w_mk)
+    concrete = max(layers, key=lambda layer: layer.material.conductivity_w_mk)
+    wall = ConstructionSpec(layers=(insulation.model_copy(update={"thickness_m": 0.1}), concrete))
+    return {"footing_wall": wall, "wall_depth_below_slab_m": depth}
+
+
+def test_declared_footing_wall_enters_the_slab_edge(synthetic_weather):
+    building, spec, resolved = capture(synthetic_weather)
+    plain = resolve_ground_inputs(building, spec, resolved, settings())
+    building.foundation = building.foundation.updated(**edge_beam(spec))
+    building, spec, resolved = capture(synthetic_weather, building=building)
+    beam = resolve_ground_inputs(building, spec, resolved, settings())
+
+    insulation = min(
+        spec.envelope.ground.layers, key=lambda layer: layer.material.conductivity_w_mk
+    )
+    concrete = max(spec.envelope.ground.layers, key=lambda layer: layer.material.conductivity_w_mk)
+    assert beam.foundation_wall_layers == (
+        (concrete.thickness_m, concrete.material.conductivity_w_mk),
+        (0.1, insulation.material.conductivity_w_mk),
+    )
+    assert beam.foundation_wall_depth_below_slab_m == 0.3
+    # The ISO 13370 floor terms are unchanged; only the edge loss falls.
+    assert beam.coefficients() == plain.coefficients()
+    plain_w_k, _ = plain.slab_edge()
+    beam_w_k, report = beam.slab_edge()
+    assert beam_w_k < 0.6 * plain_w_k
+    assert report["foundation_wall_source"].startswith("Core FoundationSpec.footing_wall")
+    assert report["foundation_wall_depth_below_slab_m"] == 0.3
+
+
+def test_declared_footing_wall_under_a_basement_is_rejected(synthetic_weather):
+    building, spec, _ = capture(synthetic_weather, basement=2.5)
+    building.foundation = building.foundation.updated(**edge_beam(spec))
+    building, spec, resolved = capture(synthetic_weather, basement=2.5, building=building)
+    with pytest.raises(ValueError, match="slab-on-ground only"):
         resolve_ground_inputs(building, spec, resolved, settings())
 
 

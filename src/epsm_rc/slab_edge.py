@@ -16,8 +16,10 @@ ISO 13370 gives the heat loss of a slab whose insulation is unbroken. Where the
 slab and the foundation wall bridge that insulation at the perimeter, the
 standard adds a linear transmittance from a numerical calculation (ISO 10211).
 This module does that calculation for the foundation Core hands to EnergyPlus
-Kiva: the layered slab ends at a foundation wall block as deep as the slab,
-with the building wall standing on it and soil outside.
+Kiva: the layered slab ends at a foundation wall, by default a concrete block
+as deep as the slab, with the building wall standing on it and soil outside. A
+declared foundation wall (for example an insulated edge beam reaching below
+the slab) replaces that block, as it does in Kiva.
 
 The model is a vertical section through the edge. Steady conduction is solved
 on a rectilinear grid by finite volumes. It has no time dependence, no solar
@@ -70,6 +72,8 @@ def edge_heat_flow_w_mk(
     rse_m2k_w: float = 0.04,
     wall_width_m: float = FOUNDATION_WALL_WIDTH_M,
     wall_conductivity_w_mk: float = FOUNDATION_WALL_CONDUCTIVITY_W_MK,
+    wall_layers: Sequence[tuple[float, float]] | None = None,
+    wall_depth_below_slab_m: float = 0.0,
 ) -> float:
     """Return the steady heat flow from the room to outdoors through one slab edge.
 
@@ -92,6 +96,15 @@ def edge_heat_flow_w_mk(
     wall_width_m, wall_conductivity_w_mk : float
         Foundation wall block beside the slab, as deep as the slab; its top is
         closed by the building wall. Default: the EnergyPlus Kiva default wall.
+        Ignored when ``wall_layers`` is given.
+    wall_layers : sequence of (float, float), optional
+        A declared foundation wall, from the slab side out, each ``(thickness
+        in m, conductivity in W/(m·K))``: for example a concrete edge beam with
+        insulation outside it. Its width is the sum of the thicknesses, as in
+        EnergyPlus Kiva.
+    wall_depth_below_slab_m : float
+        How far the foundation wall reaches below the bottom of the slab, in
+        metres. Default: 0.0.
 
     Returns
     -------
@@ -110,15 +123,24 @@ def edge_heat_flow_w_mk(
 
     values = [half_width_m, soil_conductivity_w_mk, far_field_width_m, deep_ground_depth_m]
     values += [rsi_m2k_w, rse_m2k_w, wall_width_m, wall_conductivity_w_mk]
-    values += [number for layer in layers for number in layer]
-    if not layers or not all(np.isfinite(v) and v > 0 for v in values):
+    if wall_layers is None:
+        wall_layers = ((wall_width_m, wall_conductivity_w_mk),)
+    values += [number for layer in (*layers, *wall_layers) for number in layer]
+    if (
+        not layers
+        or not wall_layers
+        or not all(np.isfinite(v) and v > 0 for v in values)
+        or not (np.isfinite(wall_depth_below_slab_m) and wall_depth_below_slab_m >= 0)
+    ):
         raise ValueError("Slab-edge calculation needs positive dimensions and conductivities")
     depths = np.cumsum([thickness for thickness, _ in layers])
-    if depths[-1] >= deep_ground_depth_m:
-        raise ValueError("Slab is thicker than the soil domain")
-    outside = half_width_m + wall_width_m
-    x = _axis([0.0, half_width_m, outside, outside + far_field_width_m])
-    z = _axis([0.0, *depths, deep_ground_depth_m])  # positive downwards
+    wall_bottom = depths[-1] + wall_depth_below_slab_m
+    if wall_bottom >= deep_ground_depth_m:
+        raise ValueError("Slab or foundation wall is deeper than the soil domain")
+    wall_faces = half_width_m + np.cumsum([0.0, *(thickness for thickness, _ in wall_layers)])
+    outside = wall_faces[-1]
+    x = _axis([0.0, *wall_faces, outside + far_field_width_m])
+    z = _axis([0.0, *depths, wall_bottom, deep_ground_depth_m])  # positive downwards
     dx, dz = np.diff(x), np.diff(z)
     xc, zc = (x[:-1] + x[1:]) / 2, (z[:-1] + z[1:]) / 2
     conductivity = np.full((len(zc), len(xc)), float(soil_conductivity_w_mk))
@@ -127,7 +149,8 @@ def edge_heat_flow_w_mk(
         conductivity[np.ix_((zc > top) & (zc < top + thickness), xc < half_width_m)] = value
         top += thickness
     in_wall = (xc > half_width_m) & (xc < outside)
-    conductivity[np.ix_(zc < depths[-1], in_wall)] = wall_conductivity_w_mk
+    for (_, value), inner, outer in zip(wall_layers, wall_faces, wall_faces[1:]):
+        conductivity[np.ix_(zc < wall_bottom, (xc > inner) & (xc < outer))] = value
 
     index = np.arange(conductivity.size).reshape(conductivity.shape)
     diagonal = np.zeros(conductivity.size)

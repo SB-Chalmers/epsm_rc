@@ -13,6 +13,14 @@ python benchmarks/catalogue/compare_energyplus.py --directory outputs/catalogue 
 python benchmarks/catalogue/compare_energyplus.py --summarise outputs/catalogue
 ```
 
+After a change to RC alone, `--reuse-energyplus` takes each case's EnergyPlus
+heating from an earlier `results.json` and reruns RC only, in about two minutes:
+
+```sh
+python benchmarks/catalogue/compare_energyplus.py --directory outputs/rerun \
+    --reuse-energyplus benchmarks/catalogue/results/results.json --workers 4
+```
+
 It needs epsm (with `record_assembly`), epsm_db and EnergyPlus 24.2. With four
 workers it takes about 15 minutes. `results/` holds the latest run:
 `results.json` per case (EnergyPlus heating, RC heating and ratio with the
