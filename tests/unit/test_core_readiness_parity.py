@@ -29,4 +29,5 @@ def test_rc_refuses_nothing_energyplus_accepts_beyond_documented_exceptions():
     undocumented = [(gap.case, gap.message) for gap in gaps if gap.exception is None]
     assert not undocumented, (
         "RC refuses buildings EnergyPlus accepts; fix RC or document the case in "
-        f"epsm_core.parity.READINESS_EXCEPTIONS: {undocumented}")
+        f"epsm_core.parity.READINESS_EXCEPTIONS: {undocumented}"
+    )

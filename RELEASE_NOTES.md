@@ -1,5 +1,19 @@
 # Unreleased
 
+**ISO 13370 ground now includes the slab-edge loss, so heating results rise.**
+RC's annual heating was up to 15 % below EnergyPlus on low buildings because
+Kiva models the uninsulated slab edge of Core's default foundation and the ISO
+13370 slab equation does not. With
+`ground_policy="iso13370_periodic_approximation"`, a slab on ground now gets a
+linear edge transmittance from a two-dimensional steady calculation of Core's
+slab layers, Kiva's default foundation wall and the soil (new module
+`epsm_rc.slab_edge`, ISO 10211 procedure), applied as a conductance to outdoor
+air in both thermal models. On the reference slab it is 0.47 W/(m·K). Across
+eleven slab-on-ground comparisons RC moves from 0.85–0.98 of EnergyPlus to
+1.00–1.09 (mean absolute difference 8 % to 5.5 %). Results with this ground policy change; other ground policies and
+basements do not. `diagnostics["ground_reduction"]["slab_edge"]` reports the
+value. (#163, #100)
+
 **Conditioned attics now run.** Core's heated attic room under a pitched roof
 (`RoofSpec(topology="conditioned_attic")`) was refused. In both thermal models
 it is now part of the main heated space, with Core's roof and gable walls as

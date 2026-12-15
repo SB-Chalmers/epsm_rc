@@ -133,7 +133,8 @@ def reduce_elements(
     )
     groups = {}
     irradiance = defaultdict(lambda: 0.0)
-    bridge = 0.0
+    # The slab edge bypasses the floor insulation: a bridge to outdoor air.
+    bridge = float(ground_reduction.get("slab_edge_conductance_w_k", 0.0)) if ground_area else 0.0
     notes = []
 
     def add(key, element_kwargs, area, poa=None):

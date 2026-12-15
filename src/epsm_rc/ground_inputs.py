@@ -64,6 +64,68 @@ class ResolvedGroundInputs:
     report: dict
     slabs: tuple = ()
     share: float = 1.0
+    floor_layers: tuple = ()
+    far_field_width_m: float = 40.0
+    deep_ground_depth_m: float = 40.0
+
+    def slab_edge(self):
+        """Return the edge loss of a slab on ground and how it was derived.
+
+        Returns
+        -------
+        tuple of (float, dict)
+            Conductance in W/K between the room and outdoor air through the
+            slab edges (scaled by ``share``), and a report with the linear
+            transmittance of each slab. A basement returns ``(0.0, {...})``:
+            its walls are part of the ISO 13370 coefficients.
+        """
+        from .ground import ground_coefficients
+        from .slab_edge import (
+            FOUNDATION_WALL_CONDUCTIVITY_W_MK,
+            FOUNDATION_WALL_WIDTH_M,
+            slab_edge_psi_w_mk,
+        )
+
+        if self.basement_depth_m or not self.floor_layers:
+            return 0.0, {
+                "method": "not_applied",
+                "reason": "basement walls are in the ISO 13370 terms",
+            }
+        inputs = self.coefficient_inputs()
+        slabs = self.slabs or ((self.area_m2, self.exposed_perimeter_m),)
+        rows, total = [], 0.0
+        for area, perimeter in slabs:
+            plain = ground_coefficients(
+                **{**inputs, "area_m2": area, "exposed_perimeter_m": perimeter}
+            )
+            psi = slab_edge_psi_w_mk(
+                plain.characteristic_dimension_m,
+                plain.floor_u_w_m2k,
+                self.floor_layers,
+                self.soil_conductivity_w_mk,
+                far_field_width_m=self.far_field_width_m,
+                deep_ground_depth_m=self.deep_ground_depth_m,
+            )
+            total += psi * perimeter
+            rows.append(
+                {
+                    "characteristic_dimension_m": plain.characteristic_dimension_m,
+                    "exposed_perimeter_m": perimeter,
+                    "psi_w_mk": psi,
+                    "conductance_w_k": psi * perimeter,
+                }
+            )
+        return total * self.share, {
+            "method": "two_dimensional_steady_edge_iso10211",
+            "slab_layers_room_side_down_m_w_mk": [list(layer) for layer in self.floor_layers],
+            "foundation_wall_width_m": FOUNDATION_WALL_WIDTH_M,
+            "foundation_wall_conductivity_w_mk": FOUNDATION_WALL_CONDUCTIVITY_W_MK,
+            "foundation_wall_source": "EnergyPlus Kiva default wall; Core declares none",
+            "boundary": "outdoor air, hourly",
+            "slabs": rows,
+            "operating_zone_share": self.share,
+            "conductance_w_k": total * self.share,
+        }
 
     def coefficients(self):
         """Return ISO 13370 coefficients, summed over separate slabs when there are several.
@@ -145,6 +207,17 @@ def _resistance(element, uplift):
         "thermal_bridge_uplift_fraction": uplift,
         "method": "Core bridge_equivalent before soil calculation; nominal storage retained",
     }
+
+
+def _layers_room_side_down(element):
+    """Material layers of a ground floor as ``(thickness m, conductivity W/(m·K))``."""
+    from epsm_core.building_adapter import thermal_construction
+
+    layers = thermal_construction(element.construction).layers
+    # Core lists a construction from its outside layer, here the soil side.
+    return tuple(
+        (layer.thickness_m, layer.material.conductivity_w_mk) for layer in reversed(layers)
+    )
 
 
 def _uniform_resistance(elements, uplift, label):
@@ -439,12 +512,12 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         "bridge_treatment": "Core equivalent material resistance applied once before soil; no final ground-H uplift",
         "storage_treatment": "Nominal installed material storage retained by ordinary RC preparation",
         "junction_psi_w_mk": 0.0,
-        "junction_scope": "No separately quantified wall/floor linear junction or edge insulation; generic Core material bridge convention retained",
+        "junction_scope": "Slab-edge loss is a separate conductance to outdoor air (slab_edge), not part of these coefficients",
         "dimension_scope": "Core resolved metric floor/exterior footprint dimensions; explicit wall thickness supplied independently",
         "ground_boundary_scope": "ISO soil reduction/periodic approximation; no independent prescribed slab-outside temperature",
         "kiva_details_not_reproduced": [
             "Finite deep/far-field boundaries and multidimensional local surface exchange",
-            "Concave-footprint boundary-layer adjustment and explicit footing/edge blocks",
+            "Concave-footprint boundary-layer adjustment and declared footing blocks",
         ],
     }
     return ResolvedGroundInputs(
@@ -460,4 +533,7 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         report,
         tuple((slab["area_m2"], slab["exposed_perimeter_m"]) for slab in slab_report),
         share,
+        _layers_room_side_down(floors[0]),
+        foundation.far_field_width_m,
+        foundation.deep_ground_depth_m,
     )

@@ -47,8 +47,13 @@ What it does not cover:
   the same Core delivery step for those.
 - Measured buildings. Agreement with EnergyPlus says nothing about agreement
   with metered energy.
-- Ground: RC uses ISO 13370, EnergyPlus uses Kiva. They have not been compared
-  directly (#100).
+- Ground: RC uses ISO 13370, EnergyPlus uses Kiva. Most of the low bias in
+  the catalogue cohorts below came from the slab edge, which Kiva models and
+  ISO 13370 alone does not (#100). RC now adds that edge loss (#163; see
+  [ground heat transfer](ground.rst)): on simple slab-on-ground buildings the
+  ratio moves from 0.85–0.98 to 1.00–1.09 (mean absolute difference 8 % to
+  5.5 %). The cohort figures on this page
+  predate that change and have not been rerun.
 - Overhangs: RC's heating response to an overhang is about 1.5–1.7 × that of
   EnergyPlus (#101).
 
