@@ -164,9 +164,35 @@ same-hour recovery rule, #176, and the lagged ground loss, #180):
   difference (about two months here, not fitted; #180), which brings the cohort
   from 1.07 to 1.00 ×.
 - Multifamily Advanced is 0.89 × with the lag. For one multifamily block Kiva's
-  annual floor loss is about 10 % above RC's (11 200 against 10 100 kWh); without
-  the lag that shortfall was hidden by RC's heating-season timing. A large slab
-  losing more in Kiva than in ISO 13370 is the next thing to check.
+  annual floor loss is about 10 % above RC's (11 200 against 10 100 kWh). That
+  shortfall is in the reference, not in RC (#186; see "Kiva's first year"
+  below), so ground does not explain the Advanced gap.
+
+### Kiva's first year
+
+Every EnergyPlus figure on this page comes from a one-year run, and in a
+one-year run Kiva's floor loss has not settled (epsm_core#194). Core gives
+Kiva a zero-flux deep ground at 40 m and a 40 m far field. With Core's soil,
+that domain takes about 20 years to settle, and EnergyPlus initialises it only
+once, before the run period. For a one-storey building held at 21 °C, the
+annual floor loss falls year by year:
+
+| Slab | Year 1 | Year 3 | Year 8 | RC (ISO 13370 + edge) | RC / Kiva, year 1 | RC / Kiva, year 8 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 10 × 8 m | 2761 kWh | 2539 | 2438 | 3352 | 1.21 | 1.37 |
+| 30 × 12 m | 9228 | 8183 | — | 10011 | 1.09 | 1.22 (year 3) |
+| 60 × 24 m | 26904 | 23369 | 21366 | 26150 | 0.97 | 1.22 |
+
+The year-1 overstatement grows with slab size, which is why RC seemed to fall
+short on large slabs. Kiva settles lower than ISO 13370 because it heats the
+ground surface with sunlight (solar absorptivity 0.9). ISO 13370 and RC's edge
+section put outdoor air at the surface instead. With the grade solar
+absorptivity set to 0, year-1 Kiva loses 57 % more for every slab size.
+
+RC's ground model, including the edge term from #163, is matched to the
+one-year Kiva that Core runs today. Settling Kiva would lower EnergyPlus
+heating and widen the ground gap until RC gained a ground-surface solar term.
+Whether to make that change is open (epsm_core#194).
 
 ## Using RC meanwhile
 
@@ -179,5 +205,5 @@ conductance and heat-recovery gaps close:
 
 ## Related
 
-#100 ground models, #101 overhang response, #102 RC as a search surrogate,
+#100 ground models, #186 Kiva start-up, #101 overhang response, #102 RC as a search surrogate,
 #104 absolute agreement, coverage and throughput.
