@@ -219,9 +219,9 @@ presets and weather parsing belong to Core, Data and smhi2epw.
 | `epsm_rc.create_swedish_villa` (#134) | `epsm_data.Catalogue.load().reduced_order_inputs(archetype_id)` plus your own geometry |
 | `epsm_rc.create_swedish_apartment` (#134) | as above |
 | `epsm_rc.FootprintImporter`, module `epsm_rc.gis_footprint` (#146) | `epsm_core.gis`: `footprint_from_osm`, `footprint_from_geojson`, `footprints_from_geojson`, `footprints_from_file` |
-| `epsm_rc.BuildingGeometry`, module `epsm_rc.building_geometry` (#144) | `epsm_core.GeometrySpec.from_footprint`, `WindowLayoutSpec`, `FacadeSpec`, `epsm_core.Building` |
+| `epsm_rc.BuildingGeometry`, module `epsm_rc.building_geometry` (#144) | `epsm_core.specs.GeometrySpec.from_footprint`, `WindowLayoutSpec`, `FacadeSpec`, `epsm_core.Building` |
 | `epsm_rc.parse_ground_temperatures` (#139) | `smhi2epw.read_epw_header(path).ground_temperatures` |
-| `epsm_rc.generate_idf`, `epsm_rc.parametric.generate_polygon_idf`, `BuildingGeometry.get_eplus_surfaces` (#145) | `epsm_core.EnergyPlusCompiler` or `epsm_rc.prepare_engine_comparison` |
+| `epsm_rc.generate_idf`, `epsm_rc.parametric.generate_polygon_idf`, `BuildingGeometry.get_eplus_surfaces` (#145) | `epsm_core.compiler.EnergyPlusCompiler` or `epsm_rc.prepare_engine_comparison` |
 
 The `gis` extra now only adds `pyproj` for `epsm_core.gis`; `requests` and
 `fiona` are no longer needed. `examples/10_osm_neighbourhood_simulation.py`
