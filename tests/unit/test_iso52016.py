@@ -159,17 +159,17 @@ def test_settings_default_to_the_choices_closest_to_energyplus():
     configuration = settings.effective_configuration()
     assert configuration["methods"]["thermal_model"] == "iso52016_1"
     assert "mass_area_factors" in configuration["inactive_coefficients"]
-    with pytest.warns(DeprecationWarning):
-        assert RCSettings(thermal_model="iso52016_1_hourly") == settings
-    with pytest.warns(DeprecationWarning):
-        legacy = RCSettings(heat_recovery_control="continuous")
+    assert RCSettings.from_dict({"thermal_model": "iso52016_1_hourly"}) == settings
+    legacy = RCSettings.from_dict({"heat_recovery_control": "continuous"})
     assert legacy.heat_recovery is HeatRecovery.ALWAYS
+    with pytest.raises(ValueError, match="choose one of"):
+        RCSettings(thermal_model="iso52016_1_hourly")
     with pytest.raises(ValueError, match="choose one of"):
         RCSettings(thermal_model="iso99999")
     with pytest.raises(ValueError):
         RCSettings(control_temperature="radiant")
     with pytest.raises(TypeError):
-        RCSettings(heat_recovery="always", heat_recovery_control="continuous")
+        RCSettings(heat_recovery_control="continuous")
 
 
 def test_shared_building_runs_both_models(reference_building):

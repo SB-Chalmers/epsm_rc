@@ -315,11 +315,6 @@ class ThermalZone:
             raise ValueError("internal_capacity_j_m2_k must be nonnegative")
 
 
-# Order of the thermostat modes tried per zone. The first consistent combination
-# is used, so a zone heats or cools only when floating would leave its band.
-_MODES = ("free", "heat", "heat_limit", "cool", "cool_limit")
-
-
 def solve_thermostats(free, gain, set_heating, set_cooling, heat_limit, cool_limit, tol=1e-7):
     """Return HVAC powers (W) that make coupled zone thermostats consistent.
 
@@ -334,6 +329,8 @@ def solve_thermostats(free, gain, set_heating, set_cooling, heat_limit, cool_lim
     count = len(free)
     options = []
     for i in range(count):
+        # Modes are tried in this order and the first consistent combination is
+        # used, so a zone heats or cools only when floating would leave its band.
         modes = ["free"]
         if heat_limit[i] > 0:
             modes += ["heat"] + (["heat_limit"] if np.isfinite(heat_limit[i]) else [])

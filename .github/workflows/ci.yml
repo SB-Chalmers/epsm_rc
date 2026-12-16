@@ -9,7 +9,11 @@ name: Development checks
     - '**.md'
     - 'docs/**'
     - 'LICENSE'
-  workflow_dispatch: null
+  workflow_dispatch:
+    inputs:
+      siblings:
+        description: Branch of Core, Data and smhi2epw to install for the whole test suite
+        default: dev
 permissions:
   contents: read
 concurrency:
@@ -54,6 +58,54 @@ jobs:
     - name: Run offline development checks
       run: |
         python -m pytest -q tests/unit/test_iso13790.py tests/unit/test_iso13790_compliance.py tests/unit/test_iso13790_physics.py tests/unit/test_heating.py tests/unit/test_heat_pump.py tests/unit/test_standalone_readiness.py tests/unit/test_native_kernels.py
+  # The list above needs RC alone. Most other tests need Core and Data, so the whole suite
+  # runs only on pull requests into main that change code and when started by hand; day to
+  # day it is run locally (see CONTRIBUTING.md).
+  whole-suite:
+    name: whole test suite
+    if: github.event_name == 'workflow_dispatch' || github.base_ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+    - name: Decide what to run
+      id: scope
+      env:
+        BASE: ${{ github.base_ref }}
+        EVENT: ${{ github.event_name }}
+        SIBLINGS: ${{ inputs.siblings }}
+      run: |
+        if [ "$EVENT" = workflow_dispatch ]; then
+          code=true; siblings="${SIBLINGS:-dev}"
+        else
+          if git diff --quiet "origin/$BASE...HEAD" -- src rust tests pyproject.toml Cargo.toml Cargo.lock .github/workflows/ci.yml; then code=false; else code=true; fi
+          siblings="$BASE"
+        fi
+        echo "code=$code" >> "$GITHUB_OUTPUT"
+        echo "siblings=$siblings" >> "$GITHUB_OUTPUT"
+        echo "code changed: $code; siblings from: $siblings"
+    - uses: actions/setup-python@v5
+      if: steps.scope.outputs.code == 'true'
+      with:
+        python-version: '3.13'
+    - uses: dtolnay/rust-toolchain@stable
+      if: steps.scope.outputs.code == 'true'
+    - uses: Swatinem/rust-cache@v2
+      if: steps.scope.outputs.code == 'true'
+    - name: Install RC with Core, Data and smhi2epw
+      if: steps.scope.outputs.code == 'true'
+      env:
+        SIBLINGS: ${{ steps.scope.outputs.siblings }}
+      run: |
+        python -m pip install ".[dev,heatpump]" \
+          "smhi2epw @ git+https://github.com/SB-Chalmers/smhi2epw.git@$SIBLINGS" \
+          "epsm_data @ git+https://github.com/SB-Chalmers/epsm_data.git@$SIBLINGS" \
+          "epsm_core @ git+https://github.com/SB-Chalmers/epsm_core.git@$SIBLINGS"
+    - name: Run the whole test suite
+      if: steps.scope.outputs.code == 'true'
+      run: python -m pytest -q -m "not energyplus"
   ashrae140:
     name: ASHRAE 140
     uses: ./.github/workflows/ashrae140.yml

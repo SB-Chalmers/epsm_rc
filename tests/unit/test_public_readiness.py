@@ -23,16 +23,8 @@ import pytest
 from epsm_rc import heating
 
 
-def test_heatpump_rejects_unknown_arguments():
-    with pytest.raises(TypeError, match="unexpected keyword"):
-        heating.HeatPump(accidental_typo=123)
-
-
-def test_factory_reports_selected_model(monkeypatch):
-    monkeypatch.setattr(heating, "HPLIB_AVAILABLE", False)
-    with pytest.warns(DeprecationWarning, match="HeatPumpCarnot"):
-        result = heating.HeatPump()
-    assert isinstance(result, heating.HeatPumpCarnot)
+def test_removed_heat_pump_factory_is_gone():
+    assert not hasattr(heating, "HeatPump")
 
 
 def test_explicit_hplib_does_not_replace_failed_model(monkeypatch):

@@ -20,6 +20,7 @@ import pytest
 from epsm_core import Weather
 
 from epsm_rc import PreparationCache, RCSettings, simulate_building
+from epsm_rc.options import LEGACY_PROFILES
 from epsm_rc.radiation import plane_irradiance
 
 
@@ -82,8 +83,8 @@ def test_plane_components_are_finite_conserved_and_detached(dhi):
 
 
 def policy(name="epsm_rc_5r1c_v2", **overrides):
-    return RCSettings.from_policy(
-        name,
+    return RCSettings(
+        **LEGACY_PROFILES[name],
         airflow_policy="sensible_only_unlimited_supply",
         ground_policy="conductance_multiplier",
         **overrides,

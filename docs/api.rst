@@ -5,7 +5,7 @@ These operations receive the same physical Core Building used by the full engine
 Read the assumptions and failure conditions before selecting a reduction policy.
 
 .. autoclass:: epsm_rc.platform.RCSettings
-   :members: effective_configuration, from_policy
+   :members: effective_configuration, from_dict
 
 Check inputs before simulating
 ------------------------------
