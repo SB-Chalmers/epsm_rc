@@ -19,7 +19,7 @@ from epsm_core import Building, Footprint, Weather
 from epsm_core.specs import GeometrySpec
 
 from epsm_rc import RCSettings, simulate_building
-from epsm_rc.ground import GroundCoefficients, _floor_u
+from epsm_rc.ground import _floor_u
 from epsm_rc.slab_edge import edge_heat_flow_w_mk, slab_edge_psi_w_mk
 
 SOIL = 1.73
@@ -152,9 +152,9 @@ def test_edge_reaches_the_monthly_ground_environment(weather, monkeypatch):
     result = simulate_building(house(), weather=weather, settings=iso_settings())
     report = result.diagnostics["ground_reduction"]
     edge = report["slab_edge_conductance_w_k"]
-    coefficients = GroundCoefficients(**report["coefficients"])
-    assert report["external_lag_months"] == pytest.approx(external_phase_lag_months(coefficients))
-    assert 1.0 < report["external_lag_months"] < 3.0
+    # The illustrative house declares no foundation wall: Table H.2, no edge insulation.
+    assert report["edge_insulation"]["placement"] == "none"
+    assert report["external_lag_months"] == external_phase_lag_months("slab_on_ground") == 1.0
     (strip,) = [e for e in captured["elements"] if e.name == "ground:slab_edge:ground_monthly"]
     assert strip.boundary == "ground"
     assert strip.area_m2 == pytest.approx(0.5 * 36)
