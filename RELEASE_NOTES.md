@@ -1,5 +1,12 @@
 # Unreleased (after the year-end release)
 
+## Reading shared uses from Core
+
+With Core's resolved schema `epsm.resolved_building/2`, RC groups zones and
+validates their uses by the use's content ID instead of encoding and validating
+every zone's hourly schedules again. Results are unchanged, and Core releases with
+schema 1 work as before. With Core's change, an RC run of a 4-storey stand-in
+takes 139 ms instead of 179 ms (epsm_core#207).
 - Unconditioned basements may have walls above grade (Core's
   `basement_wall_above_grade_m`). Those walls are walls of the basement zone to
   outdoor air, with solar gains, and only the depth below grade enters the ground
