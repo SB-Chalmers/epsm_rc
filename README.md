@@ -49,7 +49,7 @@ python -m pip install -e ".[platform]"
 
 Use the [supported EPSM package combination](https://github.com/SB-Chalmers/epsm/blob/main/compatibility.json)
 and the [Building quick start](docs/quickstart.rst) with explicit weather and
-reduction settings. Private dependencies need an accessible index or local checkouts.
+reduction settings.
 
 ## ASHRAE 140 tests
 

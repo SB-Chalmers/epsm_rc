@@ -24,6 +24,7 @@ from epsm_core.building_adapter import run_building
 from epsm_core.settings import CompilerSettings, HourlyOutputRequest
 
 from epsm_rc import RCSettings, simulate_building
+from epsm_rc.options import LEGACY_PROFILES
 
 
 @pytest.mark.energyplus
@@ -60,8 +61,8 @@ def test_annual_radiation_policies_against_real_energyplus(case, tmp_path):
             snapshot.to_building(),
             weather=weather,
             directory=tmp_path / f"rc-v{version}",
-            settings=RCSettings.from_policy(
-                f"epsm_rc_5r1c_v{version}",
+            settings=RCSettings(
+                **LEGACY_PROFILES[f"epsm_rc_5r1c_v{version}"],
                 airflow_policy="sensible_only_unlimited_supply",
                 self_shadowing_policy="ignore",
             ),
