@@ -80,7 +80,9 @@ class _GroundScope:
     exposed_wall_w_k: float = 0.0
     unconditioned: bool = True
 
-    def monthly_reference_c(self, coefficients, outdoor, indoor, weights, months, surface=None):
+    def monthly_reference_c(
+        self, coefficients, outdoor, indoor, weights, months, surface=None, external_lag_months=0.0
+    ):
         """Monthly basement air temperatures (°C) for the ISO 13370 boundary."""
         from .ground import unheated_basement_temperatures
 
@@ -96,6 +98,7 @@ class _GroundScope:
             indoor,
             weights,
             ground_surface_monthly_temperatures_c=surface,
+            external_lag_months=external_lag_months,
         )
 
 

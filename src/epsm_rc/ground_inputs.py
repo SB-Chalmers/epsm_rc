@@ -131,6 +131,36 @@ class ResolvedGroundInputs:
             "conductance_w_k": total * self.share,
         }
 
+    def edge_insulation(self):
+        """Return the edge-insulation placement for ISO 13370 Table H.2, and how it was found.
+
+        Returns
+        -------
+        tuple of (str, dict)
+            ``"vertical"`` when a slab on ground has a declared foundation wall
+            whose thermal resistance exceeds that of the soil it displaces
+            (ISO 13370's additional edge-insulation resistance R' is positive),
+            otherwise ``"none"``. Core declares no horizontal edge insulation,
+            so ``"internal_horizontal"`` and ``"external_horizontal"`` do not
+            arise. Insulation under the whole slab is all-over insulation, not
+            edge insulation. A basement returns ``"none"``: Table H.2 does not
+            separate basements by insulation.
+        """
+        if self.basement_depth_m or self.foundation_wall_layers is None:
+            source = "basement" if self.basement_depth_m else "no foundation wall declared"
+            return "none", {"placement": "none", "source": source}
+        width = sum(thickness for thickness, _ in self.foundation_wall_layers)
+        resistance = sum(t / conductivity for t, conductivity in self.foundation_wall_layers)
+        additional = resistance - width / self.soil_conductivity_w_mk
+        placement = "vertical" if additional > 0 else "none"
+        return placement, {
+            "placement": placement,
+            "source": "Core FoundationSpec.footing_wall",
+            "foundation_wall_resistance_m2k_w": resistance,
+            "additional_resistance_m2k_w": additional,
+            "rule": "vertical edge insulation when R' = R_wall - width / soil conductivity > 0",
+        }
+
     def _foundation_wall_report(self, default_width, default_conductivity):
         if self.foundation_wall_layers is None:
             return {

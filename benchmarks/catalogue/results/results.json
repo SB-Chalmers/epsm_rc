@@ -6,8 +6,8 @@
     "area_m2": 88.0,
     "energyplus_heating_kwh": 4772.615397776138,
     "rc_default": {
-      "heating_kwh": 4694.18905564175,
-      "ratio": 0.9835674288418608,
+      "heating_kwh": 4683.663133165271,
+      "ratio": 0.9813619457682855,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -24,8 +24,8 @@
     "area_m2": 88.0,
     "energyplus_heating_kwh": 4384.605576304337,
     "rc_default": {
-      "heating_kwh": 4290.796988049529,
-      "ratio": 0.9786050109588474,
+      "heating_kwh": 4280.979037463326,
+      "ratio": 0.9763658242371814,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -42,8 +42,8 @@
     "area_m2": 88.0,
     "energyplus_heating_kwh": 2450.914500836908,
     "rc_default": {
-      "heating_kwh": 2367.1802641191084,
-      "ratio": 0.9658355129527338,
+      "heating_kwh": 2357.772989172941,
+      "ratio": 0.9619972415879208,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -60,8 +60,8 @@
     "area_m2": 87.99612800000001,
     "energyplus_heating_kwh": 4870.494987205093,
     "rc_default": {
-      "heating_kwh": 4789.572122183727,
-      "ratio": 0.983385084014263,
+      "heating_kwh": 4778.021614771392,
+      "ratio": 0.9810135576206052,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -78,8 +78,8 @@
     "area_m2": 87.99612800000001,
     "energyplus_heating_kwh": 4481.780115959094,
     "rc_default": {
-      "heating_kwh": 4386.044707682813,
-      "ratio": 0.9786389769691338,
+      "heating_kwh": 4374.871729488765,
+      "ratio": 0.976145999200264,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -96,8 +96,8 @@
     "area_m2": 87.99612800000001,
     "energyplus_heating_kwh": 2529.5525532600627,
     "rc_default": {
-      "heating_kwh": 2442.595863697553,
-      "ratio": 0.9656236872997792,
+      "heating_kwh": 2431.6699248824225,
+      "ratio": 0.9613043705095234,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -114,8 +114,8 @@
     "area_m2": 137.0,
     "energyplus_heating_kwh": 6953.9683242840065,
     "rc_default": {
-      "heating_kwh": 6877.998959646875,
-      "ratio": 0.9890753939197798,
+      "heating_kwh": 6863.248075822263,
+      "ratio": 0.9869541757696912,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -132,8 +132,8 @@
     "area_m2": 137.0,
     "energyplus_heating_kwh": 6424.2739915694565,
     "rc_default": {
-      "heating_kwh": 6310.169180311701,
-      "ratio": 0.9822384892973907,
+      "heating_kwh": 6294.698856817247,
+      "ratio": 0.979830384737287,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -150,8 +150,8 @@
     "area_m2": 137.0,
     "energyplus_heating_kwh": 3517.703749177789,
     "rc_default": {
-      "heating_kwh": 3394.849982767094,
-      "ratio": 0.9650755790792757,
+      "heating_kwh": 3380.6688838486925,
+      "ratio": 0.9610442279679957,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -168,8 +168,8 @@
     "area_m2": 136.993972,
     "energyplus_heating_kwh": 7013.814789443419,
     "rc_default": {
-      "heating_kwh": 6945.428895946064,
-      "ratio": 0.9902498290088464,
+      "heating_kwh": 6930.833182754168,
+      "ratio": 0.9881688340538807,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -186,8 +186,8 @@
     "area_m2": 136.993972,
     "energyplus_heating_kwh": 6483.836065734695,
     "rc_default": {
-      "heating_kwh": 6376.9546505682865,
-      "ratio": 0.9835157129077882,
+      "heating_kwh": 6360.991801098335,
+      "ratio": 0.9810537676475878,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -204,8 +204,8 @@
     "area_m2": 136.993972,
     "energyplus_heating_kwh": 3564.9559320459475,
     "rc_default": {
-      "heating_kwh": 3448.831925192012,
-      "ratio": 0.9674262433905343,
+      "heating_kwh": 3432.7211296287633,
+      "ratio": 0.9629070302865443,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -222,8 +222,8 @@
     "area_m2": 176.0,
     "energyplus_heating_kwh": 7631.334222562938,
     "rc_default": {
-      "heating_kwh": 7578.5215995246035,
-      "ratio": 0.993079503334792,
+      "heating_kwh": 7567.20860070308,
+      "ratio": 0.9915970628477702,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -240,8 +240,8 @@
     "area_m2": 176.0,
     "energyplus_heating_kwh": 6905.021183029885,
     "rc_default": {
-      "heating_kwh": 6826.224572937348,
-      "ratio": 0.9885885056679925,
+      "heating_kwh": 6814.371201062467,
+      "ratio": 0.9868718748915348,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -258,8 +258,8 @@
     "area_m2": 176.0,
     "energyplus_heating_kwh": 3309.913922300102,
     "rc_default": {
-      "heating_kwh": 3210.949112672335,
-      "ratio": 0.9701004884262987,
+      "heating_kwh": 3200.0980248940687,
+      "ratio": 0.9668221289181681,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -276,8 +276,8 @@
     "area_m2": 175.99225600000003,
     "energyplus_heating_kwh": 7801.750856569941,
     "rc_default": {
-      "heating_kwh": 7749.822673359497,
-      "ratio": 0.9933440346705361,
+      "heating_kwh": 7737.762843253426,
+      "ratio": 0.9917982495861644,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -294,8 +294,8 @@
     "area_m2": 175.99225600000003,
     "energyplus_heating_kwh": 7073.968884228296,
     "rc_default": {
-      "heating_kwh": 6986.629475484402,
-      "ratio": 0.9876534078431387,
+      "heating_kwh": 6975.068510035973,
+      "ratio": 0.9860191109388642,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -312,8 +312,8 @@
     "area_m2": 175.99225600000003,
     "energyplus_heating_kwh": 3446.4982895950575,
     "rc_default": {
-      "heating_kwh": 3341.8027553328,
-      "ratio": 0.9696226356536047,
+      "heating_kwh": 3331.539818213959,
+      "ratio": 0.9666448488519036,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -330,8 +330,8 @@
     "area_m2": 274.0,
     "energyplus_heating_kwh": 11058.97480144517,
     "rc_default": {
-      "heating_kwh": 11044.696812770959,
-      "ratio": 0.9987089229399143,
+      "heating_kwh": 11027.531937853702,
+      "ratio": 0.9971568012265152,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -348,8 +348,8 @@
     "area_m2": 274.0,
     "energyplus_heating_kwh": 10066.965779365273,
     "rc_default": {
-      "heating_kwh": 9982.565216586027,
-      "ratio": 0.9916160872472373,
+      "heating_kwh": 9967.589481676903,
+      "ratio": 0.9901284756632365,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -366,8 +366,8 @@
     "area_m2": 274.0,
     "energyplus_heating_kwh": 4654.88778468318,
     "rc_default": {
-      "heating_kwh": 4536.579983469746,
-      "ratio": 0.9745841776030083,
+      "heating_kwh": 4520.789229895406,
+      "ratio": 0.9711918823845715,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -384,8 +384,8 @@
     "area_m2": 273.987944,
     "energyplus_heating_kwh": 11190.326804331555,
     "rc_default": {
-      "heating_kwh": 11189.254107275607,
-      "ratio": 0.9999041406855488,
+      "heating_kwh": 11172.419978516633,
+      "ratio": 0.9983997942036875,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -402,8 +402,8 @@
     "area_m2": 273.987944,
     "energyplus_heating_kwh": 10195.004829521797,
     "rc_default": {
-      "heating_kwh": 10130.1309898117,
-      "ratio": 0.9936367033861288,
+      "heating_kwh": 10112.657249359469,
+      "ratio": 0.9919227522164704,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -420,8 +420,8 @@
     "area_m2": 273.987944,
     "energyplus_heating_kwh": 4757.032829344945,
     "rc_default": {
-      "heating_kwh": 4633.867811727348,
-      "ratio": 0.9741088569206792,
+      "heating_kwh": 4620.531752749567,
+      "ratio": 0.9713054163189002,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -438,8 +438,8 @@
     "area_m2": 88.0,
     "energyplus_heating_kwh": 2604.039468819359,
     "rc_default": {
-      "heating_kwh": 2519.7954945055426,
-      "ratio": 0.9676487336991049,
+      "heating_kwh": 2509.634852347988,
+      "ratio": 0.9637468565274192,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -456,8 +456,8 @@
     "area_m2": 88.0,
     "energyplus_heating_kwh": 4384.605576304337,
     "rc_default": {
-      "heating_kwh": 4290.796988049529,
-      "ratio": 0.9786050109588474,
+      "heating_kwh": 4280.979037463326,
+      "ratio": 0.9763658242371814,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -474,8 +474,8 @@
     "area_m2": 88.0,
     "energyplus_heating_kwh": 2450.914500836908,
     "rc_default": {
-      "heating_kwh": 2367.1802641191084,
-      "ratio": 0.9658355129527338,
+      "heating_kwh": 2357.772989172941,
+      "ratio": 0.9619972415879208,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -492,8 +492,8 @@
     "area_m2": 87.99612800000001,
     "energyplus_heating_kwh": 2684.136122983615,
     "rc_default": {
-      "heating_kwh": 2597.0370118174933,
-      "ratio": 0.9675504120598382,
+      "heating_kwh": 2586.354598528028,
+      "ratio": 0.9635705791452575,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -510,8 +510,8 @@
     "area_m2": 87.99612800000001,
     "energyplus_heating_kwh": 4481.780115959094,
     "rc_default": {
-      "heating_kwh": 4386.044707682813,
-      "ratio": 0.9786389769691338,
+      "heating_kwh": 4374.871729488765,
+      "ratio": 0.976145999200264,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -528,8 +528,8 @@
     "area_m2": 87.99612800000001,
     "energyplus_heating_kwh": 2529.5525532600627,
     "rc_default": {
-      "heating_kwh": 2442.595863697553,
-      "ratio": 0.9656236872997792,
+      "heating_kwh": 2431.6699248824225,
+      "ratio": 0.9613043705095234,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -546,8 +546,8 @@
     "area_m2": 137.0,
     "energyplus_heating_kwh": 3760.418901981326,
     "rc_default": {
-      "heating_kwh": 3637.449542000554,
-      "ratio": 0.9672990262026444,
+      "heating_kwh": 3621.7394097185615,
+      "ratio": 0.9631212649767036,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -564,8 +564,8 @@
     "area_m2": 137.0,
     "energyplus_heating_kwh": 6424.2739915694565,
     "rc_default": {
-      "heating_kwh": 6310.169180311701,
-      "ratio": 0.9822384892973907,
+      "heating_kwh": 6294.698856817247,
+      "ratio": 0.979830384737287,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -582,8 +582,8 @@
     "area_m2": 137.0,
     "energyplus_heating_kwh": 3517.703749177789,
     "rc_default": {
-      "heating_kwh": 3394.849982767094,
-      "ratio": 0.9650755790792757,
+      "heating_kwh": 3380.6688838486925,
+      "ratio": 0.9610442279679957,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -600,8 +600,8 @@
     "area_m2": 136.993972,
     "energyplus_heating_kwh": 3807.0670403880267,
     "rc_default": {
-      "heating_kwh": 3690.1014530869775,
-      "ratio": 0.9692767198317769,
+      "heating_kwh": 3675.787271249862,
+      "ratio": 0.9655168223345013,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -618,8 +618,8 @@
     "area_m2": 136.993972,
     "energyplus_heating_kwh": 6483.836065734695,
     "rc_default": {
-      "heating_kwh": 6376.9546505682865,
-      "ratio": 0.9835157129077882,
+      "heating_kwh": 6360.991801098335,
+      "ratio": 0.9810537676475878,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -636,8 +636,8 @@
     "area_m2": 136.993972,
     "energyplus_heating_kwh": 3564.9559320459475,
     "rc_default": {
-      "heating_kwh": 3448.831925192012,
-      "ratio": 0.9674262433905343,
+      "heating_kwh": 3432.7211296287633,
+      "ratio": 0.9629070302865443,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -654,8 +654,8 @@
     "area_m2": 176.0,
     "energyplus_heating_kwh": 3587.6062777683255,
     "rc_default": {
-      "heating_kwh": 3494.8521966501366,
-      "ratio": 0.9741459697813087,
+      "heating_kwh": 3484.7213653052895,
+      "ratio": 0.971322128322555,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -672,8 +672,8 @@
     "area_m2": 176.0,
     "energyplus_heating_kwh": 6905.021183029885,
     "rc_default": {
-      "heating_kwh": 6826.224572937348,
-      "ratio": 0.9885885056679925,
+      "heating_kwh": 6814.371201062467,
+      "ratio": 0.9868718748915348,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -690,8 +690,8 @@
     "area_m2": 176.0,
     "energyplus_heating_kwh": 3309.913922300102,
     "rc_default": {
-      "heating_kwh": 3210.949112672335,
-      "ratio": 0.9701004884262987,
+      "heating_kwh": 3200.0980248940687,
+      "ratio": 0.9668221289181681,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -708,8 +708,8 @@
     "area_m2": 175.99225600000003,
     "energyplus_heating_kwh": 3727.9038559087985,
     "rc_default": {
-      "heating_kwh": 3629.479749524142,
-      "ratio": 0.9735980030094787,
+      "heating_kwh": 3617.94904161536,
+      "ratio": 0.970504922191285,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -726,8 +726,8 @@
     "area_m2": 175.99225600000003,
     "energyplus_heating_kwh": 7073.968884228296,
     "rc_default": {
-      "heating_kwh": 6986.629475484402,
-      "ratio": 0.9876534078431387,
+      "heating_kwh": 6975.068510035973,
+      "ratio": 0.9860191109388642,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -744,8 +744,8 @@
     "area_m2": 175.99225600000003,
     "energyplus_heating_kwh": 3446.4982895950575,
     "rc_default": {
-      "heating_kwh": 3341.8027553328,
-      "ratio": 0.9696226356536047,
+      "heating_kwh": 3331.539818213959,
+      "ratio": 0.9666448488519036,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -762,8 +762,8 @@
     "area_m2": 274.0,
     "energyplus_heating_kwh": 5095.069368046272,
     "rc_default": {
-      "heating_kwh": 4984.065485588382,
-      "ratio": 0.9782134698392821,
+      "heating_kwh": 4970.104593545579,
+      "ratio": 0.9754733909445061,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -780,8 +780,8 @@
     "area_m2": 274.0,
     "energyplus_heating_kwh": 10066.965779365273,
     "rc_default": {
-      "heating_kwh": 9982.565216586027,
-      "ratio": 0.9916160872472373,
+      "heating_kwh": 9967.589481676903,
+      "ratio": 0.9901284756632365,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -798,8 +798,8 @@
     "area_m2": 274.0,
     "energyplus_heating_kwh": 4654.88778468318,
     "rc_default": {
-      "heating_kwh": 4536.579983469746,
-      "ratio": 0.9745841776030083,
+      "heating_kwh": 4520.789229895406,
+      "ratio": 0.9711918823845715,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -816,8 +816,8 @@
     "area_m2": 273.987944,
     "energyplus_heating_kwh": 5198.780280784541,
     "rc_default": {
-      "heating_kwh": 5087.605986930198,
-      "ratio": 0.978615312082863,
+      "heating_kwh": 5073.429310282785,
+      "ratio": 0.9758883884812228,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -834,8 +834,8 @@
     "area_m2": 273.987944,
     "energyplus_heating_kwh": 10195.004829521797,
     "rc_default": {
-      "heating_kwh": 10130.1309898117,
-      "ratio": 0.9936367033861288,
+      "heating_kwh": 10112.657249359469,
+      "ratio": 0.9919227522164704,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -852,8 +852,8 @@
     "area_m2": 273.987944,
     "energyplus_heating_kwh": 4757.032829344945,
     "rc_default": {
-      "heating_kwh": 4633.867811727348,
-      "ratio": 0.9741088569206792,
+      "heating_kwh": 4620.531752749567,
+      "ratio": 0.9713054163189002,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -870,8 +870,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 65719.660606742,
     "rc_default": {
-      "heating_kwh": 64965.7693382053,
-      "ratio": 0.9885286798261498,
+      "heating_kwh": 65472.51926906004,
+      "ratio": 0.9962394611384129,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -888,8 +888,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 53623.336875549634,
     "rc_default": {
-      "heating_kwh": 51276.70311085887,
-      "ratio": 0.956238572580127,
+      "heating_kwh": 51802.44468617424,
+      "ratio": 0.9660429153522958,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -906,8 +906,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 9663.094906975482,
     "rc_default": {
-      "heating_kwh": 8073.987444153342,
-      "ratio": 0.8355488093493717,
+      "heating_kwh": 8588.407017220257,
+      "ratio": 0.8887842973601096,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -924,8 +924,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 67940.2144357077,
     "rc_default": {
-      "heating_kwh": 67227.2841571052,
-      "ratio": 0.9895065053220113,
+      "heating_kwh": 67743.268607953,
+      "ratio": 0.9971011891941983,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -942,8 +942,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 55432.55504961232,
     "rc_default": {
-      "heating_kwh": 53131.86974287394,
-      "ratio": 0.9584957737437999,
+      "heating_kwh": 53668.9250238448,
+      "ratio": 0.9681842191075432,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -960,8 +960,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 11197.650717058712,
     "rc_default": {
-      "heating_kwh": 9660.266003976712,
-      "ratio": 0.862704709056524,
+      "heating_kwh": 10197.764487760556,
+      "ratio": 0.9107057136748417,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -978,8 +978,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 66331.9457278779,
     "rc_default": {
-      "heating_kwh": 65410.218752127446,
-      "ratio": 0.9861043277769693,
+      "heating_kwh": 65916.53831641142,
+      "ratio": 0.9937374457072213,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -996,8 +996,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 53759.521299995395,
     "rc_default": {
-      "heating_kwh": 51368.02363205678,
-      "ratio": 0.9555149002426325,
+      "heating_kwh": 51893.96215040058,
+      "ratio": 0.9652980699142688,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1014,8 +1014,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 9682.804239608764,
     "rc_default": {
-      "heating_kwh": 8104.285883835319,
-      "ratio": 0.8369771486945577,
+      "heating_kwh": 8620.736723448252,
+      "ratio": 0.8903140567671515,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1032,8 +1032,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 68547.46332349637,
     "rc_default": {
-      "heating_kwh": 67667.32768519229,
-      "ratio": 0.9871602011857031,
+      "heating_kwh": 68183.59195562755,
+      "ratio": 0.9946916873327376,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1050,8 +1050,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 55565.45964122269,
     "rc_default": {
-      "heating_kwh": 53221.10084356768,
-      "ratio": 0.9578090631699592,
+      "heating_kwh": 53758.25972771954,
+      "ratio": 0.9674761996900241,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1068,8 +1068,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 11216.877357137295,
     "rc_default": {
-      "heating_kwh": 9690.962406570654,
-      "ratio": 0.8639625894103494,
+      "heating_kwh": 10231.128827550114,
+      "ratio": 0.91211916666273,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1086,8 +1086,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 75142.6254977601,
     "rc_default": {
-      "heating_kwh": 75088.27931236834,
-      "ratio": 0.9992767595618097,
+      "heating_kwh": 75649.70050813338,
+      "ratio": 1.006748167328654,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1104,8 +1104,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 61733.35415072465,
     "rc_default": {
-      "heating_kwh": 59515.50617822357,
-      "ratio": 0.964073749061389,
+      "heating_kwh": 60098.26628603203,
+      "ratio": 0.9735137044279097,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1122,8 +1122,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 11639.240219573796,
     "rc_default": {
-      "heating_kwh": 10086.005600842713,
-      "ratio": 0.8665518891758075,
+      "heating_kwh": 10661.7743335944,
+      "ratio": 0.9160197858675015,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1140,8 +1140,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 75729.37269367879,
     "rc_default": {
-      "heating_kwh": 75820.10109360142,
-      "ratio": 1.0011980608936195,
+      "heating_kwh": 76384.88407944865,
+      "ratio": 1.0086559727415327,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1158,8 +1158,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 62173.22912765916,
     "rc_default": {
-      "heating_kwh": 60061.39061691135,
-      "ratio": 0.9660329929717563,
+      "heating_kwh": 60647.39461689711,
+      "ratio": 0.9754583358115584,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1176,8 +1176,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 12125.032922495262,
     "rc_default": {
-      "heating_kwh": 10610.914042230115,
-      "ratio": 0.8751245551295749,
+      "heating_kwh": 11202.074733439043,
+      "ratio": 0.9238799436705959,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1194,8 +1194,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 75639.13259328896,
     "rc_default": {
-      "heating_kwh": 75372.0680374208,
-      "ratio": 0.9964692276773696,
+      "heating_kwh": 75933.13500315443,
+      "ratio": 1.0038869087968831,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1212,8 +1212,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 61722.96369026812,
     "rc_default": {
-      "heating_kwh": 59447.28372275979,
-      "ratio": 0.9631307404659323,
+      "heating_kwh": 60030.39757967804,
+      "ratio": 0.9725780161969613,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1230,8 +1230,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 11619.842122172748,
     "rc_default": {
-      "heating_kwh": 10066.97125364785,
-      "ratio": 0.8663604158991333,
+      "heating_kwh": 10647.059312603182,
+      "ratio": 0.9162826138822212,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1248,8 +1248,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 76086.60971655902,
     "rc_default": {
-      "heating_kwh": 75952.24329930641,
-      "ratio": 0.9982340333239561,
+      "heating_kwh": 76516.47170722169,
+      "ratio": 1.0056496404855468,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1266,8 +1266,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 62063.18984140709,
     "rc_default": {
-      "heating_kwh": 59886.83874179808,
-      "ratio": 0.9649333025716155,
+      "heating_kwh": 60473.0981059292,
+      "ratio": 0.9743794713171992,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1284,8 +1284,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 12013.300361373167,
     "rc_default": {
-      "heating_kwh": 10507.67217516072,
-      "ratio": 0.8746698957887084,
+      "heating_kwh": 11099.358179894034,
+      "ratio": 0.9239224730934251,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1302,8 +1302,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 83072.6287205062,
     "rc_default": {
-      "heating_kwh": 82532.83312963249,
-      "ratio": 0.9935021245964201,
+      "heating_kwh": 83046.20866691755,
+      "ratio": 0.9996819643967505,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1320,8 +1320,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 68142.58095111063,
     "rc_default": {
-      "heating_kwh": 65376.11677847911,
-      "ratio": 0.959401828724152,
+      "heating_kwh": 65908.84493452703,
+      "ratio": 0.9672196740216487,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1338,8 +1338,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 10940.978932516002,
     "rc_default": {
-      "heating_kwh": 9221.993822058865,
-      "ratio": 0.8428856210161958,
+      "heating_kwh": 9730.154631661484,
+      "ratio": 0.8893312647503586,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1356,8 +1356,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 86065.87992769016,
     "rc_default": {
-      "heating_kwh": 85569.71199821835,
-      "ratio": 0.9942350217079211,
+      "heating_kwh": 86089.50715074882,
+      "ratio": 1.0002745248532696,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1374,8 +1374,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 70571.41505515482,
     "rc_default": {
-      "heating_kwh": 67869.77567277194,
-      "ratio": 0.9617176532414515,
+      "heating_kwh": 68410.74799184363,
+      "ratio": 0.9693832543725738,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1392,8 +1392,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 12894.590107914955,
     "rc_default": {
-      "heating_kwh": 11242.06396249371,
-      "ratio": 0.871843452828571,
+      "heating_kwh": 11784.491307360691,
+      "ratio": 0.9139097256086595,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1410,8 +1410,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 83667.11912492769,
     "rc_default": {
-      "heating_kwh": 82976.70338495662,
-      "ratio": 0.9917480636695502,
+      "heating_kwh": 83489.80474760669,
+      "ratio": 0.9978807161143406,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1428,8 +1428,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 68271.68240386978,
     "rc_default": {
-      "heating_kwh": 65468.24473297325,
-      "ratio": 0.9589370355001297,
+      "heating_kwh": 66001.11791180288,
+      "ratio": 0.9667422214874524,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1446,8 +1446,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 10944.336472235576,
     "rc_default": {
-      "heating_kwh": 9250.45566445688,
-      "ratio": 0.8452276378676897,
+      "heating_kwh": 9765.934734773784,
+      "ratio": 0.8923277130183953,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1464,8 +1464,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 86658.6840893856,
     "rc_default": {
-      "heating_kwh": 86009.52466269003,
-      "ratio": 0.992509008952571,
+      "heating_kwh": 86529.28992255116,
+      "ratio": 0.9985068528538817,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1482,8 +1482,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 70692.40232308728,
     "rc_default": {
-      "heating_kwh": 67959.54255432643,
-      "ratio": 0.9613415348898344,
+      "heating_kwh": 68500.61418654319,
+      "ratio": 0.9689954215089917,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1500,8 +1500,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 12906.303863462525,
     "rc_default": {
-      "heating_kwh": 11274.81485136057,
-      "ratio": 0.8735897566521221,
+      "heating_kwh": 11812.843375137501,
+      "ratio": 0.915277022771749,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1518,8 +1518,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 95453.86047204482,
     "rc_default": {
-      "heating_kwh": 95639.45598059395,
-      "ratio": 1.0019443478517402,
+      "heating_kwh": 96206.88240308619,
+      "ratio": 1.007888857792838,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1536,8 +1536,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 78763.21021143105,
     "rc_default": {
-      "heating_kwh": 76076.39777757422,
-      "ratio": 0.9658874692049196,
+      "heating_kwh": 76666.18145698935,
+      "ratio": 0.9733755296563907,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1554,8 +1554,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 13364.691048780742,
     "rc_default": {
-      "heating_kwh": 11662.10200206544,
-      "ratio": 0.872605431693041,
+      "heating_kwh": 12247.818836533228,
+      "ratio": 0.916431123759542,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1572,8 +1572,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 96286.81618481825,
     "rc_default": {
-      "heating_kwh": 96664.68089206531,
-      "ratio": 1.0039243659954626,
+      "heating_kwh": 97234.05711698499,
+      "ratio": 1.0098377012523558,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1590,8 +1590,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 79387.86910061075,
     "rc_default": {
-      "heating_kwh": 76842.57776221189,
-      "ratio": 0.9679385356070821,
+      "heating_kwh": 77434.87905975094,
+      "ratio": 0.9753993895668779,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1608,8 +1608,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 14001.078281645816,
     "rc_default": {
-      "heating_kwh": 12356.316949434686,
-      "ratio": 0.8825260955531355,
+      "heating_kwh": 12944.035428415524,
+      "ratio": 0.9245027538617521,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1626,8 +1626,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 95929.74142435819,
     "rc_default": {
-      "heating_kwh": 95917.72043813503,
-      "ratio": 0.9998746896838804,
+      "heating_kwh": 96485.05024999048,
+      "ratio": 1.0057887034551236,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1644,8 +1644,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 78743.80008269046,
     "rc_default": {
-      "heating_kwh": 76005.87384114083,
-      "ratio": 0.9652299452315677,
+      "heating_kwh": 76595.89116864595,
+      "ratio": 0.972722818662689,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1662,8 +1662,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 13335.082609843661,
     "rc_default": {
-      "heating_kwh": 11657.784510379599,
-      "ratio": 0.8742191444523997,
+      "heating_kwh": 12239.990742118098,
+      "ratio": 0.9178788838610425,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1680,8 +1680,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 96610.18919186707,
     "rc_default": {
-      "heating_kwh": 96781.19606296063,
-      "ratio": 1.0017700707609,
+      "heating_kwh": 97350.33204249821,
+      "ratio": 1.007661126189922,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1698,8 +1698,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 79259.41975656245,
     "rc_default": {
-      "heating_kwh": 76658.18079224828,
-      "ratio": 0.9671806963474674,
+      "heating_kwh": 77250.41173832146,
+      "ratio": 0.9746527539009059,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1716,8 +1716,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 13888.151700629714,
     "rc_default": {
-      "heating_kwh": 12265.414763466048,
-      "ratio": 0.8831567387696313,
+      "heating_kwh": 12846.775511376421,
+      "ratio": 0.9250169344560029,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1734,8 +1734,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 65719.660606742,
     "rc_default": {
-      "heating_kwh": 64965.7693382053,
-      "ratio": 0.9885286798261498,
+      "heating_kwh": 65472.51926906004,
+      "ratio": 0.9962394611384129,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1752,8 +1752,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 53623.336875549634,
     "rc_default": {
-      "heating_kwh": 51276.70311085887,
-      "ratio": 0.956238572580127,
+      "heating_kwh": 51802.44468617424,
+      "ratio": 0.9660429153522958,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1770,8 +1770,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 9663.094906975482,
     "rc_default": {
-      "heating_kwh": 8073.987444153342,
-      "ratio": 0.8355488093493717,
+      "heating_kwh": 8588.407017220257,
+      "ratio": 0.8887842973601096,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1788,8 +1788,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 67940.2144357077,
     "rc_default": {
-      "heating_kwh": 67227.2841571052,
-      "ratio": 0.9895065053220113,
+      "heating_kwh": 67743.268607953,
+      "ratio": 0.9971011891941983,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1806,8 +1806,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 55432.55504961232,
     "rc_default": {
-      "heating_kwh": 53131.86974287394,
-      "ratio": 0.9584957737437999,
+      "heating_kwh": 53668.9250238448,
+      "ratio": 0.9681842191075432,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1824,8 +1824,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 11197.650717058712,
     "rc_default": {
-      "heating_kwh": 9660.266003976712,
-      "ratio": 0.862704709056524,
+      "heating_kwh": 10197.764487760556,
+      "ratio": 0.9107057136748417,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1842,8 +1842,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 66331.9457278779,
     "rc_default": {
-      "heating_kwh": 65410.218752127446,
-      "ratio": 0.9861043277769693,
+      "heating_kwh": 65916.53831641142,
+      "ratio": 0.9937374457072213,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1860,8 +1860,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 53759.521299995395,
     "rc_default": {
-      "heating_kwh": 51368.02363205678,
-      "ratio": 0.9555149002426325,
+      "heating_kwh": 51893.96215040058,
+      "ratio": 0.9652980699142688,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1878,8 +1878,8 @@
     "area_m2": 1080.0,
     "energyplus_heating_kwh": 9682.804239608764,
     "rc_default": {
-      "heating_kwh": 8104.285883835319,
-      "ratio": 0.8369771486945577,
+      "heating_kwh": 8620.736723448252,
+      "ratio": 0.8903140567671515,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1896,8 +1896,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 68547.46332349637,
     "rc_default": {
-      "heating_kwh": 67667.32768519229,
-      "ratio": 0.9871602011857031,
+      "heating_kwh": 68183.59195562755,
+      "ratio": 0.9946916873327376,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1914,8 +1914,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 55565.45964122269,
     "rc_default": {
-      "heating_kwh": 53221.10084356768,
-      "ratio": 0.9578090631699592,
+      "heating_kwh": 53758.25972771954,
+      "ratio": 0.9674761996900241,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1932,8 +1932,8 @@
     "area_m2": 1079.9836559999999,
     "energyplus_heating_kwh": 11216.877357137295,
     "rc_default": {
-      "heating_kwh": 9690.962406570654,
-      "ratio": 0.8639625894103494,
+      "heating_kwh": 10231.128827550114,
+      "ratio": 0.91211916666273,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1950,8 +1950,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 75142.6254977601,
     "rc_default": {
-      "heating_kwh": 75088.27931236834,
-      "ratio": 0.9992767595618097,
+      "heating_kwh": 75649.70050813338,
+      "ratio": 1.006748167328654,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1968,8 +1968,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 61733.35415072465,
     "rc_default": {
-      "heating_kwh": 59515.50617822357,
-      "ratio": 0.964073749061389,
+      "heating_kwh": 60098.26628603203,
+      "ratio": 0.9735137044279097,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -1986,8 +1986,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 11639.240219573796,
     "rc_default": {
-      "heating_kwh": 10086.005600842713,
-      "ratio": 0.8665518891758075,
+      "heating_kwh": 10661.7743335944,
+      "ratio": 0.9160197858675015,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2004,8 +2004,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 75729.37269367879,
     "rc_default": {
-      "heating_kwh": 75820.10109360142,
-      "ratio": 1.0011980608936195,
+      "heating_kwh": 76384.88407944865,
+      "ratio": 1.0086559727415327,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2022,8 +2022,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 62173.22912765916,
     "rc_default": {
-      "heating_kwh": 60061.39061691135,
-      "ratio": 0.9660329929717563,
+      "heating_kwh": 60647.39461689711,
+      "ratio": 0.9754583358115584,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2040,8 +2040,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 12125.032922495262,
     "rc_default": {
-      "heating_kwh": 10610.914042230115,
-      "ratio": 0.8751245551295749,
+      "heating_kwh": 11202.074733439043,
+      "ratio": 0.9238799436705959,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2058,8 +2058,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 75639.13259328896,
     "rc_default": {
-      "heating_kwh": 75372.0680374208,
-      "ratio": 0.9964692276773696,
+      "heating_kwh": 75933.13500315443,
+      "ratio": 1.0038869087968831,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2076,8 +2076,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 61722.96369026812,
     "rc_default": {
-      "heating_kwh": 59447.28372275979,
-      "ratio": 0.9631307404659323,
+      "heating_kwh": 60030.39757967804,
+      "ratio": 0.9725780161969613,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2094,8 +2094,8 @@
     "area_m2": 1224.0,
     "energyplus_heating_kwh": 11619.842122172748,
     "rc_default": {
-      "heating_kwh": 10066.97125364785,
-      "ratio": 0.8663604158991333,
+      "heating_kwh": 10647.059312603182,
+      "ratio": 0.9162826138822212,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2112,8 +2112,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 76086.60971655902,
     "rc_default": {
-      "heating_kwh": 75952.24329930641,
-      "ratio": 0.9982340333239561,
+      "heating_kwh": 76516.47170722169,
+      "ratio": 1.0056496404855468,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2130,8 +2130,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 62063.18984140709,
     "rc_default": {
-      "heating_kwh": 59886.83874179808,
-      "ratio": 0.9649333025716155,
+      "heating_kwh": 60473.0981059292,
+      "ratio": 0.9743794713171992,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2148,8 +2148,8 @@
     "area_m2": 1224.016479,
     "energyplus_heating_kwh": 12013.300361373167,
     "rc_default": {
-      "heating_kwh": 10507.67217516072,
-      "ratio": 0.8746698957887084,
+      "heating_kwh": 11099.358179894034,
+      "ratio": 0.9239224730934251,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2166,8 +2166,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 83072.6287205062,
     "rc_default": {
-      "heating_kwh": 82532.83312963249,
-      "ratio": 0.9935021245964201,
+      "heating_kwh": 83046.20866691755,
+      "ratio": 0.9996819643967505,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2184,8 +2184,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 68142.58095111063,
     "rc_default": {
-      "heating_kwh": 65376.11677847911,
-      "ratio": 0.959401828724152,
+      "heating_kwh": 65908.84493452703,
+      "ratio": 0.9672196740216487,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2202,8 +2202,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 10940.978932516002,
     "rc_default": {
-      "heating_kwh": 9221.993822058865,
-      "ratio": 0.8428856210161958,
+      "heating_kwh": 9730.154631661484,
+      "ratio": 0.8893312647503586,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2220,8 +2220,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 86065.87992769016,
     "rc_default": {
-      "heating_kwh": 85569.71199821835,
-      "ratio": 0.9942350217079211,
+      "heating_kwh": 86089.50715074882,
+      "ratio": 1.0002745248532696,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2238,8 +2238,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 70571.41505515482,
     "rc_default": {
-      "heating_kwh": 67869.77567277194,
-      "ratio": 0.9617176532414515,
+      "heating_kwh": 68410.74799184363,
+      "ratio": 0.9693832543725738,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2256,8 +2256,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 12894.590107914955,
     "rc_default": {
-      "heating_kwh": 11242.06396249371,
-      "ratio": 0.871843452828571,
+      "heating_kwh": 11784.491307360691,
+      "ratio": 0.9139097256086595,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2274,8 +2274,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 83667.11912492769,
     "rc_default": {
-      "heating_kwh": 82976.70338495662,
-      "ratio": 0.9917480636695502,
+      "heating_kwh": 83489.80474760669,
+      "ratio": 0.9978807161143406,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2292,8 +2292,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 68271.68240386978,
     "rc_default": {
-      "heating_kwh": 65468.24473297325,
-      "ratio": 0.9589370355001297,
+      "heating_kwh": 66001.11791180288,
+      "ratio": 0.9667422214874524,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2310,8 +2310,8 @@
     "area_m2": 1440.0,
     "energyplus_heating_kwh": 10944.336472235576,
     "rc_default": {
-      "heating_kwh": 9250.45566445688,
-      "ratio": 0.8452276378676897,
+      "heating_kwh": 9765.934734773784,
+      "ratio": 0.8923277130183953,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2328,8 +2328,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 86658.6840893856,
     "rc_default": {
-      "heating_kwh": 86009.52466269003,
-      "ratio": 0.992509008952571,
+      "heating_kwh": 86529.28992255116,
+      "ratio": 0.9985068528538817,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2346,8 +2346,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 70692.40232308728,
     "rc_default": {
-      "heating_kwh": 67959.54255432643,
-      "ratio": 0.9613415348898344,
+      "heating_kwh": 68500.61418654319,
+      "ratio": 0.9689954215089917,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2364,8 +2364,8 @@
     "area_m2": 1439.978208,
     "energyplus_heating_kwh": 12906.303863462525,
     "rc_default": {
-      "heating_kwh": 11274.81485136057,
-      "ratio": 0.8735897566521221,
+      "heating_kwh": 11812.843375137501,
+      "ratio": 0.915277022771749,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2382,8 +2382,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 95453.86047204482,
     "rc_default": {
-      "heating_kwh": 95639.45598059395,
-      "ratio": 1.0019443478517402,
+      "heating_kwh": 96206.88240308619,
+      "ratio": 1.007888857792838,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2400,8 +2400,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 78763.21021143105,
     "rc_default": {
-      "heating_kwh": 76076.39777757422,
-      "ratio": 0.9658874692049196,
+      "heating_kwh": 76666.18145698935,
+      "ratio": 0.9733755296563907,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2418,8 +2418,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 13364.691048780742,
     "rc_default": {
-      "heating_kwh": 11662.10200206544,
-      "ratio": 0.872605431693041,
+      "heating_kwh": 12247.818836533228,
+      "ratio": 0.916431123759542,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2436,8 +2436,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 96286.81618481825,
     "rc_default": {
-      "heating_kwh": 96664.68089206531,
-      "ratio": 1.0039243659954626,
+      "heating_kwh": 97234.05711698499,
+      "ratio": 1.0098377012523558,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2454,8 +2454,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 79387.86910061075,
     "rc_default": {
-      "heating_kwh": 76842.57776221189,
-      "ratio": 0.9679385356070821,
+      "heating_kwh": 77434.87905975094,
+      "ratio": 0.9753993895668779,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2472,8 +2472,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 14001.078281645816,
     "rc_default": {
-      "heating_kwh": 12356.316949434686,
-      "ratio": 0.8825260955531355,
+      "heating_kwh": 12944.035428415524,
+      "ratio": 0.9245027538617521,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2490,8 +2490,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 95929.74142435819,
     "rc_default": {
-      "heating_kwh": 95917.72043813503,
-      "ratio": 0.9998746896838804,
+      "heating_kwh": 96485.05024999048,
+      "ratio": 1.0057887034551236,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2508,8 +2508,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 78743.80008269046,
     "rc_default": {
-      "heating_kwh": 76005.87384114083,
-      "ratio": 0.9652299452315677,
+      "heating_kwh": 76595.89116864595,
+      "ratio": 0.972722818662689,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2526,8 +2526,8 @@
     "area_m2": 1632.0,
     "energyplus_heating_kwh": 13335.082609843661,
     "rc_default": {
-      "heating_kwh": 11657.784510379599,
-      "ratio": 0.8742191444523997,
+      "heating_kwh": 12239.990742118098,
+      "ratio": 0.9178788838610425,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2544,8 +2544,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 96610.18919186707,
     "rc_default": {
-      "heating_kwh": 96781.19606296063,
-      "ratio": 1.0017700707609,
+      "heating_kwh": 97350.33204249821,
+      "ratio": 1.007661126189922,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2562,8 +2562,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 79259.41975656245,
     "rc_default": {
-      "heating_kwh": 76658.18079224828,
-      "ratio": 0.9671806963474674,
+      "heating_kwh": 77250.41173832146,
+      "ratio": 0.9746527539009059,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {
@@ -2580,8 +2580,8 @@
     "area_m2": 1632.021972,
     "energyplus_heating_kwh": 13888.151700629714,
     "rc_default": {
-      "heating_kwh": 12265.414763466048,
-      "ratio": 0.8831567387696313,
+      "heating_kwh": 12846.775511376421,
+      "ratio": 0.9250169344560029,
       "ground": "iso13370_periodic_approximation"
     },
     "rc_multiplier": {

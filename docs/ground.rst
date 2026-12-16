@@ -75,22 +75,58 @@ Phase lag
 
 The soil stores heat, so the ground loss lags outdoor air. EnergyPlus Kiva's
 monthly floor loss on catalogue slabs peaks in March, one to two months after
-the coldest month, and stays high into early summer. RC delays the external
-periodic term of a slab on ground by the ISO 13370 phase difference
+the coldest month, and stays high into early summer. ISO 13370:2017 (Annex C,
+formula C.3) delays the external periodic term by a phase difference
+:math:`\beta` and advances the internal one by :math:`\alpha`. Annex H,
+Table H.2 gives both in whole months:
 
-.. math::
+.. list-table::
+   :header-rows: 1
 
-   \beta = 1.5 - 0.42 \ln \frac{\delta}{d_t + 1} \quad \text{months},
+   * - Floor type
+     - :math:`\alpha`
+     - :math:`\beta`
+   * - Slab on ground, no edge insulation
+     - 0
+     - 1
+   * - Slab on ground, internal horizontal edge insulation
+     - 0
+     - 1
+   * - Slab on ground, vertical or external edge insulation
+     - 0
+     - 2
+   * - Suspended floor
+     - 0
+     - 0
+   * - Heated or unheated basement
+     - 0
+     - 1
 
-from the periodic penetration depth :math:`\delta` and the equivalent floor
-thickness :math:`d_t` (``epsm_rc.ground.external_phase_lag_months``; applied
-through ``external_lag_months`` in ``monthly_ground_heat_flows``). It is about
-one month for an uninsulated slab and about two for the insulated catalogue
-slabs. It is not fitted to EnergyPlus. The annual loss does not change;
-heating-season loss falls. Basements keep the unlagged forcing. The internal
-term has no lag; with a constant setpoint it carries nothing. The expression
-was taken from secondary descriptions of the standard's monthly method and is
-still to be checked against the ISO 13370 text (#180).
+RC applies :math:`\beta` to the external term
+(``epsm_rc.ground.external_phase_lag_months(floor_type, edge_insulation)``;
+applied through ``external_lag_months`` in ``monthly_ground_heat_flows`` and in
+the unheated-basement balance ``unheated_basement_temperatures``). With
+:math:`\alpha = 0` the internal term has no offset. Core declares no
+horizontal edge insulation, so a slab on ground takes 2 months when Core
+declares a foundation wall (``FoundationSpec.footing_wall``) whose thermal
+resistance exceeds that of the soil it replaces (the standard's additional
+edge-insulation resistance :math:`R' > 0`), and 1 month otherwise. Insulation
+under the whole slab is all-over insulation, not edge insulation. The
+``ubem_v1`` single-family edge beam takes 2 months; a plain concrete wall, or
+none, takes 1. The choice and its resistance are in
+``diagnostics["ground_reduction"]["edge_insulation"]`` and the lag in
+``external_lag_months``. H.3 notes that the precise value does not
+significantly affect energy results. The lag is not fitted to EnergyPlus. The
+annual loss does not change; heating-season loss falls.
+
+An earlier version of this release used
+:math:`\beta = 1.5 - 0.42 \ln(\delta / (d_t + 1))` months, taken from
+secondary descriptions of the monthly method (about 1.7 months for the
+reference slab). The 2017 text has no such expression, so RC follows Table H.2
+(#180). The expression fitted Kiva slightly better on the reference houses
+below (mean absolute difference 2.0 % against 2.4 %); on the catalogue
+stand-ins multifamily Advanced moves from 0.89 to 0.92 × and single-family is
+unchanged.
 
 Sun on the ground surface
 ~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -134,15 +170,15 @@ buildings, RC ISO 52016-1 with this ground policy:
    * - Gothenburg, 10 m × 8 m, 1 storey
      - 0.85
      - 1.08
-     - 0.98
+     - 1.01
    * - 2 storeys
      - 0.91
      - 1.05
-     - 0.99
+     - 1.01
    * - 3 storeys
      - 0.94
      - 1.05
-     - 0.99
+     - 1.01
    * - 6 storeys
      - 0.98
      - 1.04
@@ -150,19 +186,19 @@ buildings, RC ISO 52016-1 with this ground policy:
    * - Gothenburg, 20 m × 16 m, 1 storey
      - 0.87
      - 1.02
-     - 0.96
+     - 0.98
    * - Gothenburg, 6 m × 6 m, 2 storeys
      - 0.91
      - 1.08
-     - 1.00
+     - 1.03
    * - Gothenburg, 40 m × 12 m, 3 storeys
      - 0.93
      - 1.00
-     - 0.96
+     - 0.97
    * - Kiruna, 10 m × 8 m, 1 storey
      - 0.89
      - 1.09
-     - 1.03
+     - 1.04
    * - Kiruna, 10 m × 8 m, 3 storeys
      - 0.98
      - 1.07
@@ -170,15 +206,16 @@ buildings, RC ISO 52016-1 with this ground policy:
    * - Malmö, 10 m × 8 m, 2 storeys
      - 0.93
      - 1.08
-     - 1.02
+     - 1.04
    * - Stockholm, 20 m × 16 m, 1 storey
      - 0.90
      - 1.06
-     - 0.99
+     - 1.01
 
 The mean absolute difference falls from 8 % without the edge to 5.5 % with
-it, and to 2.0 % with the edge in the ISO terms, the ISO phase lag and
-the same-hour heat-recovery rule (#176, #180; RC and EnergyPlus 24.2 rerun 15 December 2026). The paragraph
+it, and to 2.4 % with the edge in the ISO terms, the Table H.2 phase lag
+(1 month; these houses declare no foundation wall) and the same-hour
+heat-recovery rule (#176, #180; EnergyPlus 24.2.0a and RC rerun 16 December 2026). The paragraph
 below describes the "with edge" column. RC is now a few per
 cent above EnergyPlus where it was below, and the two tallest cases are
 further from EnergyPlus than before. Two things contribute. Each storey above
@@ -198,7 +235,8 @@ The monthly reference heat loss is calculated as
 
 Monthly outdoor means come from the captured EPW. Indoor reference means come
 from the domain's heating-setpoint schedule. Actual calendar-month hours weight
-both annual means, including February in leap years. Phase offsets are omitted.
+both annual means, including February in leap years. The external outdoor
+deviation is taken :math:`\beta` months earlier (Phase lag, above).
 An equivalent monthly environment is then obtained from
 ``theta_equivalent = theta_indoor_reference - Phi / H_g``.
 

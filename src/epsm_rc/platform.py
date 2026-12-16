@@ -770,7 +770,7 @@ def _iso13370_reduction(
         thermal_bridge_method="Core equivalent material resistance before ground calculation",
         forcing_limitations=[
             "Monthly annual-periodic approximation; not a detailed hourly soil solver",
-            "External periodic term lagged by the ISO 13370 slab phase difference; internal phase offset omitted",
+            "External periodic term lagged by the ISO 13370:2017 Table H.2 phase difference; internal lead is zero",
             "Monthly indoor reference is the supplied heating-setpoint average",
             "Within-month indoor changes and free-floating temperatures retain 5R1C coupling",
             "Slab-edge loss joins the ISO 13370 terms and the same monthly ground environment",
@@ -854,15 +854,23 @@ def _iso13370_reduction(
         # A detached unconditioned part follows outdoor air on a monthly average.
         indoor_monthly = outdoor_monthly
         report["monthly_indoor_reference_basis"] = "outdoor_air_for_unconditioned_part"
+    # ISO 13370:2017 Table H.2: beta by floor type and edge-insulation placement.
+    placement, placement_report = inputs.edge_insulation()
+    lag = external_phase_lag_months(inputs.kind, placement)
+    report["edge_insulation"] = placement_report
     if reference is not None:
         # An unconditioned zone has no setpoint: its own monthly temperature,
         # from its heat balance against the heated space above, is the reference.
         indoor_monthly = reference(
-            coefficients, outdoor_monthly, indoor_monthly, weights, months, surface_monthly
+            coefficients,
+            outdoor_monthly,
+            indoor_monthly,
+            weights,
+            months,
+            surface_monthly,
+            external_lag_months=lag,
         )
         report["monthly_indoor_reference_basis"] = "unheated_basement_heat_balance"
-    # Basements keep the unlagged forcing; the ISO slab phase applies to slabs.
-    lag = 0.0 if coefficients.basement_depth_m else external_phase_lag_months(coefficients)
     ground = tuple(
         monthly_ground_temperatures(
             forcing_coefficients,

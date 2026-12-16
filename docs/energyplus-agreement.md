@@ -17,7 +17,7 @@ truth.
 | Annual sensible cooling | Total 1.00 × E+ (stress cases, 58 of 63 within ±20 %) | Sensible coil energy only; RC has no latent load |
 | Free-floating temperature | Median hourly RMSE 0.84 K, r 0.997 | Stress cases |
 | Annual heating, real Swedish stock | **0.85 × E+ for single-family houses, 0.94 × for multifamily**, lowest in the Advanced state (0.75 and 0.87) | Two catalogue cohorts, before the slab-edge ground (not yet rerun) with multi-part geometry, cold attics, ISO 13370 ground against Kiva |
-| Annual heating, catalogue stand-in cohorts, current default | **Single-family 0.98 × E+, multifamily 0.97 ×**; Advanced 0.97 × and 0.87 × | 144 buildings assembled through the record policy for the same two cohorts and states |
+| Annual heating, catalogue stand-in cohorts, current default | **Single-family 0.98 × E+, multifamily 0.98 ×**; Advanced 0.97 × and 0.91 × | 144 buildings assembled through the record policy for the same two cohorts and states |
 | Annual delivered energy, EPSM sample buildings | Baselines within 1 % of E+; renovated states 0 to −6.6 % (most after envelope insulation on the 1950s block); packages rank the same | One 1970s house and two multifamily blocks, three packages: EPSM's quickstart (`scripts/run_examples.py --quickstart` in epsm), 15 December 2026 |
 | Ranking buildings and settings | Spearman 0.95–1.00 per input response | The two real-stock catalogue cohorts |
 | Response size | Setpoint and gains close in % terms; added ventilation with high-efficiency recovery about 1.2 × E+ in absolute terms (Advanced) | The two real-stock catalogue cohorts |
@@ -25,14 +25,15 @@ truth.
 **In short:** on clean, simple geometry RC agrees with EnergyPlus within a few
 per cent on annual heating and cooling. On catalogue buildings assembled the
 way register records are, RC's default (ISO 13370 ground with the slab edge,
-#163, lagged behind outdoor air, #180, sun on the ground surface, #199, and heat
-recovery decided within the hour, #176) sits at EnergyPlus's level: newer
-single-family houses 0.98 × (Advanced 0.97 ×) and multifamily 0.97 ×, though
-multifamily Advanced is 0.87 ×. It ranks buildings and settings much as
-EnergyPlus does. The older real-stock figures (0.85 × and 0.94 ×, lowest in
-efficient, high-recovery buildings) predate the slab edge and have not been
-rerun. Use RC for screening, ranking and sensitivity; confirm absolute levels
-and close decisions with EnergyPlus. What is still open is listed under
+#163, lagged behind outdoor air by the ISO 13370 Table H.2 phase difference, #180,
+sun on the ground surface, #199, and heat recovery decided within the hour, #176)
+sits at EnergyPlus's level: newer single-family houses 0.98 × (Advanced 0.97 ×)
+and multifamily 0.98 ×, though multifamily Advanced is 0.91 ×. It ranks
+buildings and settings much as EnergyPlus does. The older real-stock figures
+(0.85 × and 0.94 ×, lowest in efficient, high-recovery buildings) predate the
+slab edge and have not been rerun. Use RC for screening, ranking and
+sensitivity; confirm absolute levels and close decisions with EnergyPlus. What
+is still open is listed under
 [Open for the next release](#open-for-the-next-release).
 
 ## Scope
@@ -138,12 +139,14 @@ everywhere. `results/summary.md` holds the run (RC 0.13.0 dev, EnergyPlus 24.2,
 15 December 2026; RC rerun with the declared foundation wall, #172, the
 same-hour recovery rule, #176, and the lagged ground loss, #180, rerun in full
 at the release freeze on 16 December 2026 against the dev heads of RC, Core,
-Data, epsm and epsm_db; then RC rerun with sun on the ground surface, #199):
+Data, epsm and epsm_db, with every case's EnergyPlus and RC heating
+unchanged; RC rerun on 16 December 2026 with the ISO 13370:2017 Table H.2
+phase lag, #180, and sun on the ground surface, #199):
 
 | Cohort | All | Existing | Standard | Advanced | Multiplier, all |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Single-family (48 cases) | 0.98 | 0.99 | 0.99 | 0.97 | 0.84 |
-| Multifamily (96 cases) | 0.97 | 1.00 | 0.96 | 0.87 | 0.96 |
+| Single-family (48 cases) | 0.98 | 0.98 | 0.99 | 0.97 | 0.84 |
+| Multifamily (96 cases) | 0.98 | 1.00 | 0.97 | 0.91 | 0.96 |
 
 - With the multiplier, the stand-ins reproduce the real-stock pattern
   (single-family 0.87 against 0.85, multifamily 0.97 against 0.94, lowest in
@@ -164,14 +167,18 @@ Data, epsm and epsm_db; then RC rerun with sun on the ground surface, #199):
   of Kiva's (2150 against 2030 kWh), but RC's follows outdoor air with no lag,
   while Kiva's peaks in March and stays high into summer. Over October–April
   RC lost about 190 kWh more through the ground. The edge now joins the ISO
-  13370 terms and the external term lags by the ISO 13370 slab phase
-  difference (about two months here, not fitted; #180), which brings the cohort
+  13370 terms and the external term lags by the phase difference of ISO
+  13370:2017 Table H.2 (two months for these houses, whose insulated edge beam
+  is vertical edge insulation; not fitted; #180), which brings the cohort
   from 1.07 to 1.00 ×.
 - Sun on the ground surface (#199) warms the soil as Kiva's ground surface
-  does. It lowers every cohort by one or two points (single-family 1.00 to
-  0.98 ×, multifamily 0.98 to 0.97 ×) and brings an unconditioned basement's
-  June–August temperature to within 1 K of EnergyPlus (about 3 K before).
-- Multifamily Advanced is 0.87 × with the lag and ground sun. For one multifamily block Kiva's
+  does. With the Table H.2 lag it lowers single-family from 1.00 to 0.98 × and
+  multifamily from 0.99 to 0.98 ×. Measured with the earlier lag, it brought an
+  unconditioned basement's June–August temperature to within 1 K of EnergyPlus
+  (about 3 K before).
+- Multifamily Advanced is 0.91 × with the lag and ground sun. These blocks
+  declare no foundation wall, so Table H.2 gives one month; the expression RC
+  used before the ISO text was checked gave about two months. For one multifamily block Kiva's
   annual floor loss is about 10 % above RC's (11 200 against 10 100 kWh). That
   shortfall is in the reference, not in RC (#186; see "Kiva's first year"
   below), so ground does not explain the Advanced gap.
@@ -247,12 +254,10 @@ conductance and heat-recovery gaps close:
 These were triaged at the December 2026 release freeze. Each issue records
 the gap and what would close it.
 
-- **ISO 13370 phase lag** (#180): the slab phase difference comes from
-  secondary sources and waits for a check against the ISO 13370:2017 text.
 - **Per-storey excess** (#166): the three terms above, each a few per cent.
 - **Real-stock rerun** (#171): the 2,202 + 1,566 building-state-years need the
   national building database on the lab machine.
-- **Multifamily Advanced 0.89 ×** (#186): not the ground; the cause is not
+- **Multifamily Advanced 0.91 ×** (#186): not the ground; the cause is not
   yet found.
 - **RC as a search surrogate** (#102): the response to added ventilation with
   high-efficiency recovery is about 1.2 × EnergyPlus's in the Advanced state;
