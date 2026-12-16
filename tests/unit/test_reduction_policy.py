@@ -32,15 +32,19 @@ def test_missing_reduction_policy_is_rejected_before_io():
         simulate_building(None, weather="absent.epw")
 
 
-def test_legacy_profile_expands_to_explicit_choices():
-    with pytest.warns(DeprecationWarning, match="from_policy"):
-        settings = RCSettings.from_policy("epsm_rc_5r1c_v1")
-    assert settings.thermal_model == "iso13790_5r1c"
-    assert settings.heat_recovery == "always"
-    assert settings.internal_surface_area_factor == 4.5
-    assert settings.air_volumetric_heat_capacity_j_m3_k == 1200.0
-    with pytest.raises(ValueError, match="policy"):
-        RCSettings.from_policy("unknown")
+def test_removed_settings_aliases_are_refused():
+    assert not hasattr(RCSettings, "from_policy")
+    for keyword in (
+        "policy_version",
+        "window_optics_method",
+        "solar_time_reference",
+        "heat_recovery_control",
+        "iso52016_control_temperature",
+    ):
+        with pytest.raises(TypeError, match=keyword):
+            RCSettings(**{keyword: None})
+    with pytest.raises(ValueError, match="choose one of"):
+        RCSettings(heat_recovery="continuous")
 
 
 def test_settings_saved_by_rc_0_11_keep_their_profile():
@@ -52,22 +56,36 @@ def test_settings_saved_by_rc_0_11_keep_their_profile():
         "solar_time_reference": "hour_start",
         "window_optics_method": "constant_shgc",
     }
-    with pytest.warns(DeprecationWarning, match="policy_version"):
-        settings = RCSettings(**saved)
-    with pytest.warns(DeprecationWarning):
-        expected = RCSettings.from_policy(
-            "epsm_rc_5r1c_v1", airflow_policy="sensible_only_unlimited_supply"
-        )
-    assert settings == expected
-    with pytest.warns(DeprecationWarning):
-        v2 = RCSettings(policy_version="epsm_rc_5r1c_v2", solar_time_reference=None)
+    settings = RCSettings.from_dict(saved)
+    assert settings == RCSettings(
+        thermal_model="iso13790_5r1c",
+        window_optics="constant_shgc",
+        solar_time="hour_start",
+        heat_recovery="always",
+        airflow_policy="sensible_only_unlimited_supply",
+    )
+    assert settings.internal_surface_area_factor == 4.5
+    v2 = RCSettings.from_dict({"policy_version": "epsm_rc_5r1c_v2", "solar_time_reference": None})
     assert (v2.thermal_model, v2.solar_time, v2.window_optics) == (
         "iso13790_5r1c",
         "midpoint",
         "angular",
     )
     with pytest.raises(ValueError, match="policy_version"):
-        RCSettings(policy_version="unknown")
+        RCSettings.from_dict({"policy_version": "unknown"})
+    with pytest.raises(TypeError, match="former name"):
+        RCSettings.from_dict({"heat_recovery": "always", "heat_recovery_control": "continuous"})
+
+
+def test_saved_option_values_are_read_from_dictionaries():
+    saved = {
+        "thermal_model": "iso52016_1_hourly",
+        "heat_recovery_control": "load_dependent_bypass",
+        "solar_time_reference": "interval_midpoint",
+        "window_optics_method": "simple_glazing_angular_v1",
+    }
+    assert RCSettings.from_dict(saved) == RCSettings()
+    assert RCSettings.from_dict({"heat_recovery": "continuous"}).heat_recovery == "always"
 
 
 @pytest.mark.parametrize(

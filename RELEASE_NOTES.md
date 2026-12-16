@@ -8,6 +8,16 @@ publishes the wheels and the sdist to PyPI by trusted publishing (GitHub
 environment `pypi`, no stored token) after checking that the tag names the package
 version. `pip install epsm_rc` then needs no Rust toolchain on these platforms. (#131)
 
+## Saved settings load with RCSettings.from_dict
+
+`RCSettings.from_dict(values)` rebuilds settings from a dictionary, such as one
+saved with a study. It also reads settings saved by earlier releases (a
+`policy_version` profile name, the former keyword names and option values), so saved
+work keeps loading while `RCSettings(...)` takes only the current names. The engine
+uses it whenever `settings` is given as a dictionary. `RCSettings(...)` no longer
+accepts the old names with a warning. `Building.readiness` is called without
+`weather`, which Core ignored (epsm_core#229). (#218)
+
 ## estimate_window_orientation_split uses aspect_ratio
 
 `epsm_rc.solar.estimate_window_orientation_split(total, aspect_ratio)` ignored
@@ -36,6 +46,10 @@ There are no deprecated aliases. (#169)
 | `epsm_rc.BuildingClass`, `epsm_rc.iso13790.BuildingClass`, `THERMAL_CAPACITANCE`, `MASS_AREA_FACTOR` | Removed (#212). Give the ISO 13790 Table 12 values directly: `Building5R1C(thermal_capacitance_j_m2k=..., mass_area_factor_override=...)`, for example 165 000 J/m²K and 2.5 for medium |
 | `Building5R1C(building_class=...)` | Removed (#212); passing it raises `TypeError`. Use `thermal_capacitance_j_m2k` and `mass_area_factor_override`. Without either, the medium class (165 000 J/m²K, 2.5 × floor area) is still the default |
 | `ParametricBuilding(thermal_mass_class=...)` | Removed (#212). It had no effect beyond a deprecation warning; set `thermal_capacitance_j_m2k` instead. `epsm_rc.tabula.ThermalMassClass` is unchanged |
+| `RCSettings.from_policy(name, ...)` | Removed (#218). Pass the choices: `epsm_rc_5r1c_v1` is `RCSettings(thermal_model="iso13790_5r1c", window_optics="constant_shgc", solar_time="hour_start", heat_recovery="always")`; `v2` uses `window_optics="angular"`, `solar_time="midpoint"` |
+| `RCSettings(policy_version=...)`, `RCSettings(window_optics_method=, solar_time_reference=, heat_recovery_control=, iso52016_control_temperature=)` | Removed from the constructor (#218); use `window_optics`, `solar_time`, `heat_recovery`, `control_temperature`. A saved settings dictionary that still has them loads with `RCSettings.from_dict(saved)`, which is what the engine uses for a settings dict |
+| Option values `iso52016_1_hourly`, `simple_glazing_angular_v1`, `interval_midpoint`, `load_dependent_bypass`, `continuous` | Refused by `RCSettings` and `<Option>.parse` (#218); use `iso52016_1`, `angular`, `midpoint`, `when_beneficial`, `always`. `RCSettings.from_dict` still reads them from saved settings |
+| `epsm_rc.heating.HeatPump(...)` factory | Removed (#218). Choose `HeatPumpHPLib` or `HeatPumpCarnot` explicitly |
 
 Printing an `RCEngine` or an `EngineComparison` now gives one short line that ends
 with a suggested next step.
