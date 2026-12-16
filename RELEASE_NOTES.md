@@ -1,5 +1,6 @@
 # Unreleased (after the year-end release)
 
+- ISO 13370 ground now sees sun on the ground surface, as EnergyPlus Kiva does: its external environment is the monthly sol-air temperature of the ground (`iso13370_ground_solar_absorptance` and `iso13370_ground_thermal_emittance`, default 0.9 and 0.9 as in Core's Kiva settings; both 0 restore outdoor air). An unconditioned basement's summer temperature moves from about 3 K below EnergyPlus to within 1 K. Annual heating falls by one or two per cent: with the Table H.2 lag the catalogue stand-ins are now 0.98 × EnergyPlus for single-family houses and 0.98 × for multifamily (Advanced 0.97 × and 0.91 ×). (#199)
 - Unconditioned basements may have walls above grade (Core's
   `basement_wall_above_grade_m`). Those walls are walls of the basement zone to
   outdoor air, with solar gains, and only the depth below grade enters the ground
