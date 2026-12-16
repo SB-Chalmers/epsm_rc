@@ -1485,6 +1485,27 @@ def _facade_detail_shading(preparation):
     }
 
 
+def _window_sky_share(identifier, detailed, overhangs, azimuth, settings):
+    """Share of a window's sky view left by its facade shading devices."""
+    if identifier in detailed:
+        from .facade_shading import element_factors
+
+        return float(element_factors(np.array([-1.0]), np.array([0.0]), detailed[identifier])[1])
+    if identifier in overhangs:
+        if settings.overhang_shading_method == OverhangShading.GEOMETRIC_PROFILE_ANGLE:
+            from .overhang import geometric_factors
+
+            return float(
+                geometric_factors(np.array([0.0]), np.array([0.0]), azimuth, overhangs[identifier])[
+                    1
+                ]
+            )
+        from .overhang import overhang_factors
+
+        return float(overhang_factors(np.array([0.0]), overhangs[identifier])[1])
+    return 1.0
+
+
 def _prepare_radiation(
     preparation,
     model,
@@ -1650,6 +1671,13 @@ def _prepare_radiation(
                 from .overhang import shade_irradiance as shade_overhang
 
                 channels = shade_overhang(channels, 90 - zenith, overhangs[element.identifier])
+        if element_irradiance is not None and role == "WINDOW":
+            # The devices that hide part of the sky also hide it for long-wave
+            # exchange: that share of the window sees surfaces near outdoor air
+            # temperature instead of the cold sky, as in EnergyPlus.
+            share = _window_sky_share(element.identifier, detailed, overhangs, azimuth, settings)
+            if share < 1.0:
+                element_irradiance[("sky_view", element.identifier)] = share
         poa = channels["poa_global"]
         if element_irradiance is not None and role != "WINDOW":
             element_irradiance[element.identifier] = poa
