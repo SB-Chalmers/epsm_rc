@@ -77,13 +77,17 @@ class _GroundScope:
     use: object
     ceiling_w_k: float
     ventilation_w_k: np.ndarray
+    exposed_wall_w_k: float = 0.0
     unconditioned: bool = True
 
     def monthly_reference_c(self, coefficients, outdoor, indoor, weights, months, surface=None):
         """Monthly basement air temperatures (°C) for the ISO 13370 boundary."""
         from .ground import unheated_basement_temperatures
 
-        ventilation = [float(self.ventilation_w_k[months == m].mean()) for m in range(1, 13)]
+        ventilation = [
+            float(self.ventilation_w_k[months == m].mean()) + self.exposed_wall_w_k
+            for m in range(1, 13)
+        ]
         return unheated_basement_temperatures(
             coefficients,
             self.ceiling_w_k,
@@ -138,8 +142,9 @@ def reduce_basements(
     Raises
     ------
     ValueError
-        The thermal model is 5R1C, a basement face meets outdoor air or another
-        unconditioned zone, or an element lies only partly in the basement.
+        The thermal model is 5R1C, the basement has windows or doors, meets
+        outdoor air other than through walls or meets another unconditioned
+        zone, or an element lies only partly in the basement.
     """
     from epsm_core.bridges import thermal_bridge_uplifts
 
@@ -199,10 +204,10 @@ def reduce_basements(
                     )
                 ceilings.append((identifier, face["net_area_m2"]))
                 continue
-            if face["boundary"] == "Outdoors" or face["opening_area_m2"]:
-                raise ValueError(
-                    "Unconditioned basements with faces to outdoor air are not supported"
-                )
+            if face["opening_area_m2"]:
+                raise ValueError("Unconditioned basements with windows or doors are not supported")
+            if face["boundary"] == "Outdoors" and face["kind"] != "Wall":
+                raise ValueError("An unconditioned basement meets outdoor air only through walls")
             if identifier not in elements:
                 raise ValueError("Basement faces need an explicit physical construction owner")
             local[identifier] = local.get(identifier, 0.0) + face["net_area_m2"]
@@ -214,7 +219,7 @@ def reduce_basements(
             for item in resolved.internal_mass
             if item["zone"] in inside and item["physical_element_id"] in elements
         }
-        if not ceilings or not local:
+        if not ceilings or not any(elements[i].boundary == "Ground" for i in local):
             raise ValueError("An unconditioned basement needs a floor above it and ground contact")
         ceiling_ids = {identifier for identifier, _ in ceilings}
         for identifier in ceiling_ids:
@@ -234,7 +239,14 @@ def reduce_basements(
         )
         ventilation = settings.air_volumetric_heat_capacity_j_m3_k * ach * fraction * volume / 3600
         own = tuple(elements[identifier] for identifier in (*local, *sorted(storage - set(local))))
-        scope = _GroundScope(own, spec.use, ceiling_w_k, ventilation)
+        # Walls above grade lose heat to outdoor air; the monthly ISO 13370
+        # balance takes them as a steady conductance beside the air exchange.
+        exposed = tuple(e for e in own if e.boundary == "Outdoors")
+        exposed_wall_w_k = sum(
+            e.area_m2 * e.construction.u_value * (1 + thermal_bridge_uplifts(spec)["wall"])
+            for e in exposed
+        )
+        scope = _GroundScope(own, spec.use, ceiling_w_k, ventilation, exposed_wall_w_k)
         monthly, _, ground = ground_reduction(
             spec.envelope,
             settings,
@@ -272,10 +284,15 @@ def reduce_basements(
                 "floor_area_m2": floor_area,
                 "ceiling_area_m2": sum(area for _, area in ceilings),
                 "ceiling_conductance_w_k": ceiling_w_k,
-                "ground_area_m2": sum(local.values()),
+                "ground_area_m2": sum(
+                    area for i, area in local.items() if elements[i].boundary == "Ground"
+                ),
                 "ground_reduction": ground,
             }
         )
+        if exposed:
+            reports[-1]["exposed_wall_area_m2"] = sum(e.area_m2 for e in exposed)
+            reports[-1]["exposed_wall_conductance_w_k"] = exposed_wall_w_k
     return BasementReduction(
         frozenset(owned),
         tuple(zones),

@@ -152,8 +152,15 @@ result.hourly["basement_air_temperature_c"]
   periodic terms), reported in `basement_reduction`.
 - Results add `basement_air_temperature_c` (numbered when detached parts each
   have a basement) and the `basement_reduction` diagnostic.
-- Limits: faces of the basement to outdoor air are rejected. With ISO 13370 a
-  basement under several building parts is rejected, as for conditioned basements.
+- Walls above grade (Core's `basement_wall_above_grade_m`, epsm_rc#150) are
+  ordinary walls of the basement zone to outdoor air, with solar gains on their
+  facade. Only the depth below grade enters the ground policy, and the monthly
+  ISO 13370 balance adds their conductance beside the air exchange.
+  `basement_reduction` reports `exposed_wall_area_m2` and
+  `exposed_wall_conductance_w_k`. The same input works for conditioned basements.
+- Limits: windows and doors in the basement, and faces to outdoor air other than
+  walls, are rejected. With ISO 13370 a basement under several building parts is
+  rejected, as for conditioned basements.
 
 On the illustrative reference building in Gothenburg (two storeys, 2.5 m
 basement, ISO 13370 ground against EnergyPlus Kiva), annual heating is
@@ -161,6 +168,14 @@ basement, ISO 13370 ground against EnergyPlus Kiva), annual heating is
 hour. With sun on the ground surface (#199) the basement's June–August air
 temperature is within 1 K of EnergyPlus; with outdoor air as the ground's
 external environment it was about 3 K too cool.
+1.04 × EnergyPlus with a sealed basement and with 0.5 air changes per hour.
+
+The same house with 0.3 air changes per hour and 1.0 m of basement wall above
+grade gives 1.03 × EnergyPlus, as it does fully buried; raising the walls adds
+71 kWh a year in EnergyPlus and 69 kWh in RC. The basement's annual mean air
+temperature is 0.7 K below EnergyPlus (0.9 K fully buried), most of it in summer.
+With a conditioned basement (RC defaults) RC gives 0.95 × EnergyPlus with 1.0 m
+above grade and 0.94 × fully buried.
 The basement air is 0.7–0.8 K colder than in EnergyPlus on average, with an
 hourly RMSE of 1.8–2.4 K. This is one building, not a benchmark set.
 

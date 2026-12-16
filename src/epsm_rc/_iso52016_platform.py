@@ -708,7 +708,7 @@ def build_network(parts):
             settings,
             basement["ground_reduction"],
             main.uplifts,
-            {},
+            main.element_irradiance,
             zone=index,
         )
         elements += own
