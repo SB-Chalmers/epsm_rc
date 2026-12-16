@@ -261,8 +261,8 @@ the room side for effective mass. Explicit `settings` are required; missing
 settings fail before input I/O.
 `RCSettings(...)` records every choice as the effective configuration. Physics
 choices are named enums (`epsm_rc.options`), defaulting to the options closest to
-EnergyPlus; `RCSettings.from_policy` and the former `epsm_rc_5r1c_v1`/`v2`
-profile names remain as deprecated aliases. The settings identify model
+EnergyPlus. `RCSettings.from_dict` rebuilds settings from a saved dictionary,
+including one saved by an earlier release. The settings identify model
 assumptions, including internal-area and mass-area ratios, capacity thresholds,
 internal gain split, air heat capacity, node transfer coefficients, outside film
 resistances and sky-exchange coefficients. These assumptions are separate from

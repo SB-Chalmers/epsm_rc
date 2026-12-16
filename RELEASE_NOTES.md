@@ -1,6 +1,11 @@
 # Unreleased (after the year-end release)
 
 - Overhangs shade the Perez sky as EnergyPlus does: the circumsolar part takes the beam factor, the horizon band is kept and only the isotropic part takes the sky-diffuse factor. RC's heating response to an overhang moves from 1.6 × to about 1.25 × EnergyPlus's on the 54-case benchmark (cooling 0.9 ×). Plane irradiance from the Perez model now also carries `poa_circumsolar` and `poa_horizon`. (#101)
+- Unconditioned basements may have walls above grade (Core's
+  `basement_wall_above_grade_m`). Those walls are walls of the basement zone to
+  outdoor air, with solar gains, and only the depth below grade enters the ground
+  policy. On the reference house with 1.0 m above grade RC gives 1.03 × EnergyPlus
+  heating, the same as fully buried. Needs epsm_core with epsm_core#221. (#150)
 
 # Unreleased
 
@@ -11,6 +16,24 @@ macOS arm64 and x86_64, Windows) it builds and checks the sdist, and a `v*` tag
 publishes the wheels and the sdist to PyPI by trusted publishing (GitHub
 environment `pypi`, no stored token) after checking that the tag names the package
 version. `pip install epsm_rc` then needs no Rust toolchain on these platforms. (#131)
+
+## Saved settings load with RCSettings.from_dict
+
+`RCSettings.from_dict(values)` rebuilds settings from a dictionary, such as one
+saved with a study. It also reads settings saved by earlier releases (a
+`policy_version` profile name, the former keyword names and option values), so saved
+work keeps loading while `RCSettings(...)` takes only the current names. The engine
+uses it whenever `settings` is given as a dictionary. `RCSettings(...)` no longer
+accepts the old names with a warning. `Building.readiness` is called without
+`weather`, which Core ignored (epsm_core#229). (#218)
+
+## estimate_window_orientation_split uses aspect_ratio
+
+`epsm_rc.solar.estimate_window_orientation_split(total, aspect_ratio)` ignored
+`aspect_ratio` and always split the window area equally. It now gives the north and
+south facades `aspect_ratio / (1 + aspect_ratio)` of the area (the long facades when the
+ratio is above 1) and splits the rest between east and west. A ratio of 1 gives the old
+equal split; a ratio of zero or below raises `ValueError`. (#213)
 
 ## Renamed or removed
 
@@ -24,11 +47,18 @@ There are no deprecated aliases. (#169)
 | Old name | Replacement |
 | --- | --- |
 | `epsm_rc.ThermalModel`, `ControlTemperature`, `WindowOptics`, `SolarTime`, `HeatRecovery` | `epsm_rc.options.<name>` |
-| `epsm_rc.BuildingClass`, `VentilationSystem`, `ThermalBridgeClass`, `ConstructionLayer`, `Construction`, `calculate_thermal_mass_from_constructions`, `estimate_ground_temps_from_air` | `epsm_rc.iso13790.<name>` |
+| `epsm_rc.VentilationSystem`, `ThermalBridgeClass`, `ConstructionLayer`, `Construction`, `calculate_thermal_mass_from_constructions`, `estimate_ground_temps_from_air` | `epsm_rc.iso13790.<name>` |
 | `epsm_rc.SolarGainsCalculator`, `simplified_solar_gains`, `estimate_window_orientation_split` | `epsm_rc.solar.<name>` |
 | `epsm_rc.EPWData`, `load_epw`, `get_temperature`, `get_irradiance` | `epsm_rc.weather.<name>` |
 | `epsm_rc.BuildingTABULA`, `ClimateData`, `ThermalMassClass` | `epsm_rc.tabula.<name>` |
 | `epsm_rc.ParametricBuilding`, `get_5r1c_params` | `epsm_rc.parametric.<name>` |
+| `epsm_rc.BuildingClass`, `epsm_rc.iso13790.BuildingClass`, `THERMAL_CAPACITANCE`, `MASS_AREA_FACTOR` | Removed (#212). Give the ISO 13790 Table 12 values directly: `Building5R1C(thermal_capacitance_j_m2k=..., mass_area_factor_override=...)`, for example 165 000 J/m²K and 2.5 for medium |
+| `Building5R1C(building_class=...)` | Removed (#212); passing it raises `TypeError`. Use `thermal_capacitance_j_m2k` and `mass_area_factor_override`. Without either, the medium class (165 000 J/m²K, 2.5 × floor area) is still the default |
+| `ParametricBuilding(thermal_mass_class=...)` | Removed (#212). It had no effect beyond a deprecation warning; set `thermal_capacitance_j_m2k` instead. `epsm_rc.tabula.ThermalMassClass` is unchanged |
+| `RCSettings.from_policy(name, ...)` | Removed (#218). Pass the choices: `epsm_rc_5r1c_v1` is `RCSettings(thermal_model="iso13790_5r1c", window_optics="constant_shgc", solar_time="hour_start", heat_recovery="always")`; `v2` uses `window_optics="angular"`, `solar_time="midpoint"` |
+| `RCSettings(policy_version=...)`, `RCSettings(window_optics_method=, solar_time_reference=, heat_recovery_control=, iso52016_control_temperature=)` | Removed from the constructor (#218); use `window_optics`, `solar_time`, `heat_recovery`, `control_temperature`. A saved settings dictionary that still has them loads with `RCSettings.from_dict(saved)`, which is what the engine uses for a settings dict |
+| Option values `iso52016_1_hourly`, `simple_glazing_angular_v1`, `interval_midpoint`, `load_dependent_bypass`, `continuous` | Refused by `RCSettings` and `<Option>.parse` (#218); use `iso52016_1`, `angular`, `midpoint`, `when_beneficial`, `always`. `RCSettings.from_dict` still reads them from saved settings |
+| `epsm_rc.heating.HeatPump(...)` factory | Removed (#218). Choose `HeatPumpHPLib` or `HeatPumpCarnot` explicitly |
 
 Printing an `RCEngine` or an `EngineComparison` now gives one short line that ends
 with a suggested next step.
@@ -212,9 +242,9 @@ presets and weather parsing belong to Core, Data and smhi2epw.
 | `epsm_rc.create_swedish_villa` (#134) | `epsm_data.Catalogue.load().reduced_order_inputs(archetype_id)` plus your own geometry |
 | `epsm_rc.create_swedish_apartment` (#134) | as above |
 | `epsm_rc.FootprintImporter`, module `epsm_rc.gis_footprint` (#146) | `epsm_core.gis`: `footprint_from_osm`, `footprint_from_geojson`, `footprints_from_geojson`, `footprints_from_file` |
-| `epsm_rc.BuildingGeometry`, module `epsm_rc.building_geometry` (#144) | `epsm_core.GeometrySpec.from_footprint`, `WindowLayoutSpec`, `FacadeSpec`, `epsm_core.Building` |
+| `epsm_rc.BuildingGeometry`, module `epsm_rc.building_geometry` (#144) | `epsm_core.specs.GeometrySpec.from_footprint`, `WindowLayoutSpec`, `FacadeSpec`, `epsm_core.Building` |
 | `epsm_rc.parse_ground_temperatures` (#139) | `smhi2epw.read_epw_header(path).ground_temperatures` |
-| `epsm_rc.generate_idf`, `epsm_rc.parametric.generate_polygon_idf`, `BuildingGeometry.get_eplus_surfaces` (#145) | `epsm_core.EnergyPlusCompiler` or `epsm_rc.prepare_engine_comparison` |
+| `epsm_rc.generate_idf`, `epsm_rc.parametric.generate_polygon_idf`, `BuildingGeometry.get_eplus_surfaces` (#145) | `epsm_core.compiler.EnergyPlusCompiler` or `epsm_rc.prepare_engine_comparison` |
 
 The `gis` extra now only adds `pyproj` for `epsm_core.gis`; `requests` and
 `fiona` are no longer needed. `examples/10_osm_neighbourhood_simulation.py`

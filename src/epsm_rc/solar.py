@@ -890,26 +890,35 @@ def estimate_window_orientation_split(
     For buildings without orientation data, this provides a reasonable
     estimate assuming slightly more glazing on south façade.
 
+    Glazing is shared by facade length: the long facades face north and south,
+    so north + south receive ``aspect_ratio / (1 + aspect_ratio)`` of the total
+    and east and west share the rest equally. A square plan (``aspect_ratio=1``)
+    splits half and half.
+
     Parameters
     ----------
     total_window_area : float
         Total window area [m²]
     aspect_ratio : float
-        Building length/width ratio (affects E/W vs N/S split)
+        Building length/width ratio, positive; the length runs east-west.
     south_bias : float
         Ratio of south glazing to north (default 1.5)
 
     Returns
     -------
-    Dict of {'south'
-        area, 'north': area, 'east': area, 'west': area}
-    """
-    # Total = S + N + E + W
-    # S = south_bias × N
-    # Assume E+W = N+S (equal perimeter on long vs short sides)
+    dict
+        ``{'south': area, 'north': area, 'east': area, 'west': area}`` in m².
 
-    ns_total = total_window_area / 2
-    ew_total = total_window_area / 2
+    Examples
+    --------
+    >>> split = estimate_window_orientation_split(30.0, aspect_ratio=2.0, south_bias=1.0)
+    >>> round(split["south"] + split["north"], 6), round(split["east"], 6)
+    (20.0, 5.0)
+    """
+    if not aspect_ratio > 0:
+        raise ValueError("aspect_ratio must be positive")
+    ns_total = total_window_area * aspect_ratio / (1 + aspect_ratio)
+    ew_total = total_window_area - ns_total
 
     north = ns_total / (1 + south_bias)
     south = ns_total - north

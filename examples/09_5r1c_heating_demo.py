@@ -39,7 +39,7 @@ import numpy as np
 from matplotlib.patches import FancyBboxPatch, Rectangle
 
 # Public standalone RC imports
-from epsm_rc.iso13790 import Building5R1C, BuildingClass
+from epsm_rc.iso13790 import Building5R1C
 from epsm_rc.weather import EPWData, load_epw
 
 # =============================================================================
@@ -97,7 +97,8 @@ def define_building() -> tuple[Building5R1C, dict]:
     frame_factor = 0.7  # 70% glass, 30% frame
 
     # === THERMAL MASS ===
-    building_class = BuildingClass.MEDIUM  # Timber frame with some concrete
+    # ISO 13790 Table 12 medium: timber frame with some concrete [J/(m²·K)]
+    thermal_capacitance = 165_000
 
     # === SETPOINTS ===
     t_set_heating = 21.0  # Heating setpoint [°C]
@@ -109,7 +110,7 @@ def define_building() -> tuple[Building5R1C, dict]:
     # Create Building5R1C instance
     building = Building5R1C(
         floor_area_m2=floor_area_m2,
-        building_class=building_class,
+        thermal_capacitance_j_m2k=thermal_capacitance,
         u_walls=u_walls,
         u_roof=u_roof,
         u_floor=u_floor,
@@ -657,7 +658,7 @@ ANNUAL HEATING DEMAND SUMMARY
     Floor Area:           {floor_area:.0f} m²
     Heat Loss Coeff:      {building.heat_loss_coefficient:.1f} W/K
     Time Constant:        {building.time_constant_hours:.1f} hours
-    Building Class:       {building.building_class.name}
+    Thermal capacitance:  {building.thermal_capacitance_j_m2k / 1000:.0f} kJ/(m²·K)
 
   Weather:
   ────────

@@ -29,8 +29,19 @@ import pytest
 
 from epsm_rc.iso13790 import (
     Building5R1C,
-    BuildingClass,
 )
+
+# ISO 13790 Table 12 classes, as the explicit inputs that replaced ``building_class``.
+TABLE12 = {
+    name: {"thermal_capacitance_j_m2k": kappa, "mass_area_factor_override": factor}
+    for name, kappa, factor in (
+        ("VERY_LIGHT", 80_000, 2.5),
+        ("LIGHT", 110_000, 2.5),
+        ("MEDIUM", 165_000, 2.5),
+        ("HEAVY", 260_000, 3.0),
+        ("VERY_HEAVY", 370_000, 3.5),
+    )
+}
 
 
 # ---------------------------------------------------------------------------
@@ -308,7 +319,7 @@ class TestStrictISOHeatFlows:
         """Eq. C.2: Φ_m = (A_m/A_t) × (0.5 × Φ_int + Φ_sol); solar is not halved."""
         b = Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.MEDIUM,
+            **TABLE12["MEDIUM"],
         )
         internal_gains = 1000.0
         solar_gains = 500.0
@@ -330,7 +341,7 @@ class TestStrictISOHeatFlows:
         """Eq. C.3: Φ_st = (1 - A_m/A_t - H_tr,w/(9.1×A_t)) × (0.5 × Φ_int + Φ_sol)."""
         b = Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.MEDIUM,
+            **TABLE12["MEDIUM"],
         )
         internal_gains = 1000.0
         solar_gains = 500.0

@@ -22,6 +22,7 @@ from epsm_core import Weather
 from epsm_core.specs import ContextBuilding, ContextSpec, Footprint
 
 from epsm_rc import PreparationCache, RCSettings, simulate_building
+from epsm_rc.options import LEGACY_PROFILES
 from epsm_rc.shading import (
     average_horizon_angle,
     context_edges,
@@ -40,8 +41,8 @@ def neighbour(height=15, base=0, name="south"):
 
 
 def settings(policy="epsm_rc_5r1c_v2", **overrides):
-    return RCSettings.from_policy(
-        policy,
+    return RCSettings(
+        **LEGACY_PROFILES[policy],
         airflow_policy="sensible_only_unlimited_supply",
         ground_policy="conductance_multiplier",
         **overrides,

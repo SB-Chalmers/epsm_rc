@@ -74,7 +74,7 @@ import pvlib
 ROOT = Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT))
 
-from epsm_rc.iso13790 import Building5R1C, BuildingClass
+from epsm_rc.iso13790 import Building5R1C
 
 
 # ===========================================================================
@@ -344,7 +344,7 @@ def create_case_600_building(
        - SHGC: 0.769 at normal incidence
 
     3. Thermal mass: ASHRAE 140 Case 600 is "low mass" (lightweight construction).
-       This maps to BuildingClass.VERY_LIGHT in ISO 13790.
+       This is the very light class of ISO 13790 Table 12.
 
     4. Internal gains: 200 W constant, with 60% radiative / 40% convective split
        per EnergyPlus/Modelica: qRadGai=120W, qConGai=80W
@@ -416,8 +416,6 @@ def create_case_600_building(
         # Geometry
         floor_area_m2=FLOOR_AREA,
         ceiling_height_m=CEILING_HEIGHT,
-        # Thermal mass class - Case 600 is lightweight
-        building_class=BuildingClass.VERY_LIGHT,
         thermal_capacitance_j_m2k=thermal_cap_modelica,
         # U-values (Modelica values differ from ASHRAE 140-2020 Table 5-3!)
         u_walls=u_walls,
