@@ -574,66 +574,6 @@ def calculate_thermal_mass_from_constructions(
     return total_cm, kappa
 
 
-class BuildingClass(Enum):
-    """ISO 13790:2008 Section 12.3.1.2 Table 12 - Building thermal mass classes.
-
-    Determines the internal heat capacity per floor area (kappa) and effective
-    mass area factor (A_m/A_f) for the 5R1C simplified hourly model.
-
-    DEPRECATED: Use Construction-based thermal mass calculation instead.
-    These discrete categories are retained for backward compatibility.
-
-    ISO 13790 Table 12 defines five classes based on construction type:
-        - Very Light: Suspended ceiling/floor, light partitions (kappa <= 80)
-        - Light: Suspended ceiling/raised floor, gypsum partitions (80 < kappa <= 110)
-        - Medium: Normal concrete ceiling, light partition (110 < kappa <= 165)
-        - Heavy: Concrete ceiling, brick walls (165 < kappa <= 260)
-        - Very Heavy: Exposed concrete, massive walls (kappa > 260)
-
-    The effective mass area A_m is calculated per ISO 13790 Section 12.2.2 Eq. (66):
-        A_m = C_m^2 / Sum(A_j * kappa_j^2)
-    For default values, this simplifies to A_m = factor * A_f.
-    """
-
-    VERY_LIGHT = 1  # kappa = 80 kJ/(m^2.K), A_m = 2.5 * A_f
-    LIGHT = 2  # kappa = 110 kJ/(m^2.K), A_m = 2.5 * A_f
-    MEDIUM = 3  # kappa = 165 kJ/(m^2.K), A_m = 2.5 * A_f
-    HEAVY = 4  # kappa = 260 kJ/(m^2.K), A_m = 3.0 * A_f
-    VERY_HEAVY = 5  # kappa = 370 kJ/(m^2.K), A_m = 3.5 * A_f
-
-
-# =============================================================================
-# ISO 13790:2008 Section 12.3.1.2 Table 12 - Default Thermal Capacitance Values
-# =============================================================================
-# Internal heat capacity per floor area C_m/A_f = kappa [J/(m^2.K)]
-# These are default values; actual calculation per Section 12.3.1.1 Eq. (67)/(68):
-#     C_m = Sum(kappa_j * A_j)  where kappa_j is from ISO 13786:2007
-#
-# DEPRECATED: Use construction-based calculation for accurate results
-THERMAL_CAPACITANCE = {
-    BuildingClass.VERY_LIGHT: 80_000,  # 80 kJ/(m^2.K) - suspended ceilings, light partitions
-    BuildingClass.LIGHT: 110_000,  # 110 kJ/(m^2.K) - timber frame, gypsum partitions
-    BuildingClass.MEDIUM: 165_000,  # 165 kJ/(m^2.K) - concrete ceiling, light partitions
-    BuildingClass.HEAVY: 260_000,  # 260 kJ/(m^2.K) - concrete + brick partitions
-    BuildingClass.VERY_HEAVY: 370_000,  # 370 kJ/(m^2.K) - exposed concrete, massive walls
-}
-
-# =============================================================================
-# ISO 13790:2008 Section 12.2.2 - Effective Mass Area Factor A_m/A_f
-# =============================================================================
-# Per Eq. (66): A_m = C_m^2 / Sum(A_j * kappa_j^2)
-# For default kappa values, this simplifies to A_m = factor * A_f
-# The factor increases with thermal mass as heavy buildings have more
-# thermally active surface area participating in heat storage.
-MASS_AREA_FACTOR = {
-    BuildingClass.VERY_LIGHT: 2.5,  # Light construction
-    BuildingClass.LIGHT: 2.5,  # Light construction
-    BuildingClass.MEDIUM: 2.5,  # Medium construction
-    BuildingClass.HEAVY: 3.0,  # Heavy construction
-    BuildingClass.VERY_HEAVY: 3.5,  # Very heavy construction
-}
-
-
 @dataclass
 class Building5R1C:
     """ISO 13790 5R1C simplified hourly building thermal model.
@@ -656,8 +596,6 @@ class Building5R1C:
     ----------
     floor_area_m2 : float
         Heated floor area [m^2]
-    building_class : Optional[BuildingClass]
-        Thermal mass class (affects time constant)
     u_walls : float
         U-value of opaque walls [W/(m^2.K)]
     u_roof : float
@@ -702,10 +640,9 @@ class Building5R1C:
     Examples
     --------
     >>> from epsm_rc import Building5R1C
-    >>> from epsm_rc.iso13790 import BuildingClass
     >>> building = Building5R1C(
     ...     floor_area_m2=120,
-    ...     building_class=BuildingClass.MEDIUM,
+    ...     thermal_capacitance_j_m2k=165_000,
     ...     u_walls=0.25,
     ...     u_roof=0.15,
     ...     u_floor=0.20,
@@ -723,12 +660,8 @@ class Building5R1C:
 
     # Building geometry
     floor_area_m2: float = 120.0
-    building_class: Optional[BuildingClass] = (
-        BuildingClass.MEDIUM
-    )  # DEPRECATED: use thermal_capacitance_j_m2k
-
-    # Construction-based thermal mass (preferred over building_class)
-    # If set, overrides building_class for thermal capacitance calculation
+    # Construction-based thermal mass. When neither this nor ``constructions`` is
+    # set, the model uses 165 kJ/(m^2.K) (ISO 13790 Table 12, medium).
     # Units: J/(m^2.K) per floor area (same as ISO 13790 kappa)
     # Typical values: 80,000 (light timber) to 370,000 (heavy concrete)
     thermal_capacitance_j_m2k: Optional[float] = None  # e.g., 165_000 for medium
@@ -1180,7 +1113,6 @@ class Building5R1C:
                 raise ValueError("ground_temps_monthly must contain 12 monthly values")
             _input_series("ground_temps_monthly", self.ground_temps_monthly, length=12)
         for name, expected in (
-            ("building_class", BuildingClass),
             ("thermal_bridge_class", ThermalBridgeClass),
             ("ventilation_system", VentilationSystem),
         ):
@@ -1350,7 +1282,7 @@ class Building5R1C:
         # Priority order for thermal capacitance:
         # 1. Explicit constructions list (most accurate, per Eq. 67/68)
         # 2. Explicit thermal_capacitance_j_m2k value
-        # 3. Fallback to building_class lookup (Table 12, deprecated)
+        # 3. Default: ISO 13790 Table 12 medium class
         if self.constructions is not None:
             # Calculate from actual construction properties
             total_cm, kappa = calculate_thermal_mass_from_constructions(self.constructions, A_f)
@@ -1373,13 +1305,8 @@ class Building5R1C:
                 self._mass_area = 3.0 * A_f
             else:
                 self._mass_area = 2.5 * A_f
-        elif self.building_class is not None:
-            # Fallback to deprecated building class lookup
-            self._mass_area = MASS_AREA_FACTOR[self.building_class] * A_f
-            kappa = THERMAL_CAPACITANCE[self.building_class]
-            self._c_m = kappa * A_f
         else:
-            # Default to MEDIUM if nothing specified
+            # Default to ISO 13790 Table 12 medium
             self._mass_area = 2.5 * A_f
             kappa = 165_000
             self._c_m = kappa * A_f

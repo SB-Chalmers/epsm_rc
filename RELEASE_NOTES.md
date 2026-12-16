@@ -8,6 +8,14 @@ publishes the wheels and the sdist to PyPI by trusted publishing (GitHub
 environment `pypi`, no stored token) after checking that the tag names the package
 version. `pip install epsm_rc` then needs no Rust toolchain on these platforms. (#131)
 
+## estimate_window_orientation_split uses aspect_ratio
+
+`epsm_rc.solar.estimate_window_orientation_split(total, aspect_ratio)` ignored
+`aspect_ratio` and always split the window area equally. It now gives the north and
+south facades `aspect_ratio / (1 + aspect_ratio)` of the area (the long facades when the
+ratio is above 1) and splits the rest between east and west. A ratio of 1 gives the old
+equal split; a ratio of zero or below raises `ValueError`. (#213)
+
 ## Renamed or removed
 
 The top level of `epsm_rc` is now a short list: `RCEngine`, `RCSettings`,
@@ -20,11 +28,14 @@ There are no deprecated aliases. (#169)
 | Old name | Replacement |
 | --- | --- |
 | `epsm_rc.ThermalModel`, `ControlTemperature`, `WindowOptics`, `SolarTime`, `HeatRecovery` | `epsm_rc.options.<name>` |
-| `epsm_rc.BuildingClass`, `VentilationSystem`, `ThermalBridgeClass`, `ConstructionLayer`, `Construction`, `calculate_thermal_mass_from_constructions`, `estimate_ground_temps_from_air` | `epsm_rc.iso13790.<name>` |
+| `epsm_rc.VentilationSystem`, `ThermalBridgeClass`, `ConstructionLayer`, `Construction`, `calculate_thermal_mass_from_constructions`, `estimate_ground_temps_from_air` | `epsm_rc.iso13790.<name>` |
 | `epsm_rc.SolarGainsCalculator`, `simplified_solar_gains`, `estimate_window_orientation_split` | `epsm_rc.solar.<name>` |
 | `epsm_rc.EPWData`, `load_epw`, `get_temperature`, `get_irradiance` | `epsm_rc.weather.<name>` |
 | `epsm_rc.BuildingTABULA`, `ClimateData`, `ThermalMassClass` | `epsm_rc.tabula.<name>` |
 | `epsm_rc.ParametricBuilding`, `get_5r1c_params` | `epsm_rc.parametric.<name>` |
+| `epsm_rc.BuildingClass`, `epsm_rc.iso13790.BuildingClass`, `THERMAL_CAPACITANCE`, `MASS_AREA_FACTOR` | Removed (#212). Give the ISO 13790 Table 12 values directly: `Building5R1C(thermal_capacitance_j_m2k=..., mass_area_factor_override=...)`, for example 165 000 J/m²K and 2.5 for medium |
+| `Building5R1C(building_class=...)` | Removed (#212); passing it raises `TypeError`. Use `thermal_capacitance_j_m2k` and `mass_area_factor_override`. Without either, the medium class (165 000 J/m²K, 2.5 × floor area) is still the default |
+| `ParametricBuilding(thermal_mass_class=...)` | Removed (#212). It had no effect beyond a deprecation warning; set `thermal_capacitance_j_m2k` instead. `epsm_rc.tabula.ThermalMassClass` is unchanged |
 
 Printing an `RCEngine` or an `EngineComparison` now gives one short line that ends
 with a suggested next step.

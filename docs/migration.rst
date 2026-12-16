@@ -10,14 +10,16 @@ earlier than 0.13.0, with a release note describing the replacement:
 
 * ``HeatPump`` retains installation-dependent selection and now warns with the
   selected concrete model. Choose ``HeatPumpCarnot`` or ``HeatPumpHPLib`` explicitly.
-* ``thermal_mass_class`` in historical parametric authoring is a compatibility
-  input. Prefer explicit numerical inputs.
 * Removed in 0.14.0, with no aliases (see the release notes for the full list):
   ``create_swedish_villa`` and ``create_swedish_apartment`` (use epsm_data's
   ``Catalogue.load().reduced_order_inputs(archetype_id)`` with explicit geometry);
   ``BuildingGeometry`` (use ``epsm_core.specs.GeometrySpec.from_footprint``,
   ``WindowLayoutSpec``, ``FacadeSpec`` and ``epsm_core.Building``);
-  ``FootprintImporter`` (use ``epsm_core.gis``); ``parse_ground_temperatures``
+  ``FootprintImporter`` (use ``epsm_core.gis``); ``Building5R1C(building_class=)``,
+  ``BuildingClass``, ``THERMAL_CAPACITANCE`` and ``MASS_AREA_FACTOR`` (use
+  ``thermal_capacitance_j_m2k``, with ``mass_area_factor_override`` to keep a class's
+  effective mass area); ``ParametricBuilding(thermal_mass_class=)`` (it had no effect);
+  ``parse_ground_temperatures``
   (use ``smhi2epw.read_epw_header(path).ground_temperatures``); and
   ``generate_idf``, ``generate_polygon_idf`` and ``get_eplus_surfaces`` (use
   Core's ``EnergyPlusCompiler`` or ``prepare_engine_comparison``).
