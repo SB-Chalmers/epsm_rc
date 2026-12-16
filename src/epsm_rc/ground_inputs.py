@@ -476,9 +476,15 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         }
         for slab_area, slab_perimeter, count in slabs
     ]
-    depth = max(0.0, -next(iter(heights)))
+    # Basement walls may stand above grade (Core's basement_wall_above_grade_m):
+    # only the part below grade is in soil, and that depth enters ISO 13370.
+    above_grade = float(getattr(spec.geometry, "basement_wall_above_grade_m", 0.0) or 0.0)
+    grade = -above_grade
+    depth = max(0.0, grade - next(iter(heights)))
     expected_depth = (
-        spec.geometry.basement_depth_m if spec.geometry.basement_conditioned or unheated else 0.0
+        spec.geometry.basement_depth_m - above_grade
+        if spec.geometry.basement_conditioned or unheated
+        else 0.0
     )
     if not isclose(depth, expected_depth, abs_tol=1e-7):
         raise ValueError("ISO13370 resolved ground depth differs from declared basement depth")
@@ -500,8 +506,8 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
             and face["physical_element_id"] in wall_ids
         ]
         if not wall_faces or any(
-            not isclose(min(point[2] for point in face["vertices"]), -depth, abs_tol=1e-7)
-            or not isclose(max(point[2] for point in face["vertices"]), 0.0, abs_tol=1e-7)
+            not isclose(min(point[2] for point in face["vertices"]), grade - depth, abs_tol=1e-7)
+            or not isclose(max(point[2] for point in face["vertices"]), grade, abs_tol=1e-7)
             for face in wall_faces
         ):
             raise ValueError("ISO13370 requires uniform full-depth heated-basement walls")
@@ -558,6 +564,11 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
             "Concave-footprint boundary-layer adjustment and declared footing blocks",
         ],
     }
+    if above_grade:
+        report["basement_wall_above_grade_m"] = above_grade
+        report["above_grade_wall_treatment"] = (
+            "Basement wall above grade is an ordinary wall to outdoor air, outside ISO 13370"
+        )
     return ResolvedGroundInputs(
         report["kind"],
         area,
