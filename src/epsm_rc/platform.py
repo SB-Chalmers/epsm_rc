@@ -58,7 +58,6 @@ from __future__ import annotations
 import hashlib
 import json
 import threading
-import warnings
 from dataclasses import asdict, dataclass, replace
 from datetime import timedelta, timezone
 from io import StringIO
@@ -109,13 +108,30 @@ from .topology import select_topology
 logger = context_logger(__name__)
 
 # Valid selections for each explicit reduction policy field of RCSettings.
-# Renamed RCSettings keywords, accepted with a DeprecationWarning.
-_RENAMED_FIELDS = {
+# Keywords of settings saved by RC 0.11 and earlier, read only by RCSettings.from_dict.
+_SAVED_FIELDS = {
     "window_optics_method": "window_optics",
     "solar_time_reference": "solar_time",
     "heat_recovery_control": "heat_recovery",
     "iso52016_control_temperature": "control_temperature",
 }
+# RCSettings fields that hold an option enum, parsed from their string values.
+_CHOICE_FIELDS = (
+    ("airflow_policy", AirflowPolicy),
+    ("ground_policy", GroundPolicy),
+    ("self_shadowing_policy", SelfShadowingPolicy),
+    ("cold_attic_policy", ColdAtticPolicy),
+    ("context_shading_method", ContextShading),
+    ("context_sky_diffuse", ContextSkyDiffuse),
+    ("overhang_shading_method", OverhangShading),
+    ("facade_shading_method", FacadeShading),
+    ("thermal_model", ThermalModel),
+    ("control_temperature", ControlTemperature),
+    ("heat_recovery", HeatRecovery),
+    ("solar_time", SolarTime),
+    ("window_optics", WindowOptics),
+    ("interior_solar_distribution", InteriorSolarDistribution),
+)
 PREFLIGHT_HINT = (
     " Run epsm_rc.preflight(building, weather=weather, settings=settings) to list every"
     " unmet requirement at once."
@@ -289,8 +305,8 @@ class RCSettings:
     shows the options and plain strings are accepted. Defaults are the options
     that agreed best with EnergyPlus (``benchmarks/iso52016``). The keywords
     ``window_optics_method``, ``solar_time_reference``, ``heat_recovery_control``
-    and ``iso52016_control_temperature``, ``from_policy`` and the ``policy_version``
-    keyword of settings saved by RC 0.11 are deprecated aliases.
+    and ``iso52016_control_temperature`` and the ``policy_version`` keyword are no
+    longer accepted; :meth:`RCSettings.from_dict` still reads settings saved with them.
     These values describe reduction assumptions rather than material evidence.
     Main and conditioned basement may have distinct resolved controls. Reveals,
     balconies and side fins are shaded with ``facade_shading_method``. With
@@ -348,22 +364,7 @@ class RCSettings:
         finite("effective_mass_depth_m", self.effective_mass_depth_m, positive=True)
         fraction("ground_coupling_factor", self.ground_coupling_factor)
         fraction("ground_reflectance", self.ground_reflectance)
-        for name, kind in (
-            ("airflow_policy", AirflowPolicy),
-            ("ground_policy", GroundPolicy),
-            ("self_shadowing_policy", SelfShadowingPolicy),
-            ("cold_attic_policy", ColdAtticPolicy),
-            ("context_shading_method", ContextShading),
-            ("context_sky_diffuse", ContextSkyDiffuse),
-            ("overhang_shading_method", OverhangShading),
-            ("facade_shading_method", FacadeShading),
-            ("thermal_model", ThermalModel),
-            ("control_temperature", ControlTemperature),
-            ("heat_recovery", HeatRecovery),
-            ("solar_time", SolarTime),
-            ("window_optics", WindowOptics),
-            ("interior_solar_distribution", InteriorSolarDistribution),
-        ):
+        for name, kind in _CHOICE_FIELDS:
             object.__setattr__(self, name, kind.parse(getattr(self, name), name))
         positive = (
             "internal_surface_area_factor",
@@ -458,23 +459,39 @@ class RCSettings:
         return self.effective_configuration()
 
     @classmethod
-    def from_policy(cls, name: str, **overrides) -> RCSettings:
-        """Deprecated: expand a former named profile into explicit choices.
+    def from_dict(cls, values) -> RCSettings:
+        """Rebuild settings from a dictionary, such as one saved with a study.
 
-        ``epsm_rc_5r1c_v1`` is 5R1C with constant SHGC, hour-start solar time and
-        recovery in every hour; ``epsm_rc_5r1c_v2`` uses angular optics and
-        midpoint solar time. Set the choices directly instead.
+        Settings saved by earlier RC releases are read as well: a saved
+        ``policy_version`` expands to its explicit choices, and saved former keyword
+        names and option values map to the current ones. New code passes the current
+        names to ``RCSettings`` directly.
+
+        Examples
+        --------
+        >>> RCSettings.from_dict({"solar_time": "hour_start"}).solar_time
+        <SolarTime.HOUR_START: 'hour_start'>
         """
-        if name not in LEGACY_PROFILES:
-            valid = ", ".join(repr(option) for option in LEGACY_PROFILES)
-            raise ValueError(f"Unknown policy {name!r}; choose one of {valid}")
-        warnings.warn(
-            f"RCSettings.from_policy({name!r}) is deprecated; pass thermal_model, "
-            "window_optics, solar_time and heat_recovery to RCSettings directly",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        return cls(**{**LEGACY_PROFILES[name], **overrides})
+        values = dict(values)
+        profile = {}
+        if "policy_version" in values:
+            name = values.pop("policy_version")
+            if name not in LEGACY_PROFILES:
+                valid = ", ".join(repr(option) for option in LEGACY_PROFILES)
+                raise ValueError(f"Unknown policy_version {name!r}; choose one of {valid}")
+            profile = LEGACY_PROFILES[name]
+        for old, new in _SAVED_FIELDS.items():
+            if old in values:
+                if new in values:
+                    raise TypeError(f"Saved settings give both {new!r} and its former name {old!r}")
+                value = values.pop(old)
+                if value is not None:
+                    values[new] = value
+        values = {**profile, **values}
+        for name, kind in _CHOICE_FIELDS:
+            if name in values:
+                values[name] = kind.saved(values[name])
+        return cls(**values)
 
     def effective_configuration(self) -> dict:
         """Return model assumptions, distinct from the supplied physical evidence."""
@@ -578,46 +595,6 @@ class RCSettings:
                 "interior_solar_distribution": self.interior_solar_distribution.value,
             },
         }
-
-
-_dataclass_init = RCSettings.__init__
-
-
-def _init_with_renamed_keywords(self, *args, **kwargs):
-    profile = {}
-    if "policy_version" in kwargs:
-        # Settings saved by RC 0.11 and earlier carry the profile name; expand it
-        # so a stored v1/v2 dictionary keeps its 5R1C physics instead of failing
-        # or silently adopting the newer defaults.
-        name = kwargs.pop("policy_version")
-        if name not in LEGACY_PROFILES:
-            valid = ", ".join(repr(option) for option in LEGACY_PROFILES)
-            raise ValueError(f"Unknown policy_version {name!r}; choose one of {valid}")
-        warnings.warn(
-            f"RCSettings(policy_version={name!r}) is deprecated; pass thermal_model, "
-            "window_optics, solar_time and heat_recovery directly",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        profile = LEGACY_PROFILES[name]
-    for old, new in _RENAMED_FIELDS.items():
-        if old in kwargs:
-            if new in kwargs:
-                raise TypeError(f"Pass {new!r} or the deprecated {old!r}, not both")
-            warnings.warn(
-                f"RCSettings({old}=...) is deprecated; use {new}=...",
-                DeprecationWarning,
-                stacklevel=2,
-            )
-            value = kwargs.pop(old)
-            if value is not None:
-                kwargs[new] = value
-    _dataclass_init(self, *args, **{**profile, **kwargs})
-
-
-_init_with_renamed_keywords.__doc__ = _dataclass_init.__doc__
-_init_with_renamed_keywords.__signature__ = __import__("inspect").signature(_dataclass_init)
-RCSettings.__init__ = _init_with_renamed_keywords
 
 
 def _airflow_capabilities(airflow, settings: RCSettings) -> dict:
@@ -1075,7 +1052,7 @@ def _rc_readiness_engine(building, weather, settings=None):
     """
     owned = _rc_owned_restrictions(building, settings)
     if owned:
-        report = building.readiness(engine="epsm_rc", weather=weather)
+        report = building.readiness(engine="epsm_rc")
         if owned & set(report.unsupported):
             replace(
                 report,
@@ -1088,7 +1065,7 @@ def _rc_readiness_engine(building, weather, settings=None):
 def _settings(settings):
     if settings is None:
         raise ValueError("epsm_rc requires explicit settings or a named reduction policy")
-    settings = RCSettings(**settings) if isinstance(settings, dict) else settings
+    settings = RCSettings.from_dict(settings) if isinstance(settings, dict) else settings
     if not isinstance(settings, RCSettings):
         raise TypeError("settings must be RCSettings or an explicit settings dictionary")
     return settings
@@ -1101,8 +1078,7 @@ def _authoring_checks(building, settings):
     if settings.overhang_shading_method == OverhangShading.REJECT and _has_overhang(
         building.facade
     ):
-        # Core 0.10.1+ no longer reports overhangs as unsupported for RC, so the
-        # explicit refusal must come from RC itself.
+        # Core accepts overhangs for RC, so this refusal comes from RC itself.
         yield "rc_overhang", "settings.overhang_shading_method", lambda: _reject_overhang()
     if settings.facade_shading_method == FacadeShading.REJECT and _has_facade_details(
         building.facade
@@ -1197,7 +1173,7 @@ def preflight(building, *, weather=None, settings=None):
         issue("invalid_input", "building", "building must be an epsm_core.Building")
         return dict(ready=False, engine="epsm_rc", diagnostics=diagnostics, settings=None)
     settings = check("rc_settings", "settings", lambda: _settings(settings))
-    report = building.readiness(engine="epsm_rc", weather=weather)
+    report = building.readiness(engine="epsm_rc")
     for field in report.missing:
         issue("missing_input", field, f"Required input is missing: {field}")
     owned = _rc_owned_restrictions(building, settings)
@@ -2031,7 +2007,6 @@ def _reduced_model(
     ]
     model = Building5R1C(
         floor_area_m2=area,
-        building_class=None,
         constructions=constructions,
         u_walls=u_value("wall"),
         u_roof=(

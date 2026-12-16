@@ -25,7 +25,6 @@ import pytest
 
 from epsm_rc.heating import (
     HPLIB_AVAILABLE,
-    HeatPump,
     HeatPumpCarnot,
     get_hp_info,
     list_available_hp_models,
@@ -260,46 +259,6 @@ class TestHPLibDatabase:
 
 
 # =============================================================================
-# Tests for Factory Function
-# =============================================================================
-
-
-class TestHeatPumpFactory:
-    """Tests for HeatPump factory function."""
-
-    def test_factory_returns_heating_system(self):
-        """Factory should return a HeatingSystem instance."""
-        from epsm_rc.heating import HeatingSystem
-
-        hp = HeatPump(u_total_w_per_k=150.0)
-
-        assert isinstance(hp, HeatingSystem)
-
-    def test_factory_respects_parameters(self):
-        """Factory should pass parameters to underlying model."""
-        hp = HeatPump(
-            indoor_temp_c=22.0,
-            u_total_w_per_k=100.0,
-            supply_temp_c=40.0,
-        )
-
-        assert hp.indoor_temp_c == 22.0
-        assert hp.u_total_w_per_k == 100.0
-        assert hp.supply_temp_c == 40.0
-
-    def test_factory_calculate_load_works(self):
-        """Factory-created HP should have working calculate_load."""
-        hp = HeatPump(u_total_w_per_k=150.0)
-
-        temps = np.array([-10.0, 0.0, 10.0])
-        loads = hp.calculate_load(temps)
-
-        assert len(loads) == 3
-        assert all(loads >= 0)
-        assert loads[0] > loads[2]  # Colder = more load
-
-
-# =============================================================================
 # Integration Tests
 # =============================================================================
 
@@ -319,7 +278,7 @@ class TestHeatPumpIntegration:
             + 75 * u_values["u_floor"]
             + 22 * u_values["u_windows"]
         )
-        hp = HeatPump(u_total_w_per_k=u_total, carnot_efficiency=0.32)
+        hp = HeatPumpCarnot(u_total_w_per_k=u_total, carnot_efficiency=0.32)
 
         peak = hp.calculate_load(np.array([-20.0]))[0]
 
@@ -337,7 +296,7 @@ class TestHeatPumpIntegration:
             + 75 * u_values["u_floor"]
             + 22 * u_values["u_windows"]
         )
-        hp = HeatPump(u_total_w_per_k=u_total, carnot_efficiency=0.42)
+        hp = HeatPumpCarnot(u_total_w_per_k=u_total, carnot_efficiency=0.42)
 
         peak = hp.calculate_load(np.array([-20.0]))[0]
 
@@ -346,7 +305,7 @@ class TestHeatPumpIntegration:
 
     def test_weekly_simulation_energy(self):
         """Test energy consumption over a week with varying temperatures."""
-        hp = HeatPump(u_total_w_per_k=100.0, carnot_efficiency=0.40)
+        hp = HeatPumpCarnot(u_total_w_per_k=100.0, carnot_efficiency=0.40)
 
         temps = np.linspace(-15, -5, 7 * 24 * 6)  # 10-min resolution, 7 days
         loads = hp.calculate_load(temps)

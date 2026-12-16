@@ -179,10 +179,13 @@ def test_validation_runs_once_and_prepared_kernels_do_not_revalidate(monkeypatch
     assert calls == []
 
 
-def test_noop_mass_class_warns_but_explicit_capacity_remains_available():
-    with pytest.warns(DeprecationWarning, match="thermal_mass_class.*no effect"):
-        building = ParametricBuilding(thermal_mass_class="HEAVY", thermal_capacitance_j_m2k=200000)
-    assert get_5r1c_params(building)["thermal_capacitance_j_m2k"] == 200000
+def test_removed_mass_class_is_refused_and_explicit_capacity_is_used():
+    with pytest.raises(TypeError):
+        ParametricBuilding(thermal_mass_class="HEAVY")
+    building = ParametricBuilding(thermal_capacitance_j_m2k=200000)
+    params = get_5r1c_params(building)
+    assert params["thermal_capacitance_j_m2k"] == 200000
+    assert "building_class" not in params
 
 
 def test_invalid_radiation_channels_fail_before_solar_initialization():

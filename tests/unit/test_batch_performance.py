@@ -19,6 +19,7 @@ import numpy as np
 import pytest
 
 from epsm_rc import Building5R1C, PreparationCache
+from epsm_rc.options import LEGACY_PROFILES
 
 
 @pytest.mark.parametrize("temperature,heating,cooling", [(-20, 0, 0), (45, np.inf, 0)])
@@ -182,8 +183,8 @@ def test_batch_retains_exact_results_after_building_and_result_edits(reference_b
     from epsm_rc import RCSettings, simulate_building
 
     weather = Weather.from_epw(files("epsm_rc").joinpath("data/epw/goteborg.epw"))
-    settings = RCSettings.from_policy(
-        policy,
+    settings = RCSettings(
+        **LEGACY_PROFILES[policy],
         airflow_policy="sensible_only_unlimited_supply",
         ground_policy="conductance_multiplier",
     )
@@ -244,8 +245,8 @@ def test_adapter_uses_prepared_calculations_without_public_dispatch(
             basement_depth_m=2.5, basement_conditioned=True
         )
     weather = Weather.from_epw(synthetic_weather)
-    settings = RCSettings.from_policy(
-        policy,
+    settings = RCSettings(
+        **LEGACY_PROFILES[policy],
         airflow_policy="sensible_only_unlimited_supply",
         ground_policy="conductance_multiplier",
         self_shadowing_policy="ignore",

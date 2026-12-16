@@ -29,7 +29,6 @@ Example::
     params = get_5r1c_params(ParametricBuilding(length_m=20, width_m=10, num_floors=2))
 """
 
-import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, List, Optional, Tuple
@@ -78,12 +77,8 @@ class ParametricBuilding:
     t_heating: float = 21.0  # Heating setpoint [°C]
     t_cooling: float = 26.0  # Cooling setpoint [°C]
 
-    # Thermal mass - now uses construction-based calculation
-    # thermal_mass_class is deprecated, use thermal_capacitance_j_m2k instead
-    thermal_mass_class: Optional[str] = None  # Deprecated, ignored; accepted through at least 0.10.
-
-    # Explicit thermal capacitance [J/(m²·K)] per floor area
-    # If set, overrides thermal_mass_class for 5R1C model
+    # Explicit thermal capacitance [J/(m²·K)] per floor area; when unset it is
+    # calculated from the material properties below.
     # Typical values: 80,000 (very light) to 370,000 (very heavy)
     thermal_capacitance_j_m2k: Optional[float] = None
 
@@ -98,14 +93,6 @@ class ParametricBuilding:
 
     def __post_init__(self):
         self._validate_inputs()
-        if self.thermal_mass_class is not None:
-            warnings.warn(
-                "thermal_mass_class is deprecated and has no effect; use "
-                "thermal_capacitance_j_m2k or material properties. It will remain "
-                "accepted until at least 0.10.",
-                DeprecationWarning,
-                stacklevel=2,
-            )
 
     def _validate_inputs(self):
         for name in (
@@ -438,7 +425,6 @@ class ParametricBuilding:
         """Get the effective thermal capacitance to use [J/(m²·K)].
 
         Priority: explicit value, otherwise calculated from material properties.
-        The deprecated thermal_mass_class argument has no effect.
         """
         if self.thermal_capacitance_j_m2k is not None:
             return self.thermal_capacitance_j_m2k
@@ -504,7 +490,6 @@ def get_5r1c_params(building: ParametricBuilding) -> dict:
         return {
             "floor_area_m2": geom_params["floor_area_m2"],
             "thermal_capacitance_j_m2k": kappa,
-            "building_class": None,
             "u_walls": building.u_walls,
             "u_roof": building.u_roof,
             "u_floor": building.u_floor,
@@ -534,9 +519,7 @@ def get_5r1c_params(building: ParametricBuilding) -> dict:
 
     return {
         "floor_area_m2": building.floor_area_m2,
-        # Use explicit thermal capacitance instead of deprecated building_class
         "thermal_capacitance_j_m2k": kappa,
-        "building_class": None,  # Explicitly disable class-based lookup
         "u_walls": building.u_walls,
         "u_roof": building.u_roof,
         "u_floor": building.u_floor,
