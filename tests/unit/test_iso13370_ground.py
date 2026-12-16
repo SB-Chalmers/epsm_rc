@@ -263,18 +263,28 @@ def test_invalid_external_lag_rejected(lag):
         monthly_ground_heat_flows(coefficients(), (5,) * 12, (20,) * 12, external_lag_months=lag)
 
 
-def test_slab_phase_difference_follows_the_iso_expression():
-    from math import log
-
+def test_phase_difference_follows_iso13370_table_h2():
     from epsm_rc.ground import external_phase_lag_months
 
-    bare = coefficients()
-    insulated = coefficients(floor_resistance_m2k_w=5.0)
-    for model in (bare, insulated):
-        expected = 1.5 - 0.42 * log(
-            model.penetration_depth_m / (model.equivalent_floor_thickness_m + 1.0)
-        )
-        assert external_phase_lag_months(model) == pytest.approx(expected)
-    # An uninsulated slab lags about a month; insulation slows its response.
-    assert 0.8 < external_phase_lag_months(bare) < 1.5
-    assert external_phase_lag_months(insulated) > external_phase_lag_months(bare)
+    # ISO 13370:2017 Annex H, Table H.2 (months).
+    assert external_phase_lag_months("slab_on_ground") == 1.0
+    assert external_phase_lag_months("slab_on_ground", "none") == 1.0
+    assert external_phase_lag_months("slab_on_ground", "internal_horizontal") == 1.0
+    assert external_phase_lag_months("slab_on_ground", "vertical") == 2.0
+    assert external_phase_lag_months("slab_on_ground", "external_horizontal") == 2.0
+    assert external_phase_lag_months("suspended_floor") == 0.0
+    # Basements, heated or not, take one month whatever their insulation.
+    for kind in ("heated_basement", "unheated_basement"):
+        assert external_phase_lag_months(kind) == 1.0
+        assert external_phase_lag_months(kind, "vertical") == 1.0
+
+
+@pytest.mark.parametrize(
+    "arguments, match",
+    [(("crawlspace",), "floor_type"), (("slab_on_ground", "diagonal"), "edge_insulation")],
+)
+def test_unknown_floor_type_or_edge_insulation_rejected(arguments, match):
+    from epsm_rc.ground import external_phase_lag_months
+
+    with pytest.raises(ValueError, match=match):
+        external_phase_lag_months(*arguments)
