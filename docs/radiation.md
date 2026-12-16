@@ -47,8 +47,8 @@ Two settings select the solar treatment. Their options are the enums
 
 Select `"hour_start"` and `"constant_shgc"` (with `thermal_model="iso13790_5r1c"`
 and `heat_recovery="always"`) to reproduce calculations saved before these
-choices existed. The former profile names `epsm_rc_5r1c_v1` and
-`epsm_rc_5r1c_v2` still work through the deprecated `RCSettings.from_policy`.
+choices existed. Settings saved with the former profile names `epsm_rc_5r1c_v1`
+and `epsm_rc_5r1c_v2` are read by `RCSettings.from_dict`.
 Optimization does not change timestep, control interpolation, constructions,
 load reference area or physical assumptions. Standalone solar entry points keep
 their prior midpoint convention, cardinal interface and legacy sum ordering.

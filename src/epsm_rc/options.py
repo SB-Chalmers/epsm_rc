@@ -24,42 +24,40 @@ Examples
 >>> from epsm_rc.options import HeatRecovery
 >>> [option.value for option in HeatRecovery]
 ['when_beneficial', 'always']
->>> HeatRecovery.parse("load_dependent_bypass")  # deprecated spelling
-<HeatRecovery.WHEN_BENEFICIAL: 'when_beneficial'>
+>>> HeatRecovery.parse("always")
+<HeatRecovery.ALWAYS: 'always'>
 """
 
 from __future__ import annotations
 
-import warnings
 from enum import Enum
 
 
 class _Choice(str, Enum):
-    """String enum that accepts its values and documented deprecated spellings."""
+    """String enum that accepts its values and lists every option when one is unknown."""
 
     def __str__(self):
         return self.value
 
     @classmethod
-    def _aliases(cls) -> dict[str, str]:
+    def _saved_values(cls) -> dict[str, str]:
+        """Former values that settings saved by released versions may hold."""
         return {}
+
+    @classmethod
+    def saved(cls, value):
+        """Return ``value`` with a former saved spelling replaced by the current one."""
+        if isinstance(value, str):
+            return cls._saved_values().get(value, value)
+        return value
 
     @classmethod
     def parse(cls, value, field: str | None = None):
         """Return the member for ``value``, listing every option when it is unknown."""
         if isinstance(value, cls):
             return value
-        if isinstance(value, str):
-            if value in cls._value2member_map_:
-                return cls(value)
-            if value in cls._aliases():
-                new = cls(cls._aliases()[value])
-                warnings.warn(
-                    f"{field or cls.__name__}={value!r} is deprecated; use {new.value!r}",
-                    DeprecationWarning,
-                    stacklevel=4,
-                )
-                return new
+        if isinstance(value, str) and value in cls._value2member_map_:
+            return cls(value)
         valid = ", ".join(repr(option.value) for option in cls)
         raise ValueError(f"Unknown {field or cls.__name__} {value!r}; choose one of {valid}")
 
@@ -73,7 +71,7 @@ class ThermalModel(_Choice):
     """ISO 13790 simple hourly 5R1C network."""
 
     @classmethod
-    def _aliases(cls):
+    def _saved_values(cls):
         return {"iso52016_1_hourly": "iso52016_1"}
 
 
@@ -95,7 +93,7 @@ class WindowOptics(_Choice):
     """Normal-incidence SHGC for every hour and angle."""
 
     @classmethod
-    def _aliases(cls):
+    def _saved_values(cls):
         return {"simple_glazing_angular_v1": "angular"}
 
 
@@ -108,7 +106,7 @@ class SolarTime(_Choice):
     """Start of the interval."""
 
     @classmethod
-    def _aliases(cls):
+    def _saved_values(cls):
         return {"interval_midpoint": "midpoint"}
 
 
@@ -121,7 +119,7 @@ class HeatRecovery(_Choice):
     """Recover in every hour, including when it adds cooling load."""
 
     @classmethod
-    def _aliases(cls):
+    def _saved_values(cls):
         return {"load_dependent_bypass": "when_beneficial", "continuous": "always"}
 
 
@@ -209,7 +207,7 @@ class InteriorSolarDistribution(_Choice):
     BEAM_TO_FLOOR = "beam_to_floor"
 
 
-# Former named profiles, kept only so older scripts still run.
+# Former named profiles; RCSettings.from_dict expands them in saved settings.
 LEGACY_PROFILES = {
     "epsm_rc_5r1c_v1": dict(
         thermal_model=ThermalModel.ISO13790_5R1C,

@@ -28,14 +28,14 @@ def test_radiation_choices_are_enums_and_legacy_names_still_resolve():
     current = RCSettings()
     assert current.solar_time is SolarTime.MIDPOINT
     assert current.window_optics is WindowOptics.ANGULAR
-    with pytest.warns(DeprecationWarning):
-        legacy = RCSettings.from_policy("epsm_rc_5r1c_v1")
+    legacy = RCSettings.from_dict({"policy_version": "epsm_rc_5r1c_v1"})
     assert (legacy.solar_time, legacy.window_optics) == ("hour_start", "constant_shgc")
-    with pytest.warns(DeprecationWarning):
-        renamed = RCSettings(
-            solar_time_reference="interval_midpoint",
-            window_optics_method="simple_glazing_angular_v1",
-        )
+    renamed = RCSettings.from_dict(
+        {
+            "solar_time_reference": "interval_midpoint",
+            "window_optics_method": "simple_glazing_angular_v1",
+        }
+    )
     assert renamed == current
     assert current.effective_configuration()["methods"]["glazing"] == "angular"
     for kwargs in ({"solar_time": "guess"}, {"window_optics": "guess"}):

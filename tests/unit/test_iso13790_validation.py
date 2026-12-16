@@ -30,11 +30,20 @@ import numpy as np
 import pytest
 
 from epsm_rc.iso13790 import (
-    MASS_AREA_FACTOR,
-    THERMAL_CAPACITANCE,
     Building5R1C,
-    BuildingClass,
 )
+
+# ISO 13790 Table 12 classes, as the explicit inputs that replaced ``building_class``.
+TABLE12 = {
+    name: {"thermal_capacitance_j_m2k": kappa, "mass_area_factor_override": factor}
+    for name, kappa, factor in (
+        ("VERY_LIGHT", 80_000, 2.5),
+        ("LIGHT", 110_000, 2.5),
+        ("MEDIUM", 165_000, 2.5),
+        ("HEAVY", 260_000, 3.0),
+        ("VERY_HEAVY", 370_000, 3.5),
+    )
+}
 
 
 class TestSteadyStateValidation:
@@ -83,7 +92,7 @@ class TestSteadyStateValidation:
             heat_recovery_efficiency=0.0,
             internal_gains_w_per_m2=0.0,
             t_set_heating=20.0,
-            building_class=BuildingClass.VERY_LIGHT,
+            **TABLE12["VERY_LIGHT"],
             delta_u_thermal_bridge=0.0,
             delta_theta_er=0.0,
         )
@@ -192,7 +201,7 @@ class TestThermalDecayValidation:
     """Test 2: Thermal Decay Validation (Thermal Mass Check).
 
     Verifies that the building "holds" heat correctly based on its
-    BuildingClass. If heat is turned off, temperature should drop
+    thermal mass. If heat is turned off, temperature should drop
     in a predictable exponential curve with time constant:
 
     τ = C_m / H_total
@@ -209,7 +218,7 @@ class TestThermalDecayValidation:
         # Two-storey 100 m² light timber house (the former 1976-1990 villa preset).
         building = Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.LIGHT,
+            **TABLE12["LIGHT"],
             wall_area_m2=4 * np.sqrt(50) * 5.0,
             roof_area_m2=60.0,
             floor_area_ground_m2=50.0,
@@ -246,7 +255,7 @@ class TestThermalDecayValidation:
         expected_temps = t_out + (t_initial - t_out) * np.exp(-t_hours / tau)
 
         print("\n48-Hour Decay Test:")
-        print(f"  Building class: {building.building_class.name}")
+        print(f"  Thermal capacitance: {building.thermal_capacitance_j_m2k} J/m²K")
         print(f"  Time constant τ = {tau:.1f} hours")
         print(f"  C_m = {building._c_m / 1e6:.1f} MJ/K")
         print(f"  H_total = {building.heat_loss_coefficient:.1f} W/K")
@@ -270,7 +279,7 @@ class TestThermalDecayValidation:
         # Light building
         light = Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.VERY_LIGHT,
+            **TABLE12["VERY_LIGHT"],
             u_walls=0.25,
             wall_area_m2=100,
             u_roof=0.0,
@@ -286,7 +295,7 @@ class TestThermalDecayValidation:
         # Heavy building (same envelope, more mass)
         heavy = Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.VERY_HEAVY,
+            **TABLE12["VERY_HEAVY"],
             u_walls=0.25,
             wall_area_m2=100,
             u_roof=0.0,
@@ -359,7 +368,7 @@ class TestBESTESTCase600:
         return Building5R1C(
             floor_area_m2=48.0,
             ceiling_height_m=2.7,
-            building_class=BuildingClass.VERY_LIGHT,
+            **TABLE12["VERY_LIGHT"],
             # U-values from BESTEST specs
             u_walls=0.514,
             u_roof=0.318,
@@ -533,7 +542,7 @@ class TestManualCalculationVerification:
 
         # ISO 13790 surface conductances
         a_tot = 4.5 * floor_area
-        a_m = MASS_AREA_FACTOR[building.building_class] * floor_area
+        a_m = 2.5 * floor_area  # Table 12 medium, the default
         h_tr_ms_expected = 9.1 * a_m
         h_tr_is_expected = 3.45 * a_tot
 
@@ -566,19 +575,13 @@ class TestManualCalculationVerification:
         """Verify C_m calculation for different building classes."""
         floor_area = 120.0
 
-        for bclass in BuildingClass:
-            building = Building5R1C(
-                floor_area_m2=floor_area,
-                building_class=bclass,
-            )
+        for name, inputs in TABLE12.items():
+            building = Building5R1C(floor_area_m2=floor_area, **inputs)
 
-            kappa = THERMAL_CAPACITANCE[bclass]
+            kappa = inputs["thermal_capacitance_j_m2k"]
             expected_c_m = kappa * floor_area
 
-            print(
-                f"  {bclass.name}: C_m = {building._c_m / 1e6:.2f} MJ/K "
-                f"(κ = {kappa / 1000:.0f} kJ/m²K)"
-            )
+            print(f"  {name}: C_m = {building._c_m / 1e6:.2f} MJ/K (κ = {kappa / 1000:.0f} kJ/m²K)")
 
             assert abs(building._c_m - expected_c_m) < 1.0
 
@@ -586,7 +589,7 @@ class TestManualCalculationVerification:
         """Verify time constant τ = C_m / H_total."""
         building = Building5R1C(
             floor_area_m2=100.0,
-            building_class=BuildingClass.MEDIUM,
+            **TABLE12["MEDIUM"],
             u_walls=0.25,
             wall_area_m2=100,
             u_roof=0.0,
@@ -628,7 +631,7 @@ class TestCoolingValidation:
         """Building configured for cooling tests."""
         return Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.LIGHT,
+            **TABLE12["LIGHT"],
             u_walls=0.30,
             wall_area_m2=120,
             u_roof=0.20,
@@ -720,7 +723,7 @@ class TestNumericalStability:
         """Verify no sawtooth oscillation in temperature during free-float."""
         building = Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.MEDIUM,
+            **TABLE12["MEDIUM"],
             delta_theta_er=0.0,
         )
         building.reset(21.0)
@@ -1017,7 +1020,7 @@ class TestVentilationBehaviour:
             internal_gains_w_per_m2=5.0,  # Occupants, appliances
             ventilation_behaviour=0.0,  # No windows
             ach_window_open=3.0,
-            building_class=BuildingClass.MEDIUM,
+            **TABLE12["MEDIUM"],
         )
 
         # Building with window opening (natural ventilation cooling)
@@ -1028,7 +1031,7 @@ class TestVentilationBehaviour:
             internal_gains_w_per_m2=5.0,
             ventilation_behaviour=1.0,  # Always open when beneficial
             ach_window_open=3.0,
-            building_class=BuildingClass.MEDIUM,
+            **TABLE12["MEDIUM"],
         )
 
         # Run both simulations with cooling capacity

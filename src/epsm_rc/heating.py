@@ -20,7 +20,7 @@ Notes
 ``HeatPumpCarnot`` uses an adopted Carnot-efficiency approximation;
 ``HeatPumpHPLib`` uses the requested hplib model and its published correlation.
 Their prediction accuracy is not established by this package's software checks.
-The deprecated ``HeatPump`` factory reports which concrete model was selected.
+Choose one of them explicitly.
 
 Thermal demand uses an attached, mutable ``Building5R1C`` when supplied; otherwise
 it uses the documented steady-state heat-loss approximation. Calls receiving a
@@ -48,7 +48,6 @@ References
 
 from __future__ import annotations
 
-import warnings
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal, Optional, Tuple
@@ -680,108 +679,6 @@ class HeatPumpCarnot(HeatingSystem):
             total = filtered
 
         return total
-
-
-# =============================================================================
-# Unified HeatPump Factory (Auto-selects best available model)
-# =============================================================================
-
-
-def HeatPump(
-    indoor_temp_c: float = 21.0,
-    u_total_w_per_k: float = 200.0,
-    supply_temp_c: float = 45.0,
-    bivalent_temp_c: float = -7.0,
-    design_temp_c: float = -20.0,
-    carnot_efficiency: float = 0.40,
-    hp_coverage_at_bivalent: float = 0.85,
-    hp_model: str = "Generic",
-    group_id: int = 1,
-    thermal_time_constant_hours: float = 2.0,
-    building_model: Optional["Building5R1C"] = None,
-) -> HeatingSystem:
-    """Create the historically selected heat-pump model (deprecated).
-
-    Automatically selects:
-        - HeatPumpHPLib (if hplib installed) - empirically validated
-        - HeatPumpCarnot (fallback) - simplified theoretical model
-
-
-    Parameters
-    ----------
-    indoor_temp_c : float
-        Target indoor temperature [°C]
-    u_total_w_per_k : float
-        Building heat loss coefficient H_tr [W/K].
-        This is NOT a U-value! It's the total heat transfer coefficient:
-            H_tr = Σ(U_i × A_i) for walls, roof, floor, windows + ventilation
-        Used only for heat pump SIZING (compressor and aux heater capacity).
-        If building_model is attached, the 5R1C model calculates actual
-        heat demand from individual component U-values and areas.
-    supply_temp_c : float
-        Heating supply water temperature [°C]
-    bivalent_temp_c : float
-        Temperature where HP reaches max capacity [°C]
-    design_temp_c : float
-        Outdoor design temperature [°C]
-    carnot_efficiency : float
-        Carnot efficiency (only used in fallback model)
-    hp_coverage_at_bivalent : float
-        Fraction of bivalent load used for sizing
-    hp_model : str
-        hplib model name ('Generic' or specific manufacturer model)
-    group_id : int
-        hplib group ID (1=air/water regulated, 4=air/water on-off)
-    thermal_time_constant_hours : float
-        Building thermal mass time constant
-    building_model : Optional['Building5R1C']
-        Optional Building5R1C for dynamic heat demand calculation.
-        When provided, the 5R1C model calculates heat demand using proper
-        physics with individual U-values, thermal mass, solar gains, etc.
-
-
-    Returns
-    -------
-    HeatingSystem
-        HeatingSystem instance (HeatPumpHPLib or HeatPumpCarnot)
-    """
-    if HPLIB_AVAILABLE:
-        # Calculate thermal capacity from building characteristics
-        thermal_capacity = (
-            u_total_w_per_k * (indoor_temp_c - bivalent_temp_c) * hp_coverage_at_bivalent
-        )
-
-        model = HeatPumpHPLib(
-            indoor_temp_c=indoor_temp_c,
-            u_total_w_per_k=u_total_w_per_k,
-            hp_model=hp_model,
-            group_id=group_id,
-            design_temp_c=design_temp_c,
-            supply_temp_c=supply_temp_c,
-            thermal_capacity_w=thermal_capacity,
-            thermal_time_constant_hours=thermal_time_constant_hours,
-            building_model=building_model,
-        )
-    else:
-        model = HeatPumpCarnot(
-            indoor_temp_c=indoor_temp_c,
-            u_total_w_per_k=u_total_w_per_k,
-            supply_temp_c=supply_temp_c,
-            bivalent_temp_c=bivalent_temp_c,
-            design_temp_c=design_temp_c,
-            carnot_efficiency=carnot_efficiency,
-            hp_coverage_at_bivalent=hp_coverage_at_bivalent,
-            thermal_time_constant_hours=thermal_time_constant_hours,
-            building_model=building_model,
-        )
-    warnings.warn(
-        f"HeatPump() automatically selected {type(model).__name__}. "
-        "Automatic model selection is deprecated; instantiate HeatPumpHPLib or "
-        "HeatPumpCarnot explicitly. Removal will be no earlier than 0.11.0.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-    return model
 
 
 # =============================================================================
