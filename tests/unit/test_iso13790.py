@@ -16,36 +16,34 @@ import numpy as np
 import pytest
 
 from epsm_rc.iso13790 import (
-    MASS_AREA_FACTOR,
-    THERMAL_CAPACITANCE,
     Building5R1C,
-    BuildingClass,
 )
 
+# ISO 13790 Table 12 classes, as the explicit inputs that replaced ``building_class``.
+TABLE12 = {
+    name: {"thermal_capacitance_j_m2k": kappa, "mass_area_factor_override": factor}
+    for name, kappa, factor in (
+        ("VERY_LIGHT", 80_000, 2.5),
+        ("LIGHT", 110_000, 2.5),
+        ("MEDIUM", 165_000, 2.5),
+        ("HEAVY", 260_000, 3.0),
+        ("VERY_HEAVY", 370_000, 3.5),
+    )
+}
 
-class TestBuildingClass:
-    """Tests for BuildingClass enum and related constants."""
 
-    def test_building_classes_defined(self):
-        """All five ISO 13790 building classes exist."""
-        assert len(BuildingClass) == 5
-        assert BuildingClass.VERY_LIGHT.value == 1
-        assert BuildingClass.VERY_HEAVY.value == 5
+class TestRemovedBuildingClass:
+    """The Table 12 class argument is gone (clean break, rc#212)."""
 
-    def test_thermal_capacitance_values(self):
-        """Thermal capacitance values follow ISO 13790 Table 12."""
-        assert THERMAL_CAPACITANCE[BuildingClass.VERY_LIGHT] == 80_000
-        assert THERMAL_CAPACITANCE[BuildingClass.LIGHT] == 110_000
-        assert THERMAL_CAPACITANCE[BuildingClass.MEDIUM] == 165_000
-        assert THERMAL_CAPACITANCE[BuildingClass.HEAVY] == 260_000
-        assert THERMAL_CAPACITANCE[BuildingClass.VERY_HEAVY] == 370_000
+    def test_building_class_is_refused(self):
+        with pytest.raises(TypeError):
+            Building5R1C(building_class="MEDIUM")
 
-    def test_mass_area_factors(self):
-        """Mass area factors follow ISO 13790 Table 12."""
-        assert MASS_AREA_FACTOR[BuildingClass.VERY_LIGHT] == 2.5
-        assert MASS_AREA_FACTOR[BuildingClass.MEDIUM] == 2.5
-        assert MASS_AREA_FACTOR[BuildingClass.HEAVY] == 3.0
-        assert MASS_AREA_FACTOR[BuildingClass.VERY_HEAVY] == 3.5
+    def test_no_class_tables_remain(self):
+        import epsm_rc.iso13790 as module
+
+        for name in ("BuildingClass", "THERMAL_CAPACITANCE", "MASS_AREA_FACTOR"):
+            assert not hasattr(module, name)
 
 
 class TestBuilding5R1CInitialization:
@@ -55,19 +53,19 @@ class TestBuilding5R1CInitialization:
         """Building can be created with default values."""
         building = Building5R1C()
         assert building.floor_area_m2 == 120.0
-        assert building.building_class == BuildingClass.MEDIUM
+        assert building.thermal_capacitance_j_m2k is None
         assert building.t_set_heating == 21.0
 
     def test_custom_initialization(self):
         """Building accepts custom parameters."""
         building = Building5R1C(
             floor_area_m2=200.0,
-            building_class=BuildingClass.HEAVY,
+            **TABLE12["HEAVY"],
             u_walls=0.30,
             t_set_heating=20.0,
         )
         assert building.floor_area_m2 == 200.0
-        assert building.building_class == BuildingClass.HEAVY
+        assert building.thermal_capacitance_j_m2k == 260_000
         assert building.u_walls == 0.30
         assert building.t_set_heating == 20.0
 
@@ -76,7 +74,7 @@ class TestBuilding5R1CInitialization:
         building = Building5R1C(floor_area_m2=100.0)
 
         # Check capacitance calculated
-        expected_c_m = THERMAL_CAPACITANCE[BuildingClass.MEDIUM] * 100.0
+        expected_c_m = 165_000 * 100.0  # Table 12 medium, the default
         assert building._c_m == expected_c_m
 
         # Check areas calculated
@@ -183,14 +181,14 @@ class TestTimeConstant:
 
     def test_time_constant_increases_with_mass(self):
         """Heavier buildings have longer time constants."""
-        light = Building5R1C(building_class=BuildingClass.LIGHT)
-        heavy = Building5R1C(building_class=BuildingClass.VERY_HEAVY)
+        light = Building5R1C(**TABLE12["LIGHT"])
+        heavy = Building5R1C(**TABLE12["VERY_HEAVY"])
 
         assert heavy.time_constant_hours > light.time_constant_hours
 
     def test_time_constant_reasonable_range(self):
         """Time constant in reasonable range for buildings."""
-        building = Building5R1C(building_class=BuildingClass.MEDIUM)
+        building = Building5R1C(**TABLE12["MEDIUM"])
 
         # Typical range 10-100 hours for buildings
         assert 5 < building.time_constant_hours < 200
@@ -388,7 +386,7 @@ class TestSimulation:
         """Mass temperature lags behind air temperature."""
         building = Building5R1C(
             floor_area_m2=100.0,
-            building_class=BuildingClass.VERY_HEAVY,
+            **TABLE12["VERY_HEAVY"],
         )
 
         # Sudden temperature drop
@@ -631,11 +629,11 @@ class TestThermalMassEffect:
         """Heavy buildings should respond slower to temperature changes."""
         light = Building5R1C(
             floor_area_m2=100.0,
-            building_class=BuildingClass.VERY_LIGHT,
+            **TABLE12["VERY_LIGHT"],
         )
         heavy = Building5R1C(
             floor_area_m2=100.0,
-            building_class=BuildingClass.VERY_HEAVY,
+            **TABLE12["VERY_HEAVY"],
         )
 
         result_light = light.simulate(t_outdoor=temp_step, dt_hours=1.0)
@@ -651,15 +649,7 @@ class TestThermalMassEffect:
 
     def test_thermal_mass_increases_with_class(self):
         """Higher building class should have more thermal mass."""
-        classes = [
-            BuildingClass.VERY_LIGHT,
-            BuildingClass.LIGHT,
-            BuildingClass.MEDIUM,
-            BuildingClass.HEAVY,
-            BuildingClass.VERY_HEAVY,
-        ]
-
-        buildings = [Building5R1C(building_class=bc) for bc in classes]
+        buildings = [Building5R1C(**inputs) for inputs in TABLE12.values()]
         capacitances = [b._c_m for b in buildings]
 
         # Should be strictly increasing
@@ -680,7 +670,7 @@ class TestSpecificHeatingDemand:
         # 75 m² end-of-row apartment with 1991-2010 insulation and heat recovery.
         apt = Building5R1C(
             floor_area_m2=75,
-            building_class=BuildingClass.HEAVY,
+            **TABLE12["HEAVY"],
             wall_area_m2=2 * np.sqrt(75) * 2.6,
             roof_area_m2=15.0,
             floor_area_ground_m2=15.0,

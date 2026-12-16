@@ -49,12 +49,23 @@ from epsm_rc.iso13790 import (
     THERMAL_BRIDGE_DELTA_U,
     VENTILATION_HR_EFFICIENCY,
     Building5R1C,
-    BuildingClass,
     Construction,
     ConstructionLayer,
     calculate_thermal_mass_from_constructions,
     estimate_ground_temps_from_air,
 )
+
+# ISO 13790 Table 12 classes, as the explicit inputs that replaced ``building_class``.
+TABLE12 = {
+    name: {"thermal_capacitance_j_m2k": kappa, "mass_area_factor_override": factor}
+    for name, kappa, factor in (
+        ("VERY_LIGHT", 80_000, 2.5),
+        ("LIGHT", 110_000, 2.5),
+        ("MEDIUM", 165_000, 2.5),
+        ("HEAVY", 260_000, 3.0),
+        ("VERY_HEAVY", 370_000, 3.5),
+    )
+}
 
 
 # ---------------------------------------------------------------------------
@@ -331,7 +342,7 @@ class TestHeatFlowDistribution:
         """Solar gains should appear in φ_st and φ_m (not φ_ia)."""
         b = Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.MEDIUM,
+            **TABLE12["MEDIUM"],
             delta_theta_er=0.0,
         )
         phi_ia, phi_st, phi_m = b.calc_heat_flows(
@@ -349,7 +360,7 @@ class TestHeatFlowDistribution:
         """ratio_mass + ratio_surface + ratio_window ≤ 1.0."""
         b = Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.MEDIUM,
+            **TABLE12["MEDIUM"],
             u_windows=1.2,
             window_area_m2=20,
             delta_theta_er=0.0,
@@ -394,7 +405,7 @@ class TestMassTemperatureIntegration:
 
     def test_steady_state_convergence(self):
         """With constant φ_m_tot, t_m should converge to a fixed point."""
-        b = Building5R1C(floor_area_m2=100, building_class=BuildingClass.MEDIUM)
+        b = Building5R1C(floor_area_m2=100, **TABLE12["MEDIUM"])
         phi_m_tot = 0.0  # No net heat → converges to 0°C effectively
         t_m = 20.0
         for _ in range(500):
@@ -429,8 +440,8 @@ class TestMassTemperatureIntegration:
 
     def test_heavy_building_responds_slower(self):
         """Higher C_m → smaller temperature change per timestep."""
-        light = Building5R1C(floor_area_m2=100, building_class=BuildingClass.VERY_LIGHT)
-        heavy = Building5R1C(floor_area_m2=100, building_class=BuildingClass.VERY_HEAVY)
+        light = Building5R1C(floor_area_m2=100, **TABLE12["VERY_LIGHT"])
+        heavy = Building5R1C(floor_area_m2=100, **TABLE12["VERY_HEAVY"])
         phi = 5000.0
         dt_light = light.calc_t_m_next(20.0, phi, 1.0) - 20.0
         dt_heavy = heavy.calc_t_m_next(20.0, phi, 1.0) - 20.0
@@ -978,27 +989,23 @@ class TestConstructionBasedThermalMass:
         assert cm == wall.total_thermal_mass_j_k
         assert abs(kappa - cm / floor_area) < 0.1
 
-    def test_construction_overrides_building_class(self):
-        """Building with constructions should use their C_m, not BuildingClass."""
+    def test_constructions_override_explicit_kappa(self):
+        """Building with constructions should use their C_m, not thermal_capacitance_j_m2k."""
         layer = ConstructionLayer(0.200, 2400, 1000, "concrete")
         wall = Construction("wall", [layer], area_m2=100)
 
         b = Building5R1C(
             floor_area_m2=100,
-            building_class=BuildingClass.VERY_LIGHT,  # Would give 80 kJ/m²K
+            thermal_capacitance_j_m2k=80_000,
             constructions=[wall],
         )
-        # Should use construction Cm, not VERY_LIGHT
+        # Should use construction Cm, not the explicit 80 kJ/m²K
         expected_cm = wall.total_thermal_mass_j_k
         assert abs(b._c_m - expected_cm) < 1
 
-    def test_explicit_kappa_overrides_building_class(self):
-        """thermal_capacitance_j_m2k should override building_class."""
-        b = Building5R1C(
-            floor_area_m2=100,
-            building_class=BuildingClass.VERY_LIGHT,
-            thermal_capacitance_j_m2k=200_000,
-        )
+    def test_explicit_kappa_sets_c_m(self):
+        """thermal_capacitance_j_m2k sets C_m directly."""
+        b = Building5R1C(floor_area_m2=100, thermal_capacitance_j_m2k=200_000)
         assert abs(b._c_m - 200_000 * 100) < 1
 
 

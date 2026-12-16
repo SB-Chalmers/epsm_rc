@@ -1975,7 +1975,6 @@ def _reduced_model(
     ]
     model = Building5R1C(
         floor_area_m2=area,
-        building_class=None,
         constructions=constructions,
         u_walls=u_value("wall"),
         u_roof=(

@@ -183,7 +183,7 @@ def test_complete_constructions_do_not_receive_fallback_class(inputs, monkeypatc
             ground_policy="conductance_multiplier",
         ),
     )
-    assert models[0].building_class is None
+    assert not hasattr(models[0], "building_class")
     assert models[0].constructions
     assert result.diagnostics["reduced_properties"]["thermal_capacitance_j_k"] > 0
 
