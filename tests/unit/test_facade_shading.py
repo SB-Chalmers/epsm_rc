@@ -247,3 +247,37 @@ def test_reject_refuses_reveals_and_balconies(reference_building):
 def test_unknown_facade_method_rejected():
     with pytest.raises(ValueError, match="facade_shading_method"):
         settings(facade_shading_method="tables")
+
+
+def test_perez_sky_is_split_behind_facade_details():
+    """Circumsolar takes the beam factor, the horizon band its own share (#204)."""
+    from epsm_rc.facade_shading import horizon_view_share, shade_irradiance
+
+    width, depth = 3.0, 1.0
+    pane = np.array([[0, 0, 100], [width, 0, 100], [width, 0, 102], [0, 0, 102]], float)
+    fins = (fin(0.0, depth, -1e4, 1e4), fin(width, depth, -1e4, 1e4))
+    bounds, polygons = relevant_shades(pane, fins, 180.0)
+    # Between two tall fins the horizon band and the sky lose the same plan share.
+    assert horizon_view_share(bounds, polygons) == pytest.approx(
+        sky_view_share(bounds, polygons), abs=0.03
+    )
+    panes = ((6.0, bounds, polygons, 180.0),)
+    channels = {
+        "poa_direct": np.array([300.0]),
+        "poa_sky_diffuse": np.array([100.0]),
+        "poa_circumsolar": np.array([40.0]),
+        "poa_horizon": np.array([10.0]),
+        "poa_ground_diffuse": np.array([20.0]),
+    }
+    altitude, azimuth = np.array([20.0]), np.array([180.0])  # sun straight ahead: beam unshaded
+    split = shade_irradiance(channels, altitude, azimuth, panes)
+    plain = {k: v for k, v in channels.items() if k not in ("poa_circumsolar", "poa_horizon")}
+    whole = shade_irradiance(plain, altitude, azimuth, panes)
+    sky = sky_view_share(bounds, polygons)
+    horizon = horizon_view_share(bounds, polygons)
+    assert split["poa_direct"][0] == pytest.approx(300.0)
+    assert split["poa_sky_diffuse"][0] == pytest.approx(40.0 + 10.0 * horizon + 50.0 * sky)
+    assert whole["poa_sky_diffuse"][0] == pytest.approx(100.0 * sky)
+    assert split["poa_global"][0] == pytest.approx(
+        split["poa_direct"][0] + split["poa_sky_diffuse"][0] + 20.0
+    )

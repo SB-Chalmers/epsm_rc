@@ -93,13 +93,29 @@ def plane_irradiance(
         tilt, azimuth, zenith, sun_azimuth, dni, ghi, dhi, **kwargs
     )
     channels = {name: np.asarray(values).copy() for name, values in supplied.items()}
+    if model == "perez":
+        # The circumsolar part of the sky comes from around the sun and is
+        # shaded like the beam; the horizon band lies below any overhang.
+        parts = irradiance.perez(
+            tilt,
+            azimuth,
+            dhi,
+            dni,
+            dni_extra,
+            zenith,
+            sun_azimuth,
+            airmass,
+            return_components=True,
+        )
+        channels["poa_circumsolar"] = np.asarray(parts["poa_circumsolar"], dtype=float).copy()
+        channels["poa_horizon"] = np.asarray(parts["poa_horizon"], dtype=float).copy()
     zero_diffuse = dhi == 0
     if model == "perez" and zero_diffuse.any():
         limit = irradiance.get_total_irradiance(
             tilt, azimuth, zenith, sun_azimuth, dni, ghi, dhi, albedo=albedo, model="isotropic"
         )
         for name, values in channels.items():
-            values[zero_diffuse] = np.asarray(limit[name])[zero_diffuse]
+            values[zero_diffuse] = np.asarray(limit[name])[zero_diffuse] if name in limit else 0.0
     no_radiation = (ghi == 0) & (dni == 0) & (dhi == 0)
     for name, values in channels.items():
         values[no_radiation] = 0.0
