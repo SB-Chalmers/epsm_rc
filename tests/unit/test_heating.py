@@ -11,7 +11,7 @@
 # Date created: 2026-10-29
 
 """
-Unit tests for the HeatPump and heating models.
+Unit tests for the heat-pump and heating models.
 
 Note: Tests use HeatPumpCarnot (simplified Carnot-based model) which has
 explicit .cop() and .electrical_load() methods. HeatPumpHPLib uses hplib
