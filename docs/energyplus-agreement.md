@@ -23,16 +23,17 @@ truth.
 | Response size | Setpoint and gains close in % terms; added ventilation with high-efficiency recovery about 1.2 × E+ in absolute terms (Advanced) | The two real-stock catalogue cohorts |
 
 **In short:** on clean, simple geometry RC agrees with EnergyPlus within a few
-per cent on annual heating and cooling. On real catalogue buildings it ranks
-buildings and settings much as EnergyPlus does, but its annual heating is
-biased low, by up to a quarter in efficient, high-recovery buildings, and the
-bias varies with building type and state. With the slab-edge ground now the
-default and heat recovery decided within the hour as EnergyPlus does (#176),
-and the ground loss lagged behind outdoor air (#180), the catalogue stand-ins
-sit at EnergyPlus's level: newer single-family houses 1.00 × (Advanced 0.99 ×)
-and multifamily 0.98 ×, though multifamily Advanced is 0.89 ×. The real-stock
-figures have not been rerun. Use RC for screening, ranking and sensitivity; confirm absolute
-levels and close decisions with EnergyPlus until the work in #104 lands.
+per cent on annual heating and cooling. On catalogue buildings assembled the
+way register records are, RC's default (ISO 13370 ground with the slab edge,
+#163, lagged behind outdoor air, #180, and heat recovery decided within the
+hour, #176) sits at EnergyPlus's level: newer single-family houses
+1.00 × (Advanced 0.99 ×) and multifamily 0.98 ×, though multifamily Advanced
+is 0.89 ×. It ranks buildings and settings much as EnergyPlus does. The older
+real-stock figures (0.85 × and 0.94 ×, lowest in efficient, high-recovery
+buildings) predate the slab edge and have not been rerun. Use RC for
+screening, ranking and sensitivity; confirm absolute levels and close
+decisions with EnergyPlus. What is still open is listed under
+[Open for the next release](#open-for-the-next-release).
 
 ## Scope
 
@@ -135,7 +136,10 @@ Standard and Advanced states with Gothenburg 2023 weather. RC runs with
 `RCEngine`'s default and, for comparison, with the conductance multiplier
 everywhere. `results/summary.md` holds the run (RC 0.13.0 dev, EnergyPlus 24.2,
 15 December 2026; RC rerun with the declared foundation wall, #172, the
-same-hour recovery rule, #176, and the lagged ground loss, #180):
+same-hour recovery rule, #176, and the lagged ground loss, #180; rerun in full
+at the release freeze on 16 December 2026 against the dev heads of RC, Core,
+Data, epsm and epsm_db, with every case's EnergyPlus and RC heating
+unchanged):
 
 | Cohort | All | Existing | Standard | Advanced | Multiplier, all |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -169,6 +173,34 @@ same-hour recovery rule, #176, and the lagged ground loss, #180):
   shortfall is in the reference, not in RC (#186; see "Kiva's first year"
   below), so ground does not explain the Advanced gap.
 
+### Per-storey excess
+
+On the illustrative reference house (10 m × 8 m, Gothenburg), each storey
+added between three and six storeys costs 3346 kWh a year in EnergyPlus and
+3465 kWh in RC, 3.6 % more (#166). Removing one term at a time in both engines
+splits it, per storey and year:
+
+| Variant | EnergyPlus | RC | RC − EnergyPlus |
+| --- | ---: | ---: | ---: |
+| Reference | 3346 | 3465 | +119 (+3.6 %) |
+| No windows | 3836 | 3819 | −17 |
+| No infiltration or ventilation | 1385 | 1566 | +181 |
+| No internal gains | 4200 | 4301 | +101 |
+| No windows, no air exchange | 1123 | 1222 | +98 |
+| No windows, no air exchange, no gains | 2415 | 2531 | +116 (+4.8 %) |
+
+- Opaque walls: about +100 kWh. With only wall conduction left, RC loses
+  4.8 % more.
+- Air exchange: about −115 kWh. Infiltration and heat-recovery ventilation
+  cost 2713 kWh in EnergyPlus and 2597 kWh in RC.
+- Windows: about +135 kWh. Windows lower the EnergyPlus demand by 490 kWh and
+  RC's by 354 kWh.
+
+There is no single error: three terms of a few per cent each, two up and one
+down. Splitting them further (exterior wall solar and long-wave, infiltration
+density and recovery control, window film coefficients and solar use) is
+left for the next release.
+
 ### Kiva's first year
 
 Every EnergyPlus figure on this page comes from a one-year run, and in a
@@ -190,10 +222,13 @@ ground surface with sunlight (solar absorptivity 0.9). ISO 13370 and RC's edge
 section put outdoor air at the surface instead. With the grade solar
 absorptivity set to 0, year-1 Kiva loses 57 % more for every slab size.
 
-RC's ground model, including the edge term from #163, is matched to the
-one-year Kiva that Core runs today. Settling Kiva would lower EnergyPlus
-heating and widen the ground gap until RC gained a ground-surface solar term.
-Whether to make that change is open (epsm_core#194).
+On eight reference houses, one-year annual heating is −0.1 to +6.7 % (mean
++2.9 %) above a 30-year settled Kiva; two or three years halve or third that
+(epsm_core#194). EPSM keeps one-year Kiva runs for this release and
+documents the bias (decided 15 December 2026). RC's ground model, including
+the edge term from #163, is matched to that one-year Kiva. Settling Kiva
+would lower EnergyPlus heating and widen the ground gap until RC gained a
+ground-surface solar term.
 
 ## Using RC meanwhile
 
@@ -203,6 +238,25 @@ conductance and heat-recovery gaps close:
 - for setpoint changes, scale the EnergyPlus baseline by RC's ratio;
 - for additive inputs (air change, internal gains), add RC's absolute change in
   kWh to the EnergyPlus baseline.
+
+## Open for the next release
+
+These were triaged at the December 2026 release freeze. Each issue records
+the gap and what would close it.
+
+- **ISO 13370 phase lag** (#180): the slab phase difference comes from
+  secondary sources and waits for a check against the ISO 13370:2017 text.
+- **Per-storey excess** (#166): the three terms above, each a few per cent.
+- **Real-stock rerun** (#171): the 2,202 + 1,566 building-state-years need the
+  national building database on the lab machine.
+- **Multifamily Advanced 0.89 ×** (#186): not the ground; the cause is not
+  yet found.
+- **RC as a search surrogate** (#102): the response to added ventilation with
+  high-efficiency recovery is about 1.2 × EnergyPlus's in the Advanced state;
+  the setpoint response slope is below 1 in absolute terms.
+- **Standing agreement benchmark** (#104): the stand-in cohorts can be rerun
+  from the repository; running them, or a lighter version, as a regular check
+  is not set up yet.
 
 ## Related
 
