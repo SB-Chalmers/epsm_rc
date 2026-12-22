@@ -164,14 +164,17 @@ result.hourly["basement_air_temperature_c"]
 
 On the illustrative reference building in Gothenburg (two storeys, 2.5 m
 basement, ISO 13370 ground against EnergyPlus Kiva), annual heating is
-1.04 × EnergyPlus with a sealed basement and with 0.5 air changes per hour.
+1.02 × EnergyPlus with a sealed basement and 1.03 × with 0.5 air changes per
+hour (rerun 16 December 2026 with the ISO 13370 Table H.2 basement lag of one
+month, #180; 1.03 × without it).
 
 The same house with 0.3 air changes per hour and 1.0 m of basement wall above
 grade gives 1.03 × EnergyPlus, as it does fully buried; raising the walls adds
 71 kWh a year in EnergyPlus and 69 kWh in RC. The basement's annual mean air
 temperature is 0.7 K below EnergyPlus (0.9 K fully buried), most of it in summer.
 With a conditioned basement (RC defaults) RC gives 0.95 × EnergyPlus with 1.0 m
-above grade and 0.94 × fully buried.
+above grade and 0.94 × fully buried (both about 0.01 lower with the one-month
+basement lag).
 The basement air is 0.7–0.8 K colder than in EnergyPlus on average, with an
 hourly RMSE of 1.8–2.4 K. This is one building, not a benchmark set.
 

@@ -21,8 +21,9 @@ partially heated basement model is implemented here. An unheated basement
 uses the heated-basement coefficients with its own monthly air temperature
 (:func:`unheated_basement_temperatures`).
 
-The monthly heat-flow equation omits phase differences, as permitted by the
-monthly method. Its equivalent boundary reproduces that equation *at the
+The monthly heat-flow equation (C.4) can lag its external periodic term by the
+phase difference beta of Annex H, Table H.2 (:func:`external_phase_lag_months`);
+the internal lead alpha is zero for every floor type. Its equivalent boundary reproduces that equation *at the
 declared monthly indoor reference temperatures*. Feeding this boundary into
 an hourly 5R1C model is an approximation: its instantaneous indoor response and
 surface/mass node are not the ISO 13370 dynamic model in Annex F. The boundary
@@ -50,7 +51,7 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import exp, fsum, isfinite, log, log1p, pi, sqrt
+from math import exp, fsum, isfinite, log1p, pi, sqrt
 
 
 @dataclass(frozen=True)
@@ -271,18 +272,59 @@ def _months(name: str, values: Sequence[float]) -> tuple[float, ...]:
     return result
 
 
-def external_phase_lag_months(coefficients: GroundCoefficients) -> float:
+FLOOR_TYPES = ("slab_on_ground", "suspended_floor", "heated_basement", "unheated_basement")
+"""Floor types of ISO 13370:2017 Table H.2 (both basement kinds share one row)."""
+
+EDGE_INSULATION_PLACEMENTS = ("none", "internal_horizontal", "vertical", "external_horizontal")
+"""Edge-insulation placements that Table H.2 distinguishes for a slab on ground."""
+
+
+def external_phase_lag_months(floor_type: str, edge_insulation: str = "none") -> float:
     """Return the lag (months) of the external periodic ground term behind outdoor air.
 
-    ISO 13370 phase difference for a slab on ground,
-    ``beta = 1.5 - 0.42 ln(delta / (d_t + 1))``, from the periodic penetration
-    depth ``delta`` and the equivalent floor thickness ``d_t`` (both in m).
-    About one month for an uninsulated slab; more for an insulated one, whose
-    loss is slower to follow outdoor air. Not below zero.
+    Parameters
+    ----------
+    floor_type : str
+        One of :data:`FLOOR_TYPES`.
+    edge_insulation : str, optional
+        One of :data:`EDGE_INSULATION_PLACEMENTS`. Only a slab on ground uses
+        it. Default: ``"none"``.
+
+    Returns
+    -------
+    float
+        The phase difference beta of ISO 13370:2017 Annex H, Table H.2: 1 month
+        for a slab on ground with no edge insulation or with internal horizontal
+        edge insulation, 2 with vertical or external horizontal edge insulation,
+        0 for a suspended floor and 1 for a heated or unheated basement.
+
+    Notes
+    -----
+    Table H.2 gives the internal lead alpha as 0 for every floor type, so only
+    the external term is lagged. H.3 notes that the precise value does not
+    significantly affect energy results.
     """
-    delta = coefficients.penetration_depth_m
-    thickness = coefficients.equivalent_floor_thickness_m
-    return max(0.0, 1.5 - 0.42 * log(delta / (thickness + 1.0)))
+    if floor_type not in FLOOR_TYPES:
+        raise ValueError(f"floor_type must be one of {FLOOR_TYPES}")
+    if edge_insulation not in EDGE_INSULATION_PLACEMENTS:
+        raise ValueError(f"edge_insulation must be one of {EDGE_INSULATION_PLACEMENTS}")
+    if floor_type == "suspended_floor":
+        return 0.0
+    if floor_type == "slab_on_ground" and edge_insulation in ("vertical", "external_horizontal"):
+        return 2.0
+    return 1.0
+
+
+def _lagged_months(values: tuple[float, ...], lag: float) -> tuple[float, ...]:
+    """Delay twelve monthly values by ``lag`` months, interpolating a fractional lag."""
+    lag = float(lag)
+    if not isfinite(lag) or lag < 0 or lag >= 12:
+        raise ValueError("external_lag_months must be a finite number in [0, 12)")
+    whole, part = int(lag), lag - int(lag)
+    return tuple(
+        (1 - part) * values[(month - whole) % 12] + part * values[(month - whole - 1) % 12]
+        for month in range(12)
+    )
 
 
 def monthly_ground_heat_flows(
@@ -314,14 +356,7 @@ def monthly_ground_heat_flows(
     mean_outdoor = fsum(t * w for t, w in zip(outdoor, weights)) / total_weight
     mean_indoor = fsum(t * w for t, w in zip(indoor, weights)) / total_weight
     annual = coefficients.steady_conductance_w_k * (mean_indoor - mean_outdoor)
-    lag = float(external_lag_months)
-    if not isfinite(lag) or lag < 0 or lag >= 12:
-        raise ValueError("external_lag_months must be a finite number in [0, 12)")
-    whole, part = int(lag), lag - int(lag)
-    lagged = tuple(
-        (1 - part) * outdoor[(month - whole) % 12] + part * outdoor[(month - whole - 1) % 12]
-        for month in range(12)
-    )
+    lagged = _lagged_months(outdoor, external_lag_months)
     return tuple(
         annual
         + coefficients.periodic_internal_w_k * (ti - mean_indoor)
@@ -363,6 +398,7 @@ def unheated_basement_temperatures(
     outdoor_monthly_temperatures_c: Sequence[float],
     indoor_monthly_temperatures_c: Sequence[float],
     month_weights: Sequence[float] | None = None,
+    external_lag_months: float = 0.0,
 ) -> tuple[float, ...]:
     """Return 12 monthly air temperatures (°C) of an unheated basement.
 
@@ -380,6 +416,10 @@ def unheated_basement_temperatures(
         Monthly mean outdoor air and heated-space temperatures (°C).
     month_weights : sequence of float, optional
         Hours in each month; equal months when omitted.
+    external_lag_months : float, optional
+        Lag of the external periodic ground term, as in
+        :func:`monthly_ground_heat_flows`. The air exchange follows outdoor air
+        without lag. Default: 0.0.
 
     Returns
     -------
@@ -404,11 +444,12 @@ def unheated_basement_temperatures(
     total = fsum(weights)
     share = [weight / total for weight in weights]
     mean_outdoor = fsum(t * w for t, w in zip(outdoor, share))
+    lagged = _lagged_months(outdoor, external_lag_months)
     steady = coefficients.steady_conductance_w_k
     internal = coefficients.periodic_internal_w_k
     external = coefficients.periodic_external_w_k
     # Row m: (Hc + Hv + Hpi) Tb_m + (Hg - Hpi) mean(Tb) = Hc Ti_m + Hv Te_m
-    #        + Hg mean(Te) + Hpe (Te_m - mean(Te)).
+    #        + Hg mean(Te) + Hpe (Te_{m - beta} - mean(Te)).
     matrix = [[(steady - internal) * share[n] for n in range(12)] for _ in range(12)]
     right = []
     for m in range(12):
@@ -417,7 +458,7 @@ def unheated_basement_temperatures(
             ceiling * indoor[m]
             + ventilation[m] * outdoor[m]
             + steady * mean_outdoor
-            + external * (outdoor[m] - mean_outdoor)
+            + external * (lagged[m] - mean_outdoor)
         )
     return _solve(matrix, right)
 
