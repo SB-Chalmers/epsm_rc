@@ -11,6 +11,14 @@
 
 # Unreleased
 
+## Basements partly above grade
+
+Unconditioned basements may have walls above grade (Core's
+`basement_wall_above_grade_m`). Those walls are walls of the basement zone to
+outdoor air, with solar gains, and only the depth below grade enters the ground
+policy. On the reference house with 1.0 m above grade RC gives 1.03 × EnergyPlus
+heating, the same as fully buried. Needs epsm_core with epsm_core#221. (#150)
+
 ## Publishing to PyPI
 
 `native-wheels.yml` is now `release.yml`. Besides the four abi3 wheels (Linux,
@@ -76,20 +84,26 @@ a reference house goes from 0.57 s to 0.16 s per run, and a catalogue stand-in
 from 0.90 s to 0.45 s. `epsm_rc.platform.clear_default_weather_cache()` empties
 the cache (#193).
 
-**ISO 13370 ground loss now lags outdoor air by the standard's slab phase
-difference, and the slab edge joins the ISO terms, so heating-season ground
-loss falls.** The soil's storage
-delays the ground loss: EnergyPlus Kiva's floor loss peaks in March. RC's
-monthly ground forcing had no phase offset, and the slab edge followed hourly
-outdoor air. The external periodic term of a slab is now delayed by
-beta = 1.5 - 0.42 ln(delta / (d_t + 1)) months (`external_phase_lag_months`;
-`external_lag_months` in `epsm_rc.ground.monthly_ground_heat_flows`), about two
-months for the insulated catalogue slabs, and the edge is an ISO 13370
-junction in the steady and periodic terms, reaching the same monthly
-environment through a perimeter strip (ISO 52016-1) or the floor conductance
-(5R1C). Annual ground loss is unchanged. Catalogue stand-ins: single-family
-1.07 → 1.00 × EnergyPlus, multifamily 1.00 → 0.98 × (Advanced 0.89 ×);
-illustrative reference houses within 1–4 %. (#180)
+**ISO 13370 ground loss now lags outdoor air by the phase difference of ISO
+13370:2017 Table H.2, and the slab edge joins the ISO terms, so heating-season
+ground loss falls.** The soil's storage delays the ground loss: EnergyPlus
+Kiva's floor loss peaks in March. RC's monthly ground forcing had no phase
+offset, and the slab edge followed hourly outdoor air. The external periodic
+term is now delayed by beta from Annex H, Table H.2: 1 month for a slab on
+ground with no edge insulation (or internal horizontal edge insulation), 2
+months with vertical or external edge insulation, 1 month for heated and
+unheated basements, 0 for suspended floors; the internal lead alpha is 0.
+`epsm_rc.ground.external_phase_lag_months(floor_type, edge_insulation)` returns
+it, and `external_lag_months` in `monthly_ground_heat_flows` and
+`unheated_basement_temperatures` applies it. A declared foundation wall
+(Core's `footing_wall`) that resists heat better than the soil it replaces
+counts as vertical edge insulation; `diagnostics["ground_reduction"]
+["edge_insulation"]` reports the choice. The edge is an ISO 13370 junction in
+the steady and periodic terms, reaching the same monthly environment through a
+perimeter strip (ISO 52016-1) or the floor conductance (5R1C). Annual ground
+loss is unchanged. Catalogue stand-ins: single-family 1.07 → 1.00 × EnergyPlus
+(insulated edge beam, 2 months), multifamily 1.00 → 0.99 × (1 month; Advanced
+0.92 ×); illustrative reference houses within 1–4 % (mean 2.4 %). (#180)
 
 **ISO 52016-1 now decides heat recovery within the hour, as EnergyPlus ideal loads
 do, so heating falls in low-load buildings with high-efficiency recovery.** With

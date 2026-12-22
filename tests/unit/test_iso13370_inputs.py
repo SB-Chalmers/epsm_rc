@@ -12,6 +12,7 @@
 
 """Independent physical geometry and boundary-contract checks for ISO ground inputs."""
 
+from dataclasses import replace
 from types import SimpleNamespace
 
 import pytest
@@ -190,6 +191,29 @@ def test_declared_footing_wall_enters_the_slab_edge(synthetic_weather):
     assert beam_w_k < 0.6 * plain_w_k
     assert report["foundation_wall_source"].startswith("Core FoundationSpec.footing_wall")
     assert report["foundation_wall_depth_below_slab_m"] == 0.3
+
+
+def test_edge_insulation_placement_for_table_h2(synthetic_weather):
+    building, spec, resolved = capture(synthetic_weather)
+    plain = resolve_ground_inputs(building, spec, resolved, settings())
+    assert plain.edge_insulation()[0] == "none"
+    # An insulated edge beam is vertical edge insulation.
+    building.foundation = building.foundation.updated(**edge_beam(spec))
+    building, spec, resolved = capture(synthetic_weather, building=building)
+    beam = resolve_ground_inputs(building, spec, resolved, settings())
+    placement, report = beam.edge_insulation()
+    assert placement == "vertical"
+    assert report["additional_resistance_m2k_w"] > 2.0
+    # A concrete wall conducts better than the soil it displaces: no edge insulation.
+    concrete = replace(beam, foundation_wall_layers=((0.3, 1.95),))
+    placement, report = concrete.edge_insulation()
+    assert placement == "none"
+    assert report["additional_resistance_m2k_w"] < 0
+    # Basements are one row of Table H.2, whatever their insulation.
+    building, spec, resolved = capture(synthetic_weather, basement=2.5)
+    assert (
+        resolve_ground_inputs(building, spec, resolved, settings()).edge_insulation()[0] == "none"
+    )
 
 
 def test_declared_footing_wall_under_a_basement_is_rejected(synthetic_weather):

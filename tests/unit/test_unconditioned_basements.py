@@ -222,3 +222,23 @@ def test_monthly_balance_reduces_to_the_steady_unheated_basement():
     flows = monthly_ground_heat_flows(damped, outdoor, basement, weights)
     for tb, te, flow in zip(basement, outdoor, flows):
         assert 40 * (20 - tb) == pytest.approx(flow + 10 * (tb - te))
+
+
+def test_unheated_basement_balance_uses_the_lagged_external_term():
+    from epsm_rc.ground import monthly_ground_heat_flows
+
+    damped = GroundCoefficients(
+        30.0, 45.0, 12.0, 0.2, 0.3, 8.0, 1.0, 1.0, 3.0, 80.0, 36.0, 2.5, 0.0
+    )
+    outdoor = [-3, -2, 1, 6, 11, 15, 17, 16, 12, 7, 3, -1]
+    indoor = [20.0] * 12
+    ventilation = [10.0] * 12
+    plain = unheated_basement_temperatures(damped, 40.0, ventilation, outdoor, indoor)
+    basement = unheated_basement_temperatures(
+        damped, 40.0, ventilation, outdoor, indoor, external_lag_months=1.0
+    )
+    assert basement != pytest.approx(plain)
+    flows = monthly_ground_heat_flows(damped, outdoor, basement, external_lag_months=1.0)
+    # The floor above still balances the lagged ground loss plus the unlagged air exchange.
+    for tb, te, flow in zip(basement, outdoor, flows):
+        assert 40 * (20 - tb) == pytest.approx(flow + 10 * (tb - te))
