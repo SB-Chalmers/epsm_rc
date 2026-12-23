@@ -1,3 +1,14 @@
+# Unreleased (after the year-end release)
+
+- Reveals, fins and balconies shade the Perez sky as overhangs now do: circumsolar light takes the pane's sunlit share, the horizon band its own share and only the isotropic sky the sky view share. In ASHRAE 140 Case 630 the monthly transmitted-solar ratio to Case 620 is within 0.006 of EnergyPlus's. (#204)
+
+- Overhangs shade the Perez sky as EnergyPlus does: the circumsolar part takes the beam factor, the horizon band is kept and only the isotropic part takes the sky-diffuse factor. RC's heating response to an overhang moves from 1.6 × to about 1.25 × EnergyPlus's on the 54-case benchmark (cooling 0.9 ×). Plane irradiance from the Perez model now also carries `poa_circumsolar` and `poa_horizon`. (#101)
+- Unconditioned basements may have walls above grade (Core's
+  `basement_wall_above_grade_m`). Those walls are walls of the basement zone to
+  outdoor air, with solar gains, and only the depth below grade enters the ground
+  policy. On the reference house with 1.0 m above grade RC gives 1.03 × EnergyPlus
+  heating, the same as fully buried. Needs epsm_core with epsm_core#221. (#150)
+
 # Unreleased
 
 ## Basements partly above grade
