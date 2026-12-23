@@ -1,3 +1,12 @@
+# Unreleased (after the year-end release)
+
+- ISO 52016-1: windows behind overhangs, reveals, fins or balconies lose less heat to the night sky, because the devices hide part of the sky; the window's sky view factor is scaled by the share of sky the devices leave. In ASHRAE 140 Case 630 the heating added by the overhang and fins falls from 0.46 to 0.41 MWh (EnergyPlus 0.26). (#206)
+- Unconditioned basements may have walls above grade (Core's
+  `basement_wall_above_grade_m`). Those walls are walls of the basement zone to
+  outdoor air, with solar gains, and only the depth below grade enters the ground
+  policy. On the reference house with 1.0 m above grade RC gives 1.03 × EnergyPlus
+  heating, the same as fully buried. Needs epsm_core with epsm_core#221. (#150)
+
 # Unreleased
 
 ## Basements partly above grade
