@@ -32,18 +32,19 @@ the RC solver and numerical methods are unchanged.
 The standalone numerical API continues to support Python 3.10 without Core.
 
 Install the shared Building interface with `python -m pip install "epsm_rc[platform]"`.
-Supply a complete local hourly EPW and explicitly select the reduction assumptions:
+Supply a complete local hourly EPW and the reduction settings. RC's own defaults suit most
+buildings. Choose `ground_policy="conductance_multiplier"` only for a foundation that ISO
+13370 can't describe, such as one around a courtyard: it can be far off for a large slab
+or a heated basement.
 
 ```python
 from epsm_core import Building, Weather
-from epsm_rc import RCSettings, simulate_building
+from epsm_rc import simulate_building
+from epsm_rc.engine import RCEngine
 
 building = Building(preset="illustrative-reference")
 weather = Weather.from_epw("weather.epw")
-settings = RCSettings(
-    airflow_policy="sensible_only_unlimited_supply",
-    ground_policy="conductance_multiplier",
-)
+settings = RCEngine().settings  # RC's defaults, with ISO 13370 ground
 result = simulate_building(building, weather=weather, settings=settings)
 print(result.scalars["space_heating_demand_kwh"])
 ```
@@ -207,14 +208,12 @@ private dependencies need access through your configured index or local checkout
 
 ```python
 from epsm_core import Building, Weather
-from epsm_rc import RCSettings, simulate_building
+from epsm_rc import simulate_building
+from epsm_rc.engine import RCEngine
 
 building = Building(preset="illustrative-reference")  # Explicit illustrative inputs.
 weather = Weather.from_epw("weather.epw")
-settings = RCSettings(
-    airflow_policy="sensible_only_unlimited_supply",
-    ground_policy="conductance_multiplier",
-)
+settings = RCEngine().settings  # RC's defaults, with ISO 13370 ground
 result = simulate_building(building, weather=weather, settings=settings)
 ```
 
