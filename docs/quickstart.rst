@@ -8,14 +8,12 @@ set of assumptions; it is not evidence about a real building.
 .. code-block:: python
 
    from epsm_core import Building, Weather
-   from epsm_rc import RCSettings, simulate_building
+   from epsm_rc import simulate_building
+   from epsm_rc.engine import RCEngine
 
    building = Building(preset="illustrative-reference")
    weather = Weather.from_epw("weather.epw")
-   settings = RCSettings(
-       airflow_policy="sensible_only_unlimited_supply",
-       ground_policy="conductance_multiplier",
-   )
+   settings = RCEngine().settings  # RC's defaults, with ISO 13370 ground
    result = simulate_building(building, weather=weather, settings=settings)
    print(result.scalars["space_heating_demand_kwh"])
 
@@ -36,8 +34,9 @@ produce, call:
    print(report["ready"], report["diagnostics"])
    print(output_capabilities(building, settings=settings))
 
-For a slab or fully heated basement with explicit foundation geometry and soil
-properties, an alternative to the fixed multiplier is available:
+The default settings take the wall thickness for ISO 13370 as an assumption. To state
+it yourself, for a slab or fully heated basement with explicit foundation geometry and
+soil properties:
 
 .. code-block:: python
 
