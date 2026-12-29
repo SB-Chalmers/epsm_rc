@@ -34,7 +34,7 @@ The standalone numerical API continues to support Python 3.10 without Core.
 Install the shared Building interface with `python -m pip install "epsm_rc[platform]"`.
 Supply a complete local hourly EPW and the reduction settings. RC's own defaults suit most
 buildings. Choose `ground_policy="conductance_multiplier"` only for a foundation that ISO
-13370 can't describe, such as one around a courtyard: it can be far off for a large slab
+13370 can't describe, such as one with a plinth: it can be far off for a large slab
 or a heated basement.
 
 ```python
