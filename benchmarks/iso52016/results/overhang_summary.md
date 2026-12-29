@@ -4,10 +4,10 @@
 
 | Depth | Quantity | E+ change, median | RC change, median | Same sign | RC / E+ change |
 |---|---|---|---|---|---|
-| 0.5 m | heating | +2.59 | +4.44 | 18/18 | 1.68 |
-| 0.5 m | cooling | -0.26 | -0.29 | 12/12 | 1.38 |
-| 1 m | heating | +5.06 | +7.65 | 18/18 | 1.54 |
-| 1 m | cooling | -0.37 | -0.38 | 12/12 | 1.37 |
+| 0.5 m | heating | +3.87 | +4.79 | 18/18 | 1.25 |
+| 0.5 m | cooling | -1.57 | -1.36 | 15/16 | 0.88 |
+| 1 m | heating | +7.07 | +8.74 | 18/18 | 1.22 |
+| 1 m | cooling | -2.06 | -1.77 | 15/16 | 0.91 |
 
 Same sign and the ratio count cases where EnergyPlus changes by more than 0.1 kWh/m².
 These are model-to-model comparisons, not validation.

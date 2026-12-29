@@ -23,7 +23,10 @@ and sky-diffuse radiation by
     F_ov,dif = 1 - alpha / 90                                     (G.5)
 
 with ground-reflected radiation unchanged, which together give the total factor
-of equation G.6. ``alpha`` is the overhang angle of Figure G.2, seen from the
+of equation G.6. With Perez plane irradiance, which carries ``poa_circumsolar``
+and ``poa_horizon``, only the isotropic sky takes the sky-diffuse factor: the
+circumsolar part takes the direct factor and the horizon band is kept, as in
+EnergyPlus. ``alpha`` is the overhang angle of Figure G.2, seen from the
 window mid-height, and ``S_h`` the solar height.
 
 Core resolves each overhang as a shading surface. For every window pane, the
@@ -164,13 +167,7 @@ def overhang_factors(solar_altitude_deg, panes):
 def shade_irradiance(channels, solar_altitude_deg, panes):
     """Apply G.4 and G.5 to one element's plane irradiance; G.6 follows by summation."""
     direct_factor, diffuse_factor = overhang_factors(solar_altitude_deg, panes)
-    result = dict(channels)
-    result["poa_direct"] = channels["poa_direct"] * direct_factor
-    result["poa_sky_diffuse"] = channels["poa_sky_diffuse"] * diffuse_factor
-    result["poa_global"] = (
-        result["poa_direct"] + result["poa_sky_diffuse"] + channels["poa_ground_diffuse"]
-    )
-    return result
+    return _apply_factors(channels, direct_factor, diffuse_factor)
 
 
 def overhang_geometry(pane, overhangs):
@@ -302,9 +299,27 @@ def shade_irradiance_geometric(
     direct_factor, diffuse_factor = geometric_factors(
         solar_altitude_deg, solar_azimuth_deg, facade_azimuth_deg, panes
     )
+    return _apply_factors(channels, direct_factor, diffuse_factor)
+
+
+def _apply_factors(channels, direct_factor, diffuse_factor):
+    """Scale plane irradiance by an overhang's beam and sky-diffuse factors."""
     result = dict(channels)
     result["poa_direct"] = channels["poa_direct"] * direct_factor
-    result["poa_sky_diffuse"] = channels["poa_sky_diffuse"] * diffuse_factor
+    sky = channels["poa_sky_diffuse"]
+    if "poa_circumsolar" in channels:
+        # Perez sky: the circumsolar part is shaded like the beam, the horizon
+        # band is below the overhang, and only the isotropic part sees the
+        # overhang's sky view factor, as in EnergyPlus.
+        circumsolar = channels["poa_circumsolar"]
+        horizon = channels["poa_horizon"]
+        isotropic = sky - circumsolar - horizon
+        result["poa_sky_diffuse"] = (
+            circumsolar * direct_factor + horizon + isotropic * diffuse_factor
+        )
+        result["poa_circumsolar"] = circumsolar * direct_factor
+    else:
+        result["poa_sky_diffuse"] = sky * diffuse_factor
     result["poa_global"] = (
         result["poa_direct"] + result["poa_sky_diffuse"] + channels["poa_ground_diffuse"]
     )

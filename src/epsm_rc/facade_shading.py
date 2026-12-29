@@ -28,7 +28,9 @@ actual polygons:
 - Sky diffuse. The same test runs once for a fixed set of sky directions in
   front of the pane. Each direction is weighted by its cosine to the pane and
   its solid angle, which gives the share of the isotropic sky view factor the
-  pane keeps behind the devices.
+  pane keeps behind the devices. With the Perez sky the circumsolar part takes
+  the beam factor and the horizon band its own share of low directions; only
+  the isotropic part takes the sky view share.
 - Ground-reflected radiation is unchanged, as in EnergyPlus without reflection
   calculations.
 
@@ -72,6 +74,8 @@ MIN_SAMPLES_PER_AXIS, MAX_SAMPLES_PER_AXIS = 8, 32
 CUTOFF_INCIDENCE_DEG = 85.0
 #: Sky directions for the diffuse view: altitude bands and relative azimuths.
 SKY_ALTITUDE_BANDS, SKY_AZIMUTH_BANDS = 18, 36
+#: Altitude of the Perez horizon band's directions, in degrees.
+HORIZON_ALTITUDE_DEG = 1.0
 #: Hours projected per vectorised block.
 HOUR_BLOCK = 256
 TOLERANCE_M = 1e-6
@@ -348,12 +352,52 @@ def element_factors(solar_altitude_deg, solar_azimuth_deg, panes):
     return direct, sky
 
 
+def horizon_view_share(bounds, polygons):
+    """Share of the horizon band in front of a vertical pane kept behind the devices.
+
+    The Perez horizon brightening comes from a thin band just above the
+    horizon. Its directions (altitude ``HORIZON_ALTITUDE_DEG``) are weighted by
+    their cosine to the pane, as in :func:`sky_view_share`.
+    """
+    if not polygons:
+        return 1.0
+    relative = -90.0 + (np.arange(SKY_AZIMUTH_BANDS) + 0.5) * 180.0 / SKY_AZIMUTH_BANDS
+    altitude = np.full_like(relative, HORIZON_ALTITUDE_DEG)
+    direction = _sun_local(altitude, relative, 0.0)
+    weight = direction[:, 1]
+    shaded = _shaded_share(_sample_axes(bounds), polygons, direction)
+    return float(np.sum(weight * (1.0 - shaded)) / np.sum(weight))
+
+
+def element_horizon_factor(panes):
+    """Area-weighted :func:`horizon_view_share` of one element's panes."""
+    areas = np.array([row[0] for row in panes], float)
+    shares = [horizon_view_share(bounds, polygons) for _, bounds, polygons, _ in panes]
+    return float(np.dot(areas / areas.sum(), shares))
+
+
 def shade_irradiance(channels, solar_altitude_deg, solar_azimuth_deg, panes):
-    """Apply :func:`element_factors` to one element's plane irradiance."""
+    """Apply :func:`element_factors` to one element's plane irradiance.
+
+    With Perez channels (``poa_circumsolar``, ``poa_horizon``) the circumsolar
+    sky takes the beam factor, the horizon band :func:`element_horizon_factor`
+    and only the isotropic sky the sky view share, as in EnergyPlus.
+    """
     direct_factor, sky_factor = element_factors(solar_altitude_deg, solar_azimuth_deg, panes)
     result = dict(channels)
     result["poa_direct"] = channels["poa_direct"] * direct_factor
-    result["poa_sky_diffuse"] = channels["poa_sky_diffuse"] * sky_factor
+    sky = channels["poa_sky_diffuse"]
+    if "poa_circumsolar" in channels:
+        circumsolar, horizon = channels["poa_circumsolar"], channels["poa_horizon"]
+        isotropic = sky - circumsolar - horizon
+        result["poa_sky_diffuse"] = (
+            circumsolar * direct_factor
+            + horizon * element_horizon_factor(panes)
+            + isotropic * sky_factor
+        )
+        result["poa_circumsolar"] = circumsolar * direct_factor
+    else:
+        result["poa_sky_diffuse"] = sky * sky_factor
     result["poa_global"] = (
         result["poa_direct"] + result["poa_sky_diffuse"] + channels["poa_ground_diffuse"]
     )
