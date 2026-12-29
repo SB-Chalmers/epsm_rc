@@ -190,6 +190,15 @@ and sky-diffuse radiation by
     F_ov,dif = 1 - α / 90°                                    (G.5)
 
 Ground-reflected radiation is unchanged, so the total factor is equation G.6.
+With the Perez sky (the default), RC splits sky-diffuse radiation as
+EnergyPlus does: the circumsolar part comes from around the sun and takes the
+direct factor, the horizon band lies below the overhang and is kept, and only
+the isotropic part takes `F_ov,dif`. Before this split (#101) a low winter sun
+lost circumsolar light that EnergyPlus keeps, and RC's heating response to an
+overhang was 1.5–1.7 × EnergyPlus's; it is now about 1.25 × (cooling 0.9 ×).
+`geometric_profile_angle` uses the same split (heating about 1.35 ×, cooling
+1.0 ×). Facade shading details (reveals, fins, balconies) still shade the whole
+sky-diffuse part with one view factor.
 `S_h` is the solar height at the same instant as the solar geometry (interval
 midpoint by default). The factors are applied before either window optics method,
 so 5R1C and ISO 52016-1 receive the same shaded irradiance.

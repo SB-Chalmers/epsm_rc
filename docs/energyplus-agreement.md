@@ -61,8 +61,9 @@ What it does not cover:
   ratio moves from 0.85–0.98 to 1.00–1.09 (mean absolute difference 8 % to
   5.5 %). The real-stock cohort figures below predate that change. The
   stand-in cohorts show its effect on catalogue buildings.
-- Overhangs: RC's heating response to an overhang is about 1.5–1.7 × that of
-  EnergyPlus (#101).
+- Overhangs: RC's heating response to an overhang is about 1.25 × that of
+  EnergyPlus and its cooling response 0.9 × (54 cases; 1.5–1.7 × before the
+  circumsolar sky was shaded like the beam, #101).
 
 ## Evidence
 
