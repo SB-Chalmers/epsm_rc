@@ -205,7 +205,10 @@ def reduce_elements(
             u = float(construction.u_value)
             resistance = max(1.0 / u - R_SI["horizontal"] - R_SE, MINIMUM_RESISTANCE_M2_K_W)
             facade = element.facade_id
-            key = ("window", facade, round(resistance, 9))
+            sky_view = settings.wall_sky_view_factor * element_irradiance.get(
+                ("sky_view", element.identifier), 1.0
+            )
+            key = ("window", facade, round(resistance, 9), round(sky_view, 9))
             add(
                 key,
                 dict(
@@ -216,7 +219,7 @@ def reduce_elements(
                     resistance_m2_k_w=resistance,
                     capacity_j_m2_k=0.0,
                     mass_class="D",
-                    sky_view_factor=settings.wall_sky_view_factor,
+                    sky_view_factor=sky_view,
                 ),
                 element.area_m2,
             )
