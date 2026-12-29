@@ -262,6 +262,7 @@ def simulate_operating_zones(preparation, prepare_domain, topology, ground_reduc
         ground_reduction,
         outdoor_temperatures=preparation.data["temp_air"],
         time_axis=preparation.axis,
+        ground_irradiance=preparation.data["ghi"],
     )
     prepared[0].iso52016 = replace(
         prepared[0].iso52016,

@@ -81,7 +81,7 @@ class _GroundScope:
     unconditioned: bool = True
 
     def monthly_reference_c(
-        self, coefficients, outdoor, indoor, weights, months, external_lag_months=0.0
+        self, coefficients, outdoor, indoor, weights, months, surface=None, external_lag_months=0.0
     ):
         """Monthly basement air temperatures (°C) for the ISO 13370 boundary."""
         from .ground import unheated_basement_temperatures
@@ -97,6 +97,7 @@ class _GroundScope:
             outdoor,
             indoor,
             weights,
+            ground_surface_monthly_temperatures_c=surface,
             external_lag_months=external_lag_months,
         )
 
@@ -116,6 +117,7 @@ def reduce_basements(
     *,
     outdoor_temperatures=None,
     time_axis=None,
+    ground_irradiance=None,
 ):
     """Resolve unconditioned basements into free-floating network zones.
 
@@ -131,7 +133,7 @@ def reduce_basements(
         Core's zones, surfaces and internal mass.
     ground_reduction : callable
         The platform's ground reduction, called once per basement zone.
-    outdoor_temperatures, time_axis : array-like, optional
+    outdoor_temperatures, time_axis, ground_irradiance : array-like, optional
         Hourly outdoor air (°C) and its calendar. Without them only inputs are
         checked, as in preflight.
 
@@ -257,6 +259,7 @@ def reduce_basements(
             domain=scope,
             outdoor_temperatures=outdoor_temperatures,
             time_axis=time_axis,
+            ground_irradiance=ground_irradiance,
         )
         name = "basement" if len(groups) == 1 else "basement:" + "+".join(part_ids)
         zones.append(
