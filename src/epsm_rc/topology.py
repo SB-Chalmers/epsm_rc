@@ -87,7 +87,10 @@ def _plain(value):
 
 
 def _signature(zone):
-    return json.dumps([zone["operation"], zone["airflow"]], sort_keys=True, default=_plain)
+    # Core's resolved schema 2 gives each distinct use a content ID, so equal IDs
+    # mean equal uses and the hourly schedules need not be encoded again.
+    use = zone["operation_id"] if "operation_id" in zone else zone["operation"]
+    return json.dumps([use, zone["airflow"]], sort_keys=True, default=_plain)
 
 
 def _groups(resolved):

@@ -44,9 +44,21 @@ from ._logging import bind_context
 from ._results import add_delivery
 
 
+def _use(zone, validated):
+    """A zone's UseSpec, validated once per resolved use ID (Core schema 2)."""
+    from epsm_core.specs import UseSpec
+
+    identity = zone.get("operation_id")
+    if identity is None:
+        return UseSpec.model_validate(zone["operation"])
+    if identity not in validated:
+        validated[identity] = UseSpec.model_validate(zone["operation"])
+    return validated[identity]
+
+
 def select_domains(building, resolved, settings):
     """Select exactly main and basement, retaining all declared controls and areas."""
-    from epsm_core.specs import AirflowSpec, UseSpec
+    from epsm_core.specs import AirflowSpec
 
     grouped = {"main": [], "basement": []}
     for zone in resolved.zones.values():
@@ -87,8 +99,9 @@ def select_domains(building, resolved, settings):
     }
     capacity_weights = {element.identifier: 0.5 for element in interfaces}
     selections = []
+    validated = {}
     for name, zones in grouped.items():
-        uses = [UseSpec.model_validate(zone["operation"]) for zone in zones]
+        uses = [_use(zone, validated) for zone in zones]
         flows = [AirflowSpec.model_validate(zone["airflow"]) for zone in zones]
         if any(use != uses[0] for use in uses) or any(flow != flows[0] for flow in flows):
             raise ValueError(
