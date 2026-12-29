@@ -355,3 +355,31 @@ def test_multipart_basements_are_rejected(synthetic_weather):
     building, spec, resolved = multipart_house(synthetic_weather, (MAIN, wing), basement=2.5)
     with pytest.raises(ValueError, match="one building part"):
         resolve_ground_inputs(building, spec, resolved, settings())
+
+
+def shared_wall(facade_id, **bounds):
+    from epsm_core.specs import PartyWall
+
+    return PartyWall(
+        facade_id=facade_id,
+        neighbor_id=f"next to {facade_id}",
+        neighbor_conditioning="unknown",
+        contact_confirmed=True,
+        assumption_source="Explicit test contact",
+        **bounds,
+    )
+
+
+@pytest.mark.parametrize("contacts", [("main.r0.e0",), ("main.r0.e0", "main.r0.e2")])
+@pytest.mark.parametrize("basement", [0, 2.5])
+def test_party_walls_leave_the_foundation_as_it_is(synthetic_weather, basement, contacts):
+    building, spec, resolved = capture(synthetic_weather, basement=basement)
+    detached = resolve_ground_inputs(building, spec, resolved, settings())
+    building.geometry = building.geometry.updated(
+        party_walls=tuple(shared_wall(facade_id) for facade_id in contacts)
+    )
+    building, spec, resolved = capture(synthetic_weather, building=building)
+    attached = resolve_ground_inputs(building, spec, resolved, settings())
+    assert attached.coefficient_inputs() == detached.coefficient_inputs()
+    assert "adiabatic above grade" in attached.report["party_wall_treatment"]
+    assert "party_wall_treatment" not in detached.report
