@@ -1,5 +1,14 @@
 # Unreleased
 
+## Shared walls keep the ISO 13370 ground model
+
+**Changed result.** The default engine used the ground conductance multiplier for any
+building with party walls, because ISO 13370 refused them. Marking a shared wall
+could then raise the heating, by about 60 % in an example with uninsulated floors
+against the ground. Party walls above grade now keep ISO 13370: the contact is adiabatic above
+grade and the foundation keeps its whole exposed perimeter, as in EnergyPlus.
+Buildings without party walls are unchanged. (#229)
+
 ## Basements partly above grade
 
 Unconditioned basements may have walls above grade (Core's

@@ -392,9 +392,15 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
     resolved for its own zone (``domain.unconditioned``) with the same geometry. A
     declared foundation wall and its depth below the slab enter the slab-edge
     loss of a slab on ground. Footing blocks, nonzero plinths, declared walls
-    under a basement, groundwater and party-wall assumptions are rejected rather
-    than silently discarded. Required wall width
-    and its source are independent of Core's footing-block width field.
+    under a basement and groundwater assumptions are rejected rather than silently
+    discarded. Required wall width and its source are independent of Core's
+    footing-block width field.
+
+    A party wall is an adiabatic contact above grade. It leaves the exposed
+    perimeter and the buried walls as they are, the same as Core's Kiva
+    foundation, because nothing is known about the soil below the neighbour. Use
+    ``FoundationSpec.exposed_perimeter_fraction`` to leave out a slab edge along a
+    heated neighbour.
     """
     selected = (
         domain.elements if domain is not None and hasattr(domain, "elements") else building.elements
@@ -428,8 +434,6 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         raise ValueError("ISO13370 requires explicit positive iso13370_wall_thickness_m")
     if not isinstance(source, str) or not source.strip():
         raise ValueError("ISO13370 requires an explicit iso13370_wall_thickness_source")
-    if spec.geometry.party_walls:
-        raise ValueError("ISO13370 party-wall foundation exposure is not yet supported")
     unheated = bool(getattr(domain, "unconditioned", False))
     if spec.geometry.basement_depth_m and not spec.geometry.basement_conditioned and not unheated:
         raise ValueError("ISO13370 resolves an unconditioned basement only as its own zone")
@@ -594,6 +598,11 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
             "Concave-footprint boundary-layer adjustment and declared footing blocks",
         ],
     }
+    if spec.geometry.party_walls:
+        report["party_wall_treatment"] = (
+            "Party walls are adiabatic above grade; the foundation keeps its whole "
+            "exposed perimeter, as in Core's Kiva foundation"
+        )
     if above_grade:
         report["basement_wall_above_grade_m"] = above_grade
         report["above_grade_wall_treatment"] = (
