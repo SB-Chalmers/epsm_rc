@@ -1,5 +1,14 @@
 # Unreleased
 
+## Courtyard buildings use the ISO 13370 ground model
+
+**Changed result.** ISO 13370 refused a ground floor with a hole, so the default engine
+used the ground conductance multiplier for buildings with an enclosed courtyard. Such a
+floor now uses ISO 13370, with the edge along the courtyard counted as exposed, as in
+EnergyPlus. The heating of an example school from 1930 falls from 228 to 177 kWh/m²
+(EnergyPlus 177). Newer, insulated buildings change by a few per cent at most.
+Buildings without a courtyard are unchanged. (#231)
+
 ## Shared walls keep the ISO 13370 ground model
 
 **Changed result.** The default engine used the ground conductance multiplier for any
