@@ -355,3 +355,78 @@ def test_multipart_basements_are_rejected(synthetic_weather):
     building, spec, resolved = multipart_house(synthetic_weather, (MAIN, wing), basement=2.5)
     with pytest.raises(ValueError, match="one building part"):
         resolve_ground_inputs(building, spec, resolved, settings())
+
+
+def shared_wall(facade_id, **bounds):
+    from epsm_core.specs import PartyWall
+
+    return PartyWall(
+        facade_id=facade_id,
+        neighbor_id=f"next to {facade_id}",
+        neighbor_conditioning="unknown",
+        contact_confirmed=True,
+        assumption_source="Explicit test contact",
+        **bounds,
+    )
+
+
+@pytest.mark.parametrize("contacts", [("main.r0.e0",), ("main.r0.e0", "main.r0.e2")])
+@pytest.mark.parametrize("basement", [0, 2.5])
+def test_party_walls_leave_the_foundation_as_it_is(synthetic_weather, basement, contacts):
+    building, spec, resolved = capture(synthetic_weather, basement=basement)
+    detached = resolve_ground_inputs(building, spec, resolved, settings())
+    building.geometry = building.geometry.updated(
+        party_walls=tuple(shared_wall(facade_id) for facade_id in contacts)
+    )
+    building, spec, resolved = capture(synthetic_weather, building=building)
+    attached = resolve_ground_inputs(building, spec, resolved, settings())
+    assert attached.coefficient_inputs() == detached.coefficient_inputs()
+    assert "adiabatic above grade" in attached.report["party_wall_treatment"]
+    assert "party_wall_treatment" not in detached.report
+
+
+def with_courtyard(**changes):
+    from epsm_core import Footprint
+    from epsm_core.specs import GeometrySpec
+
+    return GeometrySpec.from_footprint(
+        Footprint(
+            exterior=((0, 0), (40, 0), (40, 40), (0, 40)),
+            holes=(((12, 12), (12, 28), (28, 28), (28, 12)),),
+        ),
+        storeys=2,
+        storey_height_m=3,
+        **changes,
+    )
+
+
+@pytest.mark.parametrize("rotation", [0, 37])
+@pytest.mark.parametrize("basement", [0, 2.5])
+def test_the_edge_along_a_courtyard_is_exposed(synthetic_weather, basement, rotation):
+    from epsm_core import Building
+
+    building = Building(
+        preset="illustrative-reference",
+        geometry=with_courtyard(
+            basement_depth_m=basement,
+            basement_conditioned=bool(basement),
+            orientation_deg=rotation,
+        ),
+    )
+    building, spec, resolved = capture(synthetic_weather, building=building)
+    result = resolve_ground_inputs(building, spec, resolved, settings())
+    assert result.area_m2 == pytest.approx(40 * 40 - 16 * 16)
+    assert result.exposed_perimeter_m == pytest.approx(4 * 40 + 4 * 16)
+    assert result.report["buried_wall_area_m2"] == pytest.approx(224 * basement)
+
+
+def test_parts_around_a_courtyard_form_one_slab_with_the_courtyard_edge():
+    from shapely.geometry import box
+
+    from epsm_rc.ground_inputs import _multipart_slabs
+
+    wings = [box(0, 0, 40, 12), box(0, 28, 40, 40), box(0, 12, 12, 28), box(28, 12, 40, 28)]
+    ((area, perimeter, count),) = _multipart_slabs(wings)
+    assert area == pytest.approx(40 * 40 - 16 * 16)
+    assert perimeter == pytest.approx(4 * 40 + 4 * 16)
+    assert count == 4

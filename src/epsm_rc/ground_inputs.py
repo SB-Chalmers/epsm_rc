@@ -310,7 +310,7 @@ def _closed(polygons, tolerance):
 
 
 def _multipart_slabs(part_floors, tolerance=SNAP_TOLERANCE_M, joined=MINIMUM_JOINED_EDGE_M):
-    """Group coplanar part floors into slabs and measure each slab's outer edge.
+    """Group coplanar part floors into slabs and measure each slab's exposed edge.
 
     Parameters
     ----------
@@ -327,7 +327,8 @@ def _multipart_slabs(part_floors, tolerance=SNAP_TOLERANCE_M, joined=MINIMUM_JOI
     Returns
     -------
     tuple of (float, float, int)
-        Per slab: exact floor area (m²), outer perimeter (m) of the snapped union,
+        Per slab: exact floor area (m²), perimeter (m) of the snapped union with the
+        edges of its courtyards,
         and the number of parts. Area is the parts' own area, not the snapped
         shape's, so closing a hairline gap adds no floor.
 
@@ -342,8 +343,6 @@ def _multipart_slabs(part_floors, tolerance=SNAP_TOLERANCE_M, joined=MINIMUM_JOI
     for floor in part_floors:
         if floor.geom_type != "Polygon":
             raise ValueError("ISO13370 building part floor cannot contain disconnected pieces")
-        if floor.interiors:
-            raise ValueError("ISO13370 foundation floor cannot contain holes")
     group = list(range(count))
 
     def root(index):
@@ -369,22 +368,20 @@ def _multipart_slabs(part_floors, tolerance=SNAP_TOLERANCE_M, joined=MINIMUM_JOI
     slabs = []
     for floors in members.values():
         if len(floors) == 1:
-            slabs.append((floors[0].area, floors[0].exterior.length, 1))
+            slabs.append((floors[0].area, floors[0].length, 1))
             continue
         shape = _closed(floors, tolerance)
         if shape.geom_type != "Polygon":
             raise ValueError("ISO13370 joined building parts do not form one slab")
-        if shape.interiors:
-            raise ValueError("ISO13370 foundation floor cannot contain holes")
-        slabs.append((sum(floor.area for floor in floors), shape.exterior.length, len(floors)))
+        slabs.append((sum(floor.area for floor in floors), shape.length, len(floors)))
     return tuple(slabs)
 
 
 def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
     """Resolve one slab or basement, or None for a domain without soil.
 
-    Supported foundations have coplanar floors without holes and uniform
-    floor/buried-wall material resistances. With several building parts, parts
+    Supported foundations have coplanar floors and uniform floor/buried-wall
+    material resistances. The edge along a courtyard is exposed like the outer edge. With several building parts, parts
     whose floors run side by side within ``SNAP_TOLERANCE_M`` form one slab whose
     exposed perimeter excludes the edges they share; parts that do not (apart,
     or meeting only at a corner) are separate slabs whose coefficients are summed.
@@ -392,9 +389,15 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
     resolved for its own zone (``domain.unconditioned``) with the same geometry. A
     declared foundation wall and its depth below the slab enter the slab-edge
     loss of a slab on ground. Footing blocks, nonzero plinths, declared walls
-    under a basement, groundwater and party-wall assumptions are rejected rather
-    than silently discarded. Required wall width
-    and its source are independent of Core's footing-block width field.
+    under a basement and groundwater assumptions are rejected rather than silently
+    discarded. Required wall width and its source are independent of Core's
+    footing-block width field.
+
+    A party wall is an adiabatic contact above grade. It leaves the exposed
+    perimeter and the buried walls as they are, the same as Core's Kiva
+    foundation, because nothing is known about the soil below the neighbour. Use
+    ``FoundationSpec.exposed_perimeter_fraction`` to leave out a slab edge along a
+    heated neighbour.
     """
     selected = (
         domain.elements if domain is not None and hasattr(domain, "elements") else building.elements
@@ -428,8 +431,6 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
         raise ValueError("ISO13370 requires explicit positive iso13370_wall_thickness_m")
     if not isinstance(source, str) or not source.strip():
         raise ValueError("ISO13370 requires an explicit iso13370_wall_thickness_source")
-    if spec.geometry.party_walls:
-        raise ValueError("ISO13370 party-wall foundation exposure is not yet supported")
     unheated = bool(getattr(domain, "unconditioned", False))
     if spec.geometry.basement_depth_m and not spec.geometry.basement_conditioned and not unheated:
         raise ValueError("ISO13370 resolves an unconditioned basement only as its own zone")
@@ -480,8 +481,6 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
     if parts == 1:
         if union.geom_type != "Polygon":
             raise ValueError("ISO13370 foundation floor cannot contain disconnected pieces")
-        if union.interiors:
-            raise ValueError("ISO13370 foundation floor cannot contain holes")
         footprints = [shape(footprint) for footprint in resolved.geometry["local_footprints"]]
         exterior = unary_union(footprints).boundary
         # Match Core Kiva's resolved exterior, without treating zone partitions as exposure.
@@ -594,6 +593,11 @@ def resolve_ground_inputs(building, spec, resolved, settings, *, domain=None):
             "Concave-footprint boundary-layer adjustment and declared footing blocks",
         ],
     }
+    if spec.geometry.party_walls:
+        report["party_wall_treatment"] = (
+            "Party walls are adiabatic above grade; the foundation keeps its whole "
+            "exposed perimeter, as in Core's Kiva foundation"
+        )
     if above_grade:
         report["basement_wall_above_grade_m"] = above_grade
         report["above_grade_wall_treatment"] = (

@@ -275,3 +275,46 @@ def test_conditioned_basement_and_finite_attic_share_physical_controls_in_real_e
             result.scalars["space_heating_demand_kwh"] / building.hvac.delivery.heating.efficiency
         )
     assert reduced.diagnostics["domain_reduction"]["maximum_interzone_exchange_sum_w"] == 0
+
+
+@pytest.mark.energyplus
+def test_courtyard_without_ground_insulation_agrees_with_energyplus(tmp_path):
+    from dataclasses import replace
+    from importlib.resources import files
+
+    from epsm_rc.engine import RCEngine
+
+    engine = os.environ.get("ENERGYPLUS_EXE")
+    if not engine or not Path(engine).is_file():
+        if os.environ.get("EPSM_REQUIRE_ENERGYPLUS") == "1":
+            pytest.fail("Courtyard ground comparison requires EnergyPlus 24.2")
+        pytest.skip("EnergyPlus 24.2 is required for the courtyard ground comparison")
+    building = Building(
+        preset="illustrative-reference",
+        geometry=GeometrySpec.from_footprint(
+            Footprint(
+                exterior=((0, 0), (40, 0), (40, 40), (0, 40)),
+                holes=(((12, 12), (12, 28), (28, 28), (28, 12)),),
+            ),
+            storeys=3,
+            storey_height_m=3,
+        ),
+    )
+    (slab,) = [element for element in building.elements if element.boundary == "Ground"]
+    component = slab.construction.components[0]
+    bare = [slot for slot in component.layers if "insul" not in slot.layer.name]
+    assert len(bare) < len(component.layers)
+    layers = tuple(replace(slot, position=i) for i, slot in enumerate(bare))
+    building.assign_construction(
+        replace(slab.construction, components=(replace(component, layers=layers),)),
+        element_ids=(slab.identifier,),
+    )
+    weather = Weather.from_epw(files("epsm_rc").joinpath("data/epw/goteborg.epw"))
+    detailed = run_building(
+        building.snapshot(), weather=weather, directory=tmp_path, energyplus=engine
+    )
+    reduced = RCEngine().run(building, weather=weather)
+    # The conductance multiplier gave about 1.7 times the EnergyPlus heating.
+    assert reduced.scalars["space_heating_demand_kwh"] == pytest.approx(
+        detailed.scalars["space_heating_demand_kwh"], rel=0.08
+    )
